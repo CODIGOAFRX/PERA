@@ -7,7 +7,6 @@ export function AccessDeniedPage() {
   return (
     <section className="not-found-page">
       <span className="empty-icon"><ShieldX size={22} /></span>
-      <span className="eyebrow">{t('accessDenied.eyebrow')}</span>
       <h1>{t('accessDenied.title')}</h1>
       <p>{t('accessDenied.description')}</p>
       <Link className="button button-secondary" to="/"><ArrowLeft size={17} />{t('accessDenied.back')}</Link>

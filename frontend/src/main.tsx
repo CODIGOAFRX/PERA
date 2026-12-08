@@ -7,11 +7,13 @@ import { ToastProvider } from './components/Toast'
 import { I18nProvider } from './i18n/I18nProvider'
 import { RouterProvider } from './routing/Router'
 import { installGlobalErrorReporting } from './lib/errorReport'
+import { applyStoredTheme } from './lib/theme'
 import App from './App'
 import './styles/index.css'
 import './styles/apps.css'
 
 installGlobalErrorReporting()
+applyStoredTheme()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

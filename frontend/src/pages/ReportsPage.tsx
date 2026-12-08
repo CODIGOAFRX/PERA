@@ -9,6 +9,8 @@ import { Field } from '../components/Form'
 import { PageHeader } from '../components/PageHeader'
 import { DocumentPrintCenter } from '../components/DocumentPrintCenter'
 import { PearBrandMark } from '../components/PearBrandMark'
+import { SectionIntro } from '../components/SectionIntro'
+import { ReportsArt } from '../components/Illustrations'
 import { useTranslation } from '../i18n/I18nProvider'
 import { apiFetch, errorMessage } from '../lib/api'
 import { formatCurrency, formatDate, formatDateTime, formatNumber } from '../lib/format'
@@ -78,6 +80,14 @@ interface CompanyPrintSettings {
 
 const emptyFilters: ReportFilters = { query: '', active: '', status: '', type: '', fromDate: '', toDate: '', period: '' }
 const administrators: UserRoleCode[] = ['OWNER', 'ADMIN']
+
+// Áreas en las que se agrupan los informes, para no tener que leer los diez de golpe.
+const reportGroups: Array<[[string, string], string[]]> = [
+  [['Datos maestros', 'Master data'], ['customers', 'suppliers', 'products']],
+  [['Ventas', 'Sales'], ['quotes', 'sales', 'posTickets']],
+  [['Cobros', 'Collections'], ['receivables', 'collections', 'debtors']],
+  [['Almacén', 'Inventory'], ['stockMovements']],
+]
 
 const reportModules: ReportModule[] = [
   {
@@ -311,15 +321,19 @@ export function ReportsPage() {
   return <div className="page-stack report-page">
     <PageHeader eyebrow={c.eyebrow} title={c.title} description={c.description} icon={Printer} />
 
-    {canPrintDocuments && <div className="document-print-actions" role="group" aria-label={language === 'es' ? 'Qué quieres obtener' : 'What to produce'}>
-      <button className={`button ${showDocuments ? 'button-primary' : 'button-secondary'}`} aria-pressed={showDocuments} onClick={() => setMode('documents')}>{language === 'es' ? 'Facturas y presupuestos completos' : 'Complete invoices and quotes'}</button>
-      <button className={`button ${!showDocuments ? 'button-primary' : 'button-secondary'}`} aria-pressed={!showDocuments} onClick={() => setMode('reports')}>{language === 'es' ? 'Informes de registros' : 'Record reports'}</button>
+    {canPrintDocuments && <div className="workspace-tabs" role="group" aria-label={language === 'es' ? 'Qué quieres obtener' : 'What to produce'}>
+      <button type="button" className={showDocuments ? 'active' : ''} aria-pressed={showDocuments} onClick={() => setMode('documents')}>{language === 'es' ? 'Facturas y presupuestos completos' : 'Complete invoices and quotes'}</button>
+      <button type="button" className={!showDocuments ? 'active' : ''} aria-pressed={!showDocuments} onClick={() => setMode('reports')}>{language === 'es' ? 'Informes de registros' : 'Record reports'}</button>
     </div>}
     {showDocuments ? <DocumentPrintCenter /> : <>
+    <SectionIntro art={<ReportsArt />} title={language === 'es' ? 'Informes a tu medida' : 'Reports made to measure'} description={language === 'es' ? 'Tres pasos: eliges el área, marcas las columnas que quieres y PERA prepara un listado listo para imprimir o descargar.' : 'Three steps: pick the area, tick the columns you want and PERA prepares a list ready to print or download.'} />
     <section className="report-module-section" aria-labelledby="report-module-title">
       <div className="section-heading"><div><h2 id="report-module-title">{c.choose}</h2><p>{c.chooseHint}</p></div><span className="permission-note"><Check size={14} />{c.accessHint}</span></div>
-      <div className="report-module-grid">
-        {availableModules.map((module) => {
+      {reportGroups.map(([groupLabel, ids]) => {
+        const modules = availableModules.filter((module) => ids.includes(module.id))
+        if (modules.length === 0) return null
+        return <div className="report-module-group" key={groupLabel[0]}><h3>{label(groupLabel, language)}</h3><div className="report-module-grid">
+        {modules.map((module) => {
           const Icon = module.icon
           const selected = module.id === moduleId
           return <button key={module.id} type="button" className={`report-module-card ${selected ? 'selected' : ''}`} aria-pressed={selected} onClick={() => chooseModule(module)}>
@@ -328,13 +342,14 @@ export function ReportsPage() {
             <span className="report-module-check"><Check size={15} /></span>
           </button>
         })}
-      </div>
+      </div></div>
+      })}
     </section>
 
     {!selectedModule ? <section className="panel"><EmptyState title={c.selectModule} description={c.chooseHint} /></section> :
       <section className="panel report-builder">
         <div className="report-builder-heading">
-          <div><span className="eyebrow">{label(selectedModule.label, language)}</span><h2>{c.fields}</h2><p>{c.fieldsHint}</p></div>
+          <div><h2>{c.fields} · {label(selectedModule.label, language)}</h2><p>{c.fieldsHint}</p></div>
           <span className="selection-counter">{fieldKeys.length} {c.selectedColumns}</span>
         </div>
         <div className="report-builder-layout">
@@ -392,7 +407,7 @@ function ReportPreview({ snapshot, settings, language, locale, onPrint, onRefres
 
   return <section className="panel report-print-surface" aria-labelledby="report-preview-title">
     <div className="report-print-actions">
-      <div><span className="eyebrow">{c.preview}</span><strong>{snapshot.rows.length} {c.rows}</strong></div>
+      <div><strong>{c.preview} · {snapshot.rows.length} {c.rows}</strong></div>
       <div><button className="button button-ghost" type="button" disabled={loading} onClick={onRefresh}><RefreshCw size={16} />{c.regenerate}</button><button className="button button-primary" type="button" disabled={snapshot.rows.length === 0} onClick={onPrint}><Printer size={17} />{c.print}</button></div>
     </div>
     <header className="report-document-header">

@@ -5,6 +5,7 @@ import { apiFetch, errorMessage } from '../lib/api'
 import { formatDate } from '../lib/format'
 import { Field } from './Form'
 import { StatusBadge } from './StatusBadge'
+import { TaxOfficeArt } from './Illustrations'
 
 type Provider = 'AEAT' | 'B2B'
 type CertificateInfo = { holder: string; personalTaxId: string | null; entityTaxId: string | null; issuer: string; validUntil: string; expired: boolean }
@@ -111,7 +112,7 @@ function FiscalConnection({ provider }: { provider: Provider }) {
   const Icon = aeat ? FileKey : Network
   return <form className="panel connection-panel fiscal-connection" aria-busy={busy || reading} onSubmit={(event: FormEvent) => { event.preventDefault(); void save() }}>
     <div className="connection-heading">
-      <Icon size={23} aria-hidden="true" />
+      {aeat ? <TaxOfficeArt /> : <Icon size={23} aria-hidden="true" />}
       <div>
         <h2>{aeat ? (production ? c('VeriFactu · AEAT', 'VeriFactu · AEAT') : c('VeriFactu · AEAT de pruebas', 'VeriFactu · AEAT test environment')) : 'B2Brouter · Sandbox'}</h2>
         <p>{aeat ? (production ? c('Remisión automática a la AEAT, en producción', 'Automatic submission to AEAT, in production') : c('Remisión automática a la preproducción de la AEAT', 'Automatic submission to AEAT pre-production')) : c('Factura electrónica en el entorno de pruebas', 'E-invoicing in the test environment')}</p>

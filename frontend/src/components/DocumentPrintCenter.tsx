@@ -7,6 +7,8 @@ import { Field } from './Form'
 import { EmptyState, LoadingState } from './DataState'
 import type { CommercialDocument, PageResponse } from '../types/api'
 import { TableCaption } from './TableCaption'
+import { SectionIntro } from './SectionIntro'
+import { PrintArt } from './Illustrations'
 
 /** The server PDF is the printable document; the application page is never printed here. */
 export function DocumentPrintCenter() {
@@ -46,8 +48,7 @@ export function DocumentPrintCenter() {
   }
   function filter(event: FormEvent) { event.preventDefault(); setSearch(query.trim()); setPage(0) }
   return <section className="panel document-print-center">
-    <h2>{c('Documentos completos para el cliente', 'Complete customer documents')}</h2>
-    <p>{c('Selecciona una factura o presupuesto para obtener su PDF con emisor, cliente, líneas, impuestos y total. Incluye el QR de Veri*Factu cuando corresponde.', 'Select an invoice or quote to get its PDF with issuer, customer, lines, taxes and total. Includes the Veri*Factu QR when applicable.')}</p>
+    <SectionIntro art={<PrintArt />} title={c('Documentos completos para el cliente', 'Complete customer documents')} description={c('Selecciona una factura o presupuesto para obtener su PDF con emisor, cliente, líneas, impuestos y total. Incluye el QR de Veri*Factu cuando corresponde.', 'Select an invoice or quote to get its PDF with issuer, customer, lines, taxes and total. Includes the Veri*Factu QR when applicable.')} />
     <form className="document-print-filters" onSubmit={filter}>
       <Field label={c('Documento', 'Document')} htmlFor="print-document-type"><select id="print-document-type" value={type} onChange={e => { setType(e.target.value); setPage(0) }}><option value="INVOICE">{c('Facturas', 'Invoices')}</option><option value="RECTIFYING_INVOICE">{c('Facturas rectificativas', 'Credit invoices')}</option><option value="QUOTE">{c('Presupuestos', 'Quotes')}</option><option value="SALES_ORDER">{c('Pedidos', 'Orders')}</option><option value="DELIVERY_NOTE">{c('Albaranes', 'Delivery notes')}</option></select></Field>
       <Field label={c('Número o cliente', 'Number or customer')} htmlFor="print-document-query"><input id="print-document-query" value={query} onChange={e => setQuery(e.target.value)} placeholder="FAC-2026-000003" /></Field>

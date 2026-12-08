@@ -11,6 +11,8 @@ import { useTranslation } from '../i18n/I18nProvider'
 import { apiFetch, errorMessage } from '../lib/api'
 import type { ManagedUser, RoleProfile } from '../types/api'
 import { TableCaption } from '../components/TableCaption'
+import { SectionIntro } from '../components/SectionIntro'
+import { TeamArt } from '../components/Illustrations'
 
 type EditingUser = ManagedUser | 'new' | null
 
@@ -54,6 +56,7 @@ export function UsersPage() {
     <div className="page-stack">
       <PageHeader eyebrow={c('Administración', 'Administration')} title={c('Usuarios y accesos', 'Users and access')} description={c('Define quién puede ver y modificar cada área de la empresa.', 'Define who can view and change each area of the company.')} icon={UserCog} actions={<button className="button button-primary" type="button" onClick={() => setEditing('new')}><Plus size={17} />{c('Nuevo usuario', 'New user')}</button>} />
 
+      <SectionIntro art={<TeamArt />} title={c('Un perfil por persona', 'One profile per person')} description={c('El perfil decide qué pantallas ve cada cuenta y qué puede cambiar. Debajo tienes lo que incluye cada perfil y, después, tu equipo.', 'The profile decides which screens each account sees and what it can change. Below is what each profile includes and then your team.')} />
       <section className="role-overview" aria-label={c('Perfiles disponibles', 'Available profiles')}>
         {roles.map((role) => <RoleSummary key={role.code} role={role} language={language} />)}
       </section>

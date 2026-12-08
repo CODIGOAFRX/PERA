@@ -77,7 +77,7 @@ export function PosPage() {
     </header>
     <main className="pos-picker-main">
       <div className="pos-picker-intro">
-        <span className="eyebrow">{company?.name ?? profile.displayName} · {today}</span>
+        <span className="pos-muted">{company?.name ?? profile.displayName} · {today}</span>
         <h1>{c(`Hola, ${identity?.displayName?.split(/[ ·]/)[0] ?? ''}`, `Hello, ${identity?.displayName?.split(/[ ·]/)[0] ?? ''}`)}</h1>
         <p>{c('Elige la caja en la que vas a trabajar. Si está cerrada, la abres con el fondo de cambio.', 'Choose the till you will work on. If it is closed, open it with the change float.')}</p>
       </div>

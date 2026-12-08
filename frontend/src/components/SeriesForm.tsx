@@ -68,7 +68,7 @@ const numberFormats: { id: string; pattern: string; es: string; en: string }[] =
   { id: 'series-year', pattern: '{series}-{yyyy}-{seq:n}', es: 'Serie, año y número', en: 'Series, year and number' },
   { id: 'year-series', pattern: '{yyyy}-{series}-{seq:n}', es: 'Año, serie y número', en: 'Year, series and number' },
   { id: 'series', pattern: '{series}-{seq:n}', es: 'Serie y número', en: 'Series and number' },
-  { id: 'year', pattern: '{yy}{seq:n}', es: 'Año y número seguidos (como DimproCristalWin)', en: 'Year and number together' },
+  { id: 'year', pattern: '{yy}{seq:n}', es: 'Año y número seguidos', en: 'Year and number together' },
   { id: 'series-year-compact', pattern: '{series}{yy}{seq:n}', es: 'Serie, año y número seguidos', en: 'Series, year and number together' },
 ]
 
@@ -142,7 +142,7 @@ export function SeriesForm({ value, all, typeLabel, resetLabel, onCancel, onSave
       <Field label={c('Reinicio', 'Reset period')} htmlFor="number-reset" name="resetPeriod"><select id="number-reset" value={form.resetPeriod} onChange={(event) => setForm({ ...form, resetPeriod: event.target.value as ResetPeriod })}>{(['YEARLY', 'MONTHLY', 'DAILY', 'NEVER'] as ResetPeriod[]).map((period) => <option key={period} value={period}>{resetLabel(period)}</option>)}</select></Field>
       <Field label={c('Valor inicial', 'Initial value')} htmlFor="number-initial" name="initialValue"><input id="number-initial" type="number" min="1" value={form.initialValue} onChange={(event) => setForm({ ...form, initialValue: Number(event.target.value) })} /></Field>
       <Field label={c('Orden en las listas', 'List order')} htmlFor="series-order"><input id="series-order" type="number" min="0" max="9999" value={options.displayOrder} onChange={(event) => set({ displayOrder: Number(event.target.value) })} /></Field>
-      <Field label={c('Color', 'Colour')} htmlFor="series-color" hint={c('Para distinguir la serie en las listas.', 'To tell the series apart in lists.')}><input id="series-color" type="color" value={options.color ?? '#2f6b45'} onChange={(event) => set({ color: event.target.value })} /></Field>
+      <Field label={c('Color', 'Colour')} htmlFor="series-color" hint={c('Para distinguir la serie en las listas.', 'To tell the series apart in lists.')}><input id="series-color" type="color" value={options.color ?? '#4b4fd1'} onChange={(event) => set({ color: event.target.value })} /></Field>
       <Field label={c('Agrupación para listados', 'Listing group')} htmlFor="series-group"><input id="series-group" maxLength={60} value={options.listingGroup ?? ''} onChange={(event) => set({ listingGroup: event.target.value })} /></Field>
     </div>
     <div className="series-checks">

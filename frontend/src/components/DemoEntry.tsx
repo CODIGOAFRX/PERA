@@ -3,7 +3,7 @@ import { useAuth } from '../auth/AuthContext'
 import { useTranslation } from '../i18n/I18nProvider'
 import { DEMO_EXIT_URL } from '../lib/demo'
 import { LoadingState } from './DataState'
-import { PearBrandMark } from './PearBrandMark'
+import { PearLogo } from './PearBrandMark'
 
 /** Lo que ve el visitante de la demo pública mientras entra (sustituye a la pantalla de acceso). */
 export function DemoEntry() {
@@ -11,7 +11,7 @@ export function DemoEntry() {
   const { t } = useTranslation()
   return (
     <main className="demo-entry">
-      <div className="brand"><PearBrandMark /><span className="brand-wordmark"><strong>PERA</strong><small>ERP</small></span></div>
+      <div className="brand"><PearLogo /></div>
       {demoError
         ? <div className="demo-entry-error" role="alert">
             <p>{t('demo.unavailable')}</p>

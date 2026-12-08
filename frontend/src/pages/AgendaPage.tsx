@@ -1,5 +1,5 @@
 import { Ban, CalendarDays, CheckCircle2, ChevronLeft, ChevronRight, Contact as ContactIcon, Pencil, Plus, RotateCcw, Tags, Trash2 } from 'lucide-react'
-import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useState, type CSSProperties, type FormEvent } from 'react'
 import { useConfirm } from '../components/ConfirmDialog'
 import { EmptyState, LoadingState } from '../components/DataState'
 import { Field, FormActions, FormErrors, useFormErrors } from '../components/Form'
@@ -132,7 +132,7 @@ function WeekView({ types }: { types: AgendaEntryType[] }) {
           <header><h3>{dayTitle(day)}</h3><button className="icon-button" type="button" onClick={() => setEditing({ date: day })} aria-label={c(`Nueva cita el ${dayTitle(day)}`, `New appointment on ${dayTitle(day)}`)}><Plus size={15} /></button></header>
           {dayEntries.length === 0 ? <p className="agenda-empty">{c('Sin citas', 'No appointments')}</p> : dayEntries.map((entry) => {
             const type = typeOf(entry.typeId)
-            return <button key={entry.id} type="button" className={`agenda-entry agenda-${entry.status.toLowerCase()}`} style={type?.color ? { borderLeftColor: type.color } : undefined} onClick={() => setSelected(entry)}>
+            return <button key={entry.id} type="button" className={`agenda-entry agenda-${entry.status.toLowerCase()}`} style={type?.color ? { '--entry-color': type.color } as CSSProperties : undefined} onClick={() => setSelected(entry)}>
               <span className="agenda-time">{entry.startTime ? `${time(entry.startTime)}${entry.endTime ? `–${time(entry.endTime)}` : ''}` : c('Todo el día', 'All day')}</span>
               <strong>{entry.title}</strong>
               <small>{[type?.name, entry.assigneeName, entry.customerName ?? entry.contactName].filter(Boolean).join(' · ')}</small>
@@ -345,7 +345,7 @@ function TypesTab({ types, onChanged }: { types: AgendaEntryType[]; onChanged: (
 
   return <>
     <section className="panel table-panel">
-      <div className="panel-heading table-toolbar"><div><span className="eyebrow">{c('Configuración', 'Settings')}</span><h2>{c('Tipos de cita', 'Appointment types')}</h2></div><button className="button button-primary" type="button" onClick={() => setEditing('new')}><Plus size={17} />{c('Nuevo tipo', 'New type')}</button></div>
+      <div className="panel-heading table-toolbar"><div><h2>{c('Tipos de cita', 'Appointment types')}</h2></div><button className="button button-primary" type="button" onClick={() => setEditing('new')}><Plus size={17} />{c('Nuevo tipo', 'New type')}</button></div>
       {types.length === 0 ? <EmptyState title={c('No hay tipos de cita', 'There are no appointment types')} description={c('Por ejemplo: medición, montaje, visita comercial, reparación.', 'For example: measurement, installation, sales visit, repair.')} /> : <div className="table-scroll"><table>
         <TableCaption es="Tipos de cita" en="Appointment types" />
         <thead><tr><th>{c('Nombre', 'Name')}</th><th>{c('Color', 'Colour')}</th><th>{t('field.status')}</th><th><span className="sr-only">{t('common.actions')}</span></th></tr></thead>
@@ -366,7 +366,7 @@ function TypesTab({ types, onChanged }: { types: AgendaEntryType[]; onChanged: (
 function TypeForm({ type, onCancel, onSaved }: { type: AgendaEntryType | null; onCancel: () => void; onSaved: () => void }) {
   const { language, t } = useTranslation()
   const c = (es: string, en: string) => language === 'es' ? es : en
-  const [form, setForm] = useState({ name: type?.name ?? '', color: type?.color ?? '#2f6b3f', active: type?.active ?? true })
+  const [form, setForm] = useState({ name: type?.name ?? '', color: type?.color ?? '#4b4fd1', active: type?.active ?? true })
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const formErrors = useFormErrors()

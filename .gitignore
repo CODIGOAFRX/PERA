@@ -47,3 +47,6 @@ config/empresas/EJEMPLO/*
 !config/empresas/EJEMPLO/factura_e.ini.example
 # Configuración de la instalación (productor, soporte y correo): solo en el servidor
 config/pera.ini
+
+# Referencias de diseño descargadas del catálogo de Impeccable (no son nuestras)
+.impeccable/reference/

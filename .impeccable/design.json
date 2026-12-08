@@ -1,0 +1,761 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-08T18:00:00Z",
+  "title": "Design System: PERA ERP",
+  "extensions": {
+    "colorMeta": {
+      "accent": {
+        "role": "primary",
+        "displayName": "Índigo Pizarra",
+        "canonical": "#4b4fd1",
+        "dark": "#9ea1ff",
+        "tonalRamp": [
+          "#17183f",
+          "#25277a",
+          "#3e42b8",
+          "#4b4fd1",
+          "#6b6fe0",
+          "#9ea1ff",
+          "#d0d1f6",
+          "#efeffc"
+        ]
+      },
+      "accent-hover": {
+        "role": "primary",
+        "displayName": "Índigo Hondo",
+        "canonical": "#3e42b8",
+        "dark": "#b4b6ff",
+        "tonalRamp": [
+          "#17183f",
+          "#25277a",
+          "#3e42b8",
+          "#4b4fd1",
+          "#6b6fe0",
+          "#9ea1ff",
+          "#d0d1f6",
+          "#efeffc"
+        ]
+      },
+      "accent-text": {
+        "role": "primary",
+        "displayName": "Índigo Texto",
+        "canonical": "#4347c4",
+        "dark": "#aaadff",
+        "tonalRamp": [
+          "#17183f",
+          "#25277a",
+          "#3e42b8",
+          "#4b4fd1",
+          "#6b6fe0",
+          "#9ea1ff",
+          "#d0d1f6",
+          "#efeffc"
+        ]
+      },
+      "accent-mark": {
+        "role": "primary",
+        "displayName": "Índigo Claro",
+        "canonical": "#6b6fe0",
+        "dark": "#9ea1ff",
+        "tonalRamp": [
+          "#17183f",
+          "#25277a",
+          "#3e42b8",
+          "#4b4fd1",
+          "#6b6fe0",
+          "#9ea1ff",
+          "#d0d1f6",
+          "#efeffc"
+        ],
+        "note": "Ya no colorea el logotipo; solo vive en el alias heredado --pear-400."
+      },
+      "accent-soft": {
+        "role": "primary",
+        "displayName": "Índigo Velo",
+        "canonical": "#efeffc",
+        "dark": "#1c1d3b",
+        "tonalRamp": [
+          "#17183f",
+          "#25277a",
+          "#3e42b8",
+          "#4b4fd1",
+          "#6b6fe0",
+          "#9ea1ff",
+          "#d0d1f6",
+          "#efeffc"
+        ]
+      },
+      "accent-line": {
+        "role": "primary",
+        "displayName": "Índigo Filete",
+        "canonical": "#d0d1f6",
+        "dark": "#35377c",
+        "tonalRamp": [
+          "#17183f",
+          "#25277a",
+          "#3e42b8",
+          "#4b4fd1",
+          "#6b6fe0",
+          "#9ea1ff",
+          "#d0d1f6",
+          "#efeffc"
+        ]
+      },
+      "focus-ring": {
+        "role": "primary",
+        "displayName": "Índigo Anillo",
+        "canonical": "#4b4fd1",
+        "dark": "#aaadff",
+        "tonalRamp": [
+          "#17183f",
+          "#25277a",
+          "#3e42b8",
+          "#4b4fd1",
+          "#6b6fe0",
+          "#9ea1ff",
+          "#d0d1f6",
+          "#efeffc"
+        ]
+      },
+      "bg": {
+        "role": "neutral",
+        "displayName": "Fondo de Oficina",
+        "canonical": "#fafafa",
+        "dark": "#0b0b0c",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#18181a",
+          "#333336",
+          "#5f5f63",
+          "#747478",
+          "#d4d4d4",
+          "#ececec",
+          "#fafafa"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Hoja",
+        "canonical": "#ffffff",
+        "dark": "#131315",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#18181a",
+          "#333336",
+          "#5f5f63",
+          "#747478",
+          "#d4d4d4",
+          "#ececec",
+          "#fafafa"
+        ]
+      },
+      "surface-2": {
+        "role": "neutral",
+        "displayName": "Superficie 2",
+        "canonical": "#f5f5f5",
+        "dark": "#1b1b1e",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#18181a",
+          "#333336",
+          "#5f5f63",
+          "#747478",
+          "#d4d4d4",
+          "#ececec",
+          "#fafafa"
+        ]
+      },
+      "surface-3": {
+        "role": "neutral",
+        "displayName": "Superficie 3",
+        "canonical": "#ececec",
+        "dark": "#242428",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#18181a",
+          "#333336",
+          "#5f5f63",
+          "#747478",
+          "#d4d4d4",
+          "#ececec",
+          "#fafafa"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Filete",
+        "canonical": "#e8e8e8",
+        "dark": "#26262a",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#18181a",
+          "#333336",
+          "#5f5f63",
+          "#747478",
+          "#d4d4d4",
+          "#ececec",
+          "#fafafa"
+        ]
+      },
+      "line-strong": {
+        "role": "neutral",
+        "displayName": "Filete Firme",
+        "canonical": "#d4d4d4",
+        "dark": "#37373c",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#18181a",
+          "#333336",
+          "#5f5f63",
+          "#747478",
+          "#d4d4d4",
+          "#ececec",
+          "#fafafa"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Tinta",
+        "canonical": "#0b0b0c",
+        "dark": "#f2f2f3",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#18181a",
+          "#333336",
+          "#5f5f63",
+          "#747478",
+          "#d4d4d4",
+          "#ececec",
+          "#fafafa"
+        ]
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "Tinta 2",
+        "canonical": "#333336",
+        "dark": "#d4d4d7",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#18181a",
+          "#333336",
+          "#5f5f63",
+          "#747478",
+          "#d4d4d4",
+          "#ececec",
+          "#fafafa"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Gris Rótulo",
+        "canonical": "#5f5f63",
+        "dark": "#a4a4aa",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#18181a",
+          "#333336",
+          "#5f5f63",
+          "#747478",
+          "#d4d4d4",
+          "#ececec",
+          "#fafafa"
+        ]
+      },
+      "subtle": {
+        "role": "neutral",
+        "displayName": "Gris Sutil",
+        "canonical": "#747478",
+        "dark": "#8c8c92",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#18181a",
+          "#333336",
+          "#5f5f63",
+          "#747478",
+          "#d4d4d4",
+          "#ececec",
+          "#fafafa"
+        ]
+      },
+      "on-strong": {
+        "role": "neutral",
+        "displayName": "Sobre Relleno",
+        "canonical": "#ffffff",
+        "dark": "#0b0b0c",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#18181a",
+          "#333336",
+          "#5f5f63",
+          "#747478",
+          "#d4d4d4",
+          "#ececec",
+          "#fafafa"
+        ]
+      },
+      "chart-previous": {
+        "role": "neutral",
+        "displayName": "Gris Mes Anterior",
+        "canonical": "#b5b5b9",
+        "dark": "#55555c",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#18181a",
+          "#333336",
+          "#5f5f63",
+          "#747478",
+          "#b5b5b9",
+          "#ececec",
+          "#fafafa"
+        ]
+      },
+      "danger": {
+        "role": "status",
+        "displayName": "Rojo Teja",
+        "canonical": "#b3372b",
+        "dark": "#f08a7e",
+        "tonalRamp": [
+          "#3a120e",
+          "#6e231b",
+          "#b3372b",
+          "#d0584c",
+          "#e58b80",
+          "#f1cdc8",
+          "#f8e2df",
+          "#fcefed"
+        ]
+      },
+      "danger-soft": {
+        "role": "status",
+        "displayName": "Rojo Velo",
+        "canonical": "#fcefed",
+        "dark": "#2c1613",
+        "tonalRamp": [
+          "#3a120e",
+          "#6e231b",
+          "#b3372b",
+          "#d0584c",
+          "#e58b80",
+          "#f1cdc8",
+          "#f8e2df",
+          "#fcefed"
+        ]
+      },
+      "danger-line": {
+        "role": "status",
+        "displayName": "Rojo Filete",
+        "canonical": "#f1cdc8",
+        "dark": "#5c2b25",
+        "tonalRamp": [
+          "#3a120e",
+          "#6e231b",
+          "#b3372b",
+          "#d0584c",
+          "#e58b80",
+          "#f1cdc8",
+          "#f8e2df",
+          "#fcefed"
+        ]
+      },
+      "warning": {
+        "role": "status",
+        "displayName": "Ámbar Ocre",
+        "canonical": "#85590a",
+        "dark": "#e2b55c",
+        "tonalRamp": [
+          "#2a1c03",
+          "#4f3506",
+          "#85590a",
+          "#a9771c",
+          "#c99a45",
+          "#ecdbb0",
+          "#f5ead0",
+          "#fbf4e4"
+        ]
+      },
+      "warning-soft": {
+        "role": "status",
+        "displayName": "Ámbar Velo",
+        "canonical": "#fbf4e4",
+        "dark": "#2a2213",
+        "tonalRamp": [
+          "#2a1c03",
+          "#4f3506",
+          "#85590a",
+          "#a9771c",
+          "#c99a45",
+          "#ecdbb0",
+          "#f5ead0",
+          "#fbf4e4"
+        ]
+      },
+      "warning-line": {
+        "role": "status",
+        "displayName": "Ámbar Filete",
+        "canonical": "#ecdbb0",
+        "dark": "#5a4720",
+        "tonalRamp": [
+          "#2a1c03",
+          "#4f3506",
+          "#85590a",
+          "#a9771c",
+          "#c99a45",
+          "#ecdbb0",
+          "#f5ead0",
+          "#fbf4e4"
+        ]
+      },
+      "info": {
+        "role": "status",
+        "displayName": "Azul Pizarra",
+        "canonical": "#346582",
+        "dark": "#8cbbd9",
+        "tonalRamp": [
+          "#0f1f29",
+          "#1f3d4f",
+          "#346582",
+          "#4f80a0",
+          "#7ea6c0",
+          "#cfdfea",
+          "#e1ebf2",
+          "#eef4f8"
+        ]
+      },
+      "info-soft": {
+        "role": "status",
+        "displayName": "Azul Velo",
+        "canonical": "#eef4f8",
+        "dark": "#11202a",
+        "tonalRamp": [
+          "#0f1f29",
+          "#1f3d4f",
+          "#346582",
+          "#4f80a0",
+          "#7ea6c0",
+          "#cfdfea",
+          "#e1ebf2",
+          "#eef4f8"
+        ]
+      },
+      "info-line": {
+        "role": "status",
+        "displayName": "Azul Filete",
+        "canonical": "#cfdfea",
+        "dark": "#2a4558",
+        "tonalRamp": [
+          "#0f1f29",
+          "#1f3d4f",
+          "#346582",
+          "#4f80a0",
+          "#7ea6c0",
+          "#cfdfea",
+          "#e1ebf2",
+          "#eef4f8"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Solo el titular de la pantalla de entrada."
+      },
+      "headline": {
+        "displayName": "Título de pantalla",
+        "purpose": "Título de cada pantalla, con text-wrap: balance."
+      },
+      "figure": {
+        "displayName": "Cifra",
+        "purpose": "Cifras de la franja de KPI; 24px en tarjetas métricas. Siempre tabulares."
+      },
+      "section": {
+        "displayName": "Título de apartado",
+        "purpose": "Título de la entrada de apartado (SectionIntro)."
+      },
+      "title": {
+        "displayName": "Título de panel",
+        "purpose": "Títulos de panel; 13,5px en títulos de grupo de formulario."
+      },
+      "body": {
+        "displayName": "Texto",
+        "purpose": "Navegación, filas, botones (500) y campos; celdas a 13px."
+      },
+      "label": {
+        "displayName": "Rótulo",
+        "purpose": "Cabeceras de tabla, etiquetas de campo, rótulos de KPI, insignias, en muted."
+      }
+    },
+    "shadows": [
+      {
+        "name": "floating",
+        "value": "0 1px 2px rgba(0,0,0,.04), 0 12px 32px rgba(0,0,0,.08)",
+        "dark": "0 1px 2px rgba(0,0,0,.3), 0 12px 32px rgba(0,0,0,.45)",
+        "purpose": "Avisos (toast) y barra lateral en cajón móvil. Token --shadow."
+      },
+      {
+        "name": "dialog",
+        "value": "0 24px 60px rgba(0,0,0,.16)",
+        "purpose": "Buscador general y ventanas modales, sobre velo rgba(0,0,0,.36) (oscuro .6)."
+      },
+      {
+        "name": "active-pill",
+        "value": "0 0 0 1px var(--line), 0 1px 2px rgba(0,0,0,.04)",
+        "purpose": "Enlace activo de la barra lateral y pestaña activa."
+      },
+      {
+        "name": "selected-ring",
+        "value": "0 0 0 1px var(--ink)",
+        "purpose": "Tarjeta, rol o día seleccionado."
+      },
+      {
+        "name": "focus-glow",
+        "value": "0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent)",
+        "purpose": "Halo de campos con foco."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out-quick",
+        "value": "cubic-bezier(.2, .8, .2, 1)",
+        "purpose": "Cambios de fondo y borde de botones (140ms), cajón lateral (180ms) y crecimiento de barras (300ms)."
+      },
+      {
+        "name": "state-fast",
+        "value": "120ms ease",
+        "purpose": "Hover de enlaces, campos, botones de icono y filas."
+      },
+      {
+        "name": "press",
+        "value": "transform 100ms ease; translateY(1px)",
+        "purpose": "Pulsación de botones."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "transition-duration: .01ms; animation-duration: .01ms",
+        "purpose": "Con prefers-reduced-motion se anula todo el movimiento."
+      },
+      {
+        "name": "disclosure",
+        "value": "transform 160ms cubic-bezier(.2, .8, .2, 1)",
+        "purpose": "Giro del chevrón de la ayuda plegable."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "wide",
+        "value": "1180px"
+      },
+      {
+        "name": "drawer",
+        "value": "900px"
+      },
+      {
+        "name": "compact",
+        "value": "680px"
+      },
+      {
+        "name": "narrow",
+        "value": "430px"
+      }
+    ],
+    "themes": {
+      "switch": "data-theme=\"dark\" en <html>; claro por defecto; elección guardada en localStorage (pera.theme) y aplicada antes de pintar; meta theme-color #fafafa / #0b0b0c.",
+      "legacyAliases": "--canvas y --pear-50…--pear-800 apuntan a la escala nueva (los acentos, al índigo) para las pantallas fuera del rediseño; no usar en código nuevo, ni --accent-mark.",
+      "fixedPaper": "Ticket de 80 mm, etiquetas y QR de Veri*Factu imprimen negro sobre blanco fijo en ambos temas.",
+      "brandMark": "Pastilla var(--ink) con pera, rabito y hoja en var(--surface): blanco y negro, invertido en oscuro. favicon.svg fija #0b0b0c y #ffffff."
+    },
+    "illustrations": {
+      "viewBox": "0 0 96 72",
+      "stroke": "1.5 en currentColor (ink-2), puntas y uniones redondeadas",
+      "fills": [
+        "surface (.f1)",
+        "surface-3 (.f2)"
+      ],
+      "ground": "line-strong (.art-ground)",
+      "sizes": {
+        "default": "96x72",
+        "connection-heading": "80x60",
+        "section-intro-mobile": "72x54",
+        "login": "viewBox 240x150, hasta 300px de ancho"
+      },
+      "usedIn": [
+        "Configuración (cada pestaña)",
+        "Conexiones (bloques)",
+        "Impresión e informes (modos)",
+        "Usuarios",
+        "Estados vacíos",
+        "Entrada"
+      ],
+      "a11y": "aria-hidden; el texto de al lado explica."
+    }
+  },
+  "components": [
+    {
+      "name": "Botón principal",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Única acción con relleno de color por vista («Nuevo documento», «Entrar»).",
+      "html": "<button class=\"ds-btn-primary\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M12 5v14M5 12h14\"/></svg>Nuevo documento</button>",
+      "css": ".ds-btn-primary { min-height: 36px; display: inline-flex; align-items: center; gap: 7px; border: 1px solid transparent; border-radius: var(--radius, 8px); padding: 7px 14px; background: var(--accent, #4b4fd1); color: var(--on-strong, #fff); font: 500 13.5px/1.2 'Hanken Grotesk', system-ui, sans-serif; cursor: pointer; transition: background-color 140ms cubic-bezier(.2,.8,.2,1), transform 100ms ease; } .ds-btn-primary:hover { background: var(--accent-hover, #3e42b8); } .ds-btn-primary:active { transform: translateY(1px); } .ds-btn-primary:focus-visible { outline: 2px solid var(--focus-ring, #4b4fd1); outline-offset: 2px; }"
+    },
+    {
+      "name": "Botón secundario",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Acciones de apoyo: hoja con filete firme y tinta.",
+      "html": "<button class=\"ds-btn-secondary\">Exportar</button>",
+      "css": ".ds-btn-secondary { min-height: 36px; display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--line-strong, #d4d4d4); border-radius: var(--radius, 8px); padding: 7px 14px; background: var(--surface, #fff); color: var(--ink, #0b0b0c); font: 500 13.5px/1.2 'Hanken Grotesk', system-ui, sans-serif; cursor: pointer; transition: background-color 140ms cubic-bezier(.2,.8,.2,1), border-color 140ms cubic-bezier(.2,.8,.2,1), transform 100ms ease; } .ds-btn-secondary:hover { background: var(--surface-2, #f5f5f5); border-color: var(--subtle, #747478); } .ds-btn-secondary:active { transform: translateY(1px); } .ds-btn-secondary:focus-visible { outline: 2px solid var(--focus-ring, #4b4fd1); outline-offset: 2px; }"
+    },
+    {
+      "name": "Botón de peligro",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Borrar o anular: texto rojo sobre hoja, nunca relleno rojo.",
+      "html": "<button class=\"ds-btn-danger\">Eliminar</button>",
+      "css": ".ds-btn-danger { min-height: 36px; border: 1px solid var(--danger-line, #f1cdc8); border-radius: var(--radius, 8px); padding: 7px 14px; background: var(--surface, #fff); color: var(--danger, #b3372b); font: 500 13.5px/1.2 'Hanken Grotesk', system-ui, sans-serif; cursor: pointer; transition: background-color 140ms cubic-bezier(.2,.8,.2,1), border-color 140ms cubic-bezier(.2,.8,.2,1); } .ds-btn-danger:hover { background: var(--danger-soft, #fcefed); border-color: var(--danger, #b3372b); } .ds-btn-danger:focus-visible { outline: 2px solid var(--focus-ring, #4b4fd1); outline-offset: 2px; }"
+    },
+    {
+      "name": "Campo de texto",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Campo con etiqueta encima; foco en índigo con halo suave.",
+      "html": "<label class=\"ds-field\"><span>Razón social</span><input class=\"ds-input\" placeholder=\"Distribuciones Nevada S.L.\"></label>",
+      "css": ".ds-field { display: flex; flex-direction: column; gap: 6px; font: 500 12.5px 'Hanken Grotesk', system-ui, sans-serif; color: var(--ink-2, #333336); } .ds-input { width: 100%; min-height: 38px; border: 1px solid var(--line-strong, #d4d4d4); border-radius: var(--radius, 8px); background: var(--surface, #fff); color: var(--ink, #0b0b0c); padding: 8px 11px; font: 400 13.5px/1.3 'Hanken Grotesk', system-ui, sans-serif; caret-color: var(--accent, #4b4fd1); transition: border-color 120ms ease, box-shadow 120ms ease; } .ds-input::placeholder { color: var(--subtle, #747478); } .ds-input:hover { border-color: var(--subtle, #747478); } .ds-input:focus { outline: none; border-color: var(--accent, #4b4fd1); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent, #4b4fd1) 18%, transparent); }"
+    },
+    {
+      "name": "Navegación lateral",
+      "kind": "nav",
+      "refersTo": "nav-link-active",
+      "description": "Grupo de la barra lateral: activo en pastilla de hoja con filete, en tinta.",
+      "html": "<nav class=\"ds-nav\"><p>General</p><a class=\"ds-nav-link is-active\" href=\"#\"><svg width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"9\" rx=\"1\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"5\" rx=\"1\"/><rect x=\"14\" y=\"12\" width=\"7\" height=\"9\" rx=\"1\"/><rect x=\"3\" y=\"16\" width=\"7\" height=\"5\" rx=\"1\"/></svg>Inicio</a><a class=\"ds-nav-link\" href=\"#\"><svg width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><rect x=\"3\" y=\"4\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M16 2v4M8 2v4M3 10h18\"/></svg>Agenda</a></nav>",
+      "css": ".ds-nav { width: 220px; padding: 8px; background: var(--bg, #fafafa); display: flex; flex-direction: column; gap: 1px; font-family: 'Hanken Grotesk', system-ui, sans-serif; } .ds-nav p { margin: 0 8px 4px; color: var(--subtle, #747478); font-size: 12px; font-weight: 500; } .ds-nav-link { min-height: 34px; padding: 0 8px; border-radius: 7px; display: flex; align-items: center; gap: 10px; color: var(--ink-2, #333336); font-size: 13.5px; text-decoration: none; transition: background-color 120ms ease, color 120ms ease; } .ds-nav-link svg { color: var(--muted, #5f5f63); } .ds-nav-link:hover { background: color-mix(in srgb, var(--ink, #0b0b0c) 5%, transparent); color: var(--ink, #0b0b0c); } .ds-nav-link.is-active { background: var(--surface, #fff); color: var(--ink, #0b0b0c); font-weight: 500; box-shadow: 0 0 0 1px var(--line, #e8e8e8), 0 1px 2px rgba(0,0,0,.04); } .ds-nav-link.is-active svg { color: var(--ink, #0b0b0c); } .ds-nav-link:focus-visible { outline: 2px solid var(--focus-ring, #4b4fd1); outline-offset: 2px; }"
+    },
+    {
+      "name": "Insignias de estado",
+      "kind": "chip",
+      "refersTo": "status-badge-success",
+      "description": "Estado de un documento: tono suave, punto en currentColor.",
+      "html": "<span class=\"ds-badge ds-badge-success\">Cobrada</span> <span class=\"ds-badge ds-badge-warning\">Pendiente</span> <span class=\"ds-badge ds-badge-neutral\">Borrador</span>",
+      "css": ".ds-badge { display: inline-flex; align-items: center; gap: 6px; min-height: 22px; padding: 2px 8px; border-radius: var(--radius-sm, 6px); font: 500 12px/1.3 'Hanken Grotesk', system-ui, sans-serif; white-space: nowrap; } .ds-badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; } .ds-badge-success { background: var(--accent-soft, #efeffc); color: var(--accent-text, #4347c4); } .ds-badge-warning { background: var(--warning-soft, #fbf4e4); color: var(--warning, #85590a); } .ds-badge-neutral { background: var(--surface-2, #f5f5f5); color: var(--ink-2, #333336); } .ds-badge-neutral::before { background: var(--subtle, #747478); }"
+    },
+    {
+      "name": "Panel",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "Contenedor de trabajo: hoja con filete y 12px, sin sombra.",
+      "html": "<section class=\"ds-panel\"><header><h2>Hoy</h2><a href=\"#\">Agenda →</a></header><div class=\"ds-row\"><time>08:00</time><span><strong>Entrega en Almuñécar</strong><small>Taberna Costa Tropical S.L.</small></span></div><div class=\"ds-row\"><time>09:30</time><span><strong>Visita comercial</strong><small>Hotel Jardines de la Vega S.L.</small></span></div></section>",
+      "css": ".ds-panel { width: 340px; padding: 16px 20px 8px; background: var(--surface, #fff); border: 1px solid var(--line, #e8e8e8); border-radius: var(--radius-lg, 12px); font-family: 'Hanken Grotesk', system-ui, sans-serif; } .ds-panel header { display: flex; justify-content: space-between; align-items: center; min-height: 32px; } .ds-panel h2 { margin: 0; font-size: 14.5px; font-weight: 600; letter-spacing: -.01em; color: var(--ink, #0b0b0c); } .ds-panel a { color: var(--muted, #5f5f63); font-size: 13px; font-weight: 500; text-decoration: none; transition: color 120ms ease; } .ds-panel a:hover { color: var(--ink, #0b0b0c); } .ds-row { display: grid; grid-template-columns: 48px 1fr; gap: 10px; padding: 11px 0; border-top: 1px solid var(--line, #e8e8e8); font-size: 13.5px; } .ds-row time { color: var(--muted, #5f5f63); font-variant-numeric: tabular-nums; } .ds-row strong { display: block; font-weight: 500; color: var(--ink, #0b0b0c); } .ds-row small { display: block; margin-top: 2px; color: var(--muted, #5f5f63); font-size: 12.5px; }"
+    },
+    {
+      "name": "Franja de cifras",
+      "kind": "custom",
+      "refersTo": "kpi-strip",
+      "description": "Firma de Inicio: cifras en un mismo marco dividido, cada una con su prueba (línea del mes) y su detalle.",
+      "html": "<div class=\"ds-kpis\"><div class=\"ds-kpi\"><p>Facturado en octubre</p><strong>3017,14 €</strong><svg viewBox=\"0 0 100 34\" preserveAspectRatio=\"none\"><polyline class=\"cur\" points=\"0,30 15,30 25,27 45,27 55,22 65,22 75,14 85,14 100,4\"/></svg><small>Hasta el 17 oct 2026</small></div><div class=\"ds-kpi\"><p>Frente al mismo día</p><strong class=\"pos\">+18,8 %</strong><svg viewBox=\"0 0 100 34\" preserveAspectRatio=\"none\"><polyline class=\"prev\" points=\"0,28 20,24 40,20 60,18 80,12 100,10\"/><polyline class=\"cur\" points=\"0,30 25,30 45,26 60,22 70,16 80,8\"/></svg><small>2539,51 € el mes anterior</small></div></div>",
+      "css": ".ds-kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 220px)); border: 1px solid var(--line, #e8e8e8); border-radius: var(--radius-lg, 12px); background: var(--surface, #fff); font-family: 'Hanken Grotesk', system-ui, sans-serif; font-variant-numeric: tabular-nums; } .ds-kpi { padding: 18px 20px 16px; display: flex; flex-direction: column; } .ds-kpi + .ds-kpi { border-left: 1px solid var(--line, #e8e8e8); } .ds-kpi p { margin: 0; color: var(--muted, #5f5f63); font-size: 13px; } .ds-kpi strong { margin-top: 6px; color: var(--ink, #0b0b0c); font-size: 26px; font-weight: 600; line-height: 1.15; letter-spacing: -.03em; } .ds-kpi strong.pos { color: var(--accent-text, #4347c4); } .ds-kpi svg { width: 100%; height: 34px; margin: 14px 0 8px; overflow: visible; } .ds-kpi polyline { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; } .ds-kpi .cur { stroke: var(--ink, #0b0b0c); stroke-width: 1.6; } .ds-kpi .prev { stroke: var(--chart-previous, #b5b5b9); stroke-width: 1.2; stroke-dasharray: 3 3; } .ds-kpi small { color: var(--muted, #5f5f63); font-size: 12.5px; line-height: 1.45; }"
+    },
+    {
+      "name": "Logotipo",
+      "kind": "custom",
+      "refersTo": "brand-mark",
+      "description": "Pera en silueta blanca sobre pastilla de tinta, con el nombre; se invierte en oscuro.",
+      "html": "<span class=\"ds-logo\"><svg viewBox=\"0 0 24 24\"><rect class=\"t\" width=\"24\" height=\"24\" rx=\"6.5\"/><g transform=\"translate(12 13.6) rotate(-10) scale(1.08) translate(-12 -13.6)\"><path class=\"p\" d=\"M12 7.2C13.6 7.2 14.4 8.4 14.6 9.9C14.8 11.3 15.5 12.1 16.4 13.2C17.3 14.3 17.8 15.4 17.8 16.7C17.8 19.4 15.3 21 12 21C8.7 21 6.2 19.4 6.2 16.7C6.2 15.4 6.7 14.3 7.6 13.2C8.5 12.1 9.2 11.3 9.4 9.9C9.6 8.4 10.4 7.2 12 7.2Z\"/><path class=\"s\" d=\"M12 7.4C12 6 12.4 4.8 13.2 3.9\"/><path class=\"p\" d=\"M12.9 5.2C13.9 3.8 15.7 3.3 17.1 3.8C16.4 5.3 14.6 6 12.9 5.2Z\"/></g></svg><span>pera</span></span>",
+      "css": ".ds-logo { display: inline-flex; align-items: center; gap: 9px; font-family: 'Hanken Grotesk', system-ui, sans-serif; } .ds-logo svg { width: 26px; height: 26px; display: block; } .ds-logo .t { fill: var(--ink, #0b0b0c); } .ds-logo .p { fill: var(--surface, #fff); } .ds-logo .s { fill: none; stroke: var(--surface, #fff); stroke-width: 1.15; stroke-linecap: round; } .ds-logo span { color: var(--ink, #0b0b0c); font-size: 19px; font-weight: 600; line-height: 1; letter-spacing: -.035em; }"
+    },
+    {
+      "name": "Entrada de apartado",
+      "kind": "custom",
+      "refersTo": "section-intro",
+      "description": "Ilustración de línea, qué es este apartado y para qué sirve, y a la derecha un estado o acción opcional.",
+      "html": "<div class=\"ds-intro\"><svg class=\"ds-art\" viewBox=\"0 0 96 72\" aria-hidden=\"true\"><path class=\"g\" d=\"M12 66h72\"/><rect class=\"f2\" x=\"60\" y=\"34\" width=\"17\" height=\"32\" rx=\"2\"/><path d=\"M64 41h9M64 48h9M64 55h9\"/><rect class=\"f1\" x=\"24\" y=\"18\" width=\"36\" height=\"48\" rx=\"2\"/><path d=\"M31 26h7v6h-7zM46 26h7v6h-7zM31 38h7v6h-7zM46 38h7v6h-7z\"/><path d=\"M37 66V53h10v13\"/><path d=\"M42 18V8\"/><path class=\"f2\" d=\"M42 8h10l-2.5 3.5L52 15H42\"/></svg><div><h2>Datos de tu empresa</h2><p>Lo que sale impreso en facturas, tickets y correos: razón social, NIF, contacto y dirección. Cámbialo aquí y se usa en todos los documentos nuevos.</p></div></div>",
+      "css": ".ds-intro { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 20px; padding: 14px 20px; border: 1px solid var(--line, #e8e8e8); border-radius: var(--radius-lg, 12px); background: var(--surface-2, #f5f5f5); font-family: 'Hanken Grotesk', system-ui, sans-serif; } .ds-intro h2 { margin: 0 0 4px; color: var(--ink, #0b0b0c); font-size: 15px; font-weight: 600; letter-spacing: -.01em; } .ds-intro p { max-width: 68ch; margin: 0; color: var(--muted, #5f5f63); font-size: 13.5px; line-height: 1.55; } .ds-art { display: block; width: 96px; height: 72px; color: var(--ink-2, #333336); fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; } .ds-art .f1 { fill: var(--surface, #fff); } .ds-art .f2 { fill: var(--surface-3, #ececec); } .ds-art .g { stroke: var(--line-strong, #d4d4d4); } @media (max-width: 680px) { .ds-intro { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 14px 16px; } .ds-art { width: 72px; height: 54px; } }"
+    },
+    {
+      "name": "Ayuda plegable",
+      "kind": "custom",
+      "refersTo": "connection-help",
+      "description": "Explicación larga en un desplegable: abierta hasta que la conexión está configurada, cerrada después.",
+      "html": "<details class=\"ds-help\" open><summary>Cómo conseguir estos datos</summary><p>Entra en la configuración de tu proveedor de correo, crea una contraseña de aplicación y cópiala aquí.</p></details>",
+      "css": ".ds-help { font-family: 'Hanken Grotesk', system-ui, sans-serif; } .ds-help > summary { width: fit-content; display: flex; align-items: center; gap: 6px; color: var(--ink-2, #333336); font-size: 13.5px; font-weight: 500; cursor: pointer; list-style: none; } .ds-help > summary::-webkit-details-marker { display: none; } .ds-help > summary::before { content: ''; width: 7px; height: 7px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(-45deg); transition: transform 160ms cubic-bezier(.2,.8,.2,1); } .ds-help[open] > summary::before { transform: rotate(45deg); } .ds-help > summary:focus-visible { outline: 2px solid var(--focus-ring, #4b4fd1); outline-offset: 2px; } .ds-help p { margin: 12px 0 0; color: var(--muted, #5f5f63); font-size: 13.5px; line-height: 1.55; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "La hoja en blanco del contable",
+    "overview": "PERA vive en una sola escala neutra, de un gris casi blanco a un negro de tinta, y su espejo oscuro. La interfaz se retira para que queden los datos: barra lateral sin color sobre el fondo, el trabajo en una hoja blanca con filete de 1px y esquinas de 12px, cifras tabulares en Hanken Grotesk y un único índigo pizarra plano que solo aparece donde hace falta decidir o celebrar algo. La marca es blanco y negro: una pera en silueta sobre una pastilla de tinta. El mundo es el retador de catálogo digital-design-canon-monochrome-product-marketing, elegido por el usuario: la sobriedad de una web de producto monocroma trasladada a una herramienta que se usa ocho horas al día.\n\nLa densidad es de oficina: textos de 13–13,5px, filas de 50px, rótulos en gris medio y peso 500 para lo que manda. La profundidad se hace con filetes y tonos (fondo, hoja, superficie 2 y 3), no con sombras. Las gráficas son tinta sobre blanco: la serie actual en negro y la anterior en gris discontinuo. Rojo, ámbar y azul quedan para estados. Para orientar sin obligar a leer el formulario entero, cada apartado abre con una entrada que dice para qué sirve, acompañada de una ilustración de línea en los mismos neutros; los campos van agrupados con un título y la ayuda larga se pliega.\n\nSe rechaza de forma explícita el ERP de tarjetas con sombra, iconos dentro de cuadritos de color y color de marca por todas partes (el aspecto anterior, que el usuario considera «AI slop»), y también el verde, que el usuario retiró de la marca.",
+    "keyCharacteristics": [
+      "Una escala neutra de once pasos y su espejo oscuro, conmutados con `data-theme=\"dark\"` en `<html>`; claro por defecto.",
+      "Índigo pizarra plano en tres sitios por pantalla como mucho: acción principal, dato positivo y foco.",
+      "Logotipo en blanco y negro: silueta de pera blanca sobre pastilla de tinta, invertida en oscuro.",
+      "Ilustraciones de línea de una sola familia (96 × 72, trazo 1,5, dos rellenos neutros y suelo) en la entrada de cada apartado, los estados vacíos y la entrada.",
+      "Filetes de 1px y radios de 6, 8 y 12px; sin sombras salvo en lo que flota.",
+      "Hanken Grotesk variable 400–600 autoalojada, cifras tabulares en todo el documento.",
+      "Gráficas en tinta: actual en negro, anterior en gris discontinuo; nunca índigo."
+    ],
+    "rules": [
+      {
+        "name": "The Scarce Indigo Rule",
+        "body": "El índigo aparece en tres papeles y nada más: la acción principal (único relleno de color de la vista), los datos positivos y el foco (anillo, borde de campo, casillas y cursor). Lo activo, lo seleccionado, el logotipo, las ilustraciones y las gráficas van en tinta.",
+        "section": "colors"
+      },
+      {
+        "name": "The Ink Chart Rule",
+        "body": "Las gráficas se dibujan en `ink` (actual) y `chart-previous` discontinuo (anterior). El color de acción o de estado nunca rellena una serie.",
+        "section": "colors"
+      },
+      {
+        "name": "The Monochrome Mark Rule",
+        "body": "El símbolo de PERA es blanco y negro y nada más: pastilla `ink` y pera `surface`, que se invierten solas en oscuro. El favicon fija la pastilla #0b0b0c y la pera blanca. Ningún color de acción entra en el logotipo.",
+        "section": "colors"
+      },
+      {
+        "name": "The Legacy Alias Rule",
+        "body": "Las variables `--pear-50` a `--pear-800` y `--canvas` son alias de la escala nueva (ahora apuntan al índigo) para que las pantallas fuera del rediseño sigan funcionando. No se usan en código nuevo.",
+        "section": "colors"
+      },
+      {
+        "name": "The Paper Stays Paper Rule",
+        "body": "Ticket de 80 mm, etiquetas y QR de Veri*Factu imprimen negro sobre blanco fijo, en ambos temas, a propósito: son papel y lectores de códigos.",
+        "section": "colors"
+      },
+      {
+        "name": "The Three Weights Rule",
+        "body": "Solo 400, 500 y 600: es lo que carga la fuente. Ningún peso 700 o mayor en código nuevo.",
+        "section": "typography"
+      },
+      {
+        "name": "The Title Speaks Rule",
+        "body": "Un título no lleva rótulo encima: el título ya dice qué es, y la cabecera de la hoja, dónde estás. Los rótulos de tipo *eyebrow* están prohibidos y ocultos en toda la aplicación (`.eyebrow { display: none }`); no se escriben nuevos.",
+        "section": "typography"
+      },
+      {
+        "name": "The Only Floaters Cast Rule",
+        "body": "Si no se superpone a otra cosa, no tiene sombra.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Two Fills Rule",
+        "body": "Una ilustración usa trazo de tinta 2, relleno `surface`, relleno `surface-3` y la línea de suelo, y nada más: ni índigo, ni colores de estado, ni degradados. Así cambian solas con el tema y se leen como una sola familia.",
+        "section": "components"
+      }
+    ],
+    "dos": [
+      "**Do** usar los tokens de la escala (`--bg`, `--surface`, `--line`, `--ink`, `--muted`…) y comprobar cada pantalla en claro y en oscuro.",
+      "**Do** reservar el relleno índigo a una única acción principal por vista; el índigo solo vuelve a salir en datos positivos y en el foco.",
+      "**Do** abrir cada apartado o pestaña con su entrada: ilustración, para qué sirve y, si hace falta, un estado o una acción a la derecha.",
+      "**Do** dibujar las ilustraciones nuevas en la caja de 96 × 72, trazo 1,5, rellenos `surface` y `surface-3` y línea de suelo.",
+      "**Do** agrupar los formularios largos con títulos de grupo y plegar la ayuda larga, cerrada cuando ya está configurado.",
+      "**Do** separar con filetes de 1px y tonos de superficie antes que con sombras.",
+      "**Do** marcar lo activo y lo seleccionado con tinta (pastilla con filete o anillo de 1px en `ink`).",
+      "**Do** dibujar gráficas con la serie actual en tinta y la anterior en gris discontinuo.",
+      "**Do** mantener ticket, etiquetas y QR en negro sobre blanco fijo, sea cual sea el tema."
+    ],
+    "donts": [
+      "**Don't** usar verde en la marca ni en la interfaz: el verde se retiró.",
+      "**Don't** poner color en el logotipo ni en las ilustraciones.",
+      "**Don't** poner sombra a paneles ni tarjetas que no flotan.",
+      "**Don't** meter iconos dentro de cuadritos de color ni usar el índigo como decoración.",
+      "**Don't** usar los alias `--pear-*`, `--canvas` ni `--accent-mark` en código nuevo.",
+      "**Don't** usar pesos de letra por encima de 600.",
+      "**Don't** poner un rótulo pequeño (*eyebrow*) encima de un título."
+    ]
+  }
+}

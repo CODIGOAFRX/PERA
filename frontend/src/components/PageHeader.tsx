@@ -9,13 +9,13 @@ interface PageHeaderProps {
   actions?: ReactNode
 }
 
-export function PageHeader({ eyebrow, title, description, icon: Icon, actions }: PageHeaderProps) {
+// El rótulo (eyebrow) y el icono ya no se pintan: la cabecera de la hoja dice en qué apartado estás
+// y la barra lateral lleva el icono. Se aceptan para no tocar cada pantalla que los pasa.
+export function PageHeader({ title, description, actions }: PageHeaderProps) {
   return (
     <header className="page-header">
       <div className="page-title-wrap">
-        {Icon && <span className="page-icon" aria-hidden="true"><Icon size={20} /></span>}
         <div>
-          {eyebrow && <span className="eyebrow">{eyebrow}</span>}
           <h1>{title}</h1>
           <p>{description}</p>
         </div>

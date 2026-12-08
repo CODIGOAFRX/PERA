@@ -57,6 +57,7 @@ Para probar de verdad: `scripts/start-local.ps1` arranca todo (PostgreSQL en el 
 | 2026-10-09 | `main` recibe todo lo de `migracion-dimprocristalwin` (Raúl lo pidió para que el compañero lo clone directamente). Se sigue trabajando en la rama y se pasa a `main` al terminar cada entrega. |
 | 2026-10-08 | Veri*Factu se presenta de forma propia (registro, huella y cadena de PERA, remitidos con el certificado de la empresa), no a través de Verifacti o B2BRouter como en DimproCristalWin. Se completa lo que hace Dimpro: envío automático, estado por factura, seguimiento. |
 | 2026-11-07 | La factura electrónica de cada empresa se configura en su propio `config/empresas/<NIF>/factura_e.ini`, como el `Factura_e.INI` de DimproCristalWin, y cada empresa elige la vía: propia (directa a la AEAT con su certificado) o por Verifacti/B2BRouter con su api key. Ninguna depende del certificado de otra. Esos ficheros nunca van a GitHub ([docs/30](docs/30-factura-e-ini-por-empresa.md)). |
+| 2026-12-08 | La interfaz sigue [DESIGN.md](DESIGN.md): escala neutra, índigo pizarra solo para la acción principal, logo en blanco y negro, tema claro por defecto con botón para el oscuro. Lo que se rediseña va primero al apartado general; el resto hereda el tema. |
 
 ## Pendiente de decidir
 
@@ -70,6 +71,13 @@ Para probar de verdad: `scripts/start-local.ps1` arranca todo (PostgreSQL en el 
 - **Secretos por defecto:** los servicios arrancan con claves públicas si falta la variable de entorno (JWT, clave interna, contraseña de los usuarios demo). Falta decidir si deben negarse a arrancar.
 
 ## Registro de entregas
+
+### v20261208.Pedro — rediseño visual, tema oscuro y versión 0.5
+
+- **Marco y apartado general** con estética nueva: escala neutra, índigo pizarra como único color de acción, Hanken Grotesk y botón de tema claro/oscuro ([docs/35](docs/35-rediseno-visual.md), [DESIGN.md](DESIGN.md)). Inicio con las cuatro cifras del mes, la agenda de hoy y los últimos documentos.
+- **Logo nuevo** (pera en blanco y negro) e **ilustraciones de línea** en la entrada de cada apartado de Configuración, Conexiones, Impresión y Usuarios. Formulario de empresa agrupado, ayuda de Conexiones plegable e informes agrupados por área.
+- Todos los colores pasan a variables del tema; el resto de pantallas hereda colores, letra y tema sin rediseñarse. Ventas TPV: la gráfica por horas enseña toda la jornada. TPV: botón Cobrar sin halo.
+- Versión del programa **0.5**. Pruebas: 149 de la interfaz y compilación correctas.
 
 ### v20261107.Pedro — rama de Raúl en `main` y dependencias del frontend
 

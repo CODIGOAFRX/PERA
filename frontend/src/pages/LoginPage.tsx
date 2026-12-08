@@ -1,8 +1,10 @@
-import { ArrowRight, BarChart3, Check, Eye, EyeOff, Leaf, LockKeyhole, ShieldCheck, UserRound } from 'lucide-react'
+import { ArrowRight, BarChart3, Check, Eye, EyeOff, LockKeyhole, ShieldCheck, Sparkles, UserRound } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { useAuth } from '../auth/AuthContext'
 import { LanguageSelector } from '../components/LanguageSelector'
-import { PearBrandMark } from '../components/PearBrandMark'
+import { PearLogo } from '../components/PearBrandMark'
+import { ThemeToggle } from '../components/ThemeToggle'
+import { LoginArt } from '../components/Illustrations'
 import { useTranslation } from '../i18n/I18nProvider'
 import { errorMessage } from '../lib/api'
 import type { CompanyOption } from '../types/api'
@@ -33,23 +35,20 @@ export function LoginPage() {
 
   return (
     <main className="login-page">
-      <div className="login-language"><LanguageSelector compact /></div>
+      <div className="login-tools"><LanguageSelector compact /><ThemeToggle /></div>
       <section className="login-panel">
-        <div className="login-brand brand">
-          <PearBrandMark />
-          <span><strong>PERA</strong><small>ERP</small></span>
-        </div>
+        <div className="login-brand brand"><PearLogo /></div>
         <div className="login-copy">
-          <span className="eyebrow">{t('login.eyebrow')}</span>
+          <LoginArt />
           <h1>{t('login.titleLine1')}<br />{t('login.titleLine2')}</h1>
           <p>{t('login.description')}</p>
         </div>
         <div className="login-benefits">
           <span><ShieldCheck size={18} /><span><strong>{t('login.protected.title')}</strong><small>{t('login.protected.description')}</small></span></span>
           <span><BarChart3 size={18} /><span><strong>{t('login.insight.title')}</strong><small>{t('login.insight.description')}</small></span></span>
-          <span><Leaf size={18} /><span><strong>{t('login.simple.title')}</strong><small>{t('login.simple.description')}</small></span></span>
+          <span><Sparkles size={18} /><span><strong>{t('login.simple.title')}</strong><small>{t('login.simple.description')}</small></span></span>
         </div>
-        <small className="login-version">{t('login.version')}</small>
+        <small className="login-version">PERA ERP · {t('login.versionLabel')} {__APP_VERSION__.split('.').slice(0, 2).join('.')}</small>
       </section>
 
       <section className="login-form-section">
@@ -57,7 +56,6 @@ export function LoginPage() {
           {companies.length === 0 ? (
             <>
               <div className="form-heading">
-                <span className="secure-dot"><LockKeyhole size={18} /></span>
                 <div><h2>{t('login.welcome')}</h2><p>{t('login.instructions')}</p></div>
               </div>
               <form onSubmit={submit}>
@@ -72,7 +70,7 @@ export function LoginPage() {
             </>
           ) : (
             <>
-              <div className="form-heading"><span className="secure-dot"><Leaf size={18} /></span><div><h2>{t('login.chooseCompany')}</h2><p>{t('login.chooseCompanyDescription')}</p></div></div>
+              <div className="form-heading"><div><h2>{t('login.chooseCompany')}</h2><p>{t('login.chooseCompanyDescription')}</p></div></div>
               <div className="company-options">
                 {companies.map((company) => <button key={company.id} type="button" disabled={loading} onClick={(event) => submit(event, company.id)}><span className="company-avatar">{company.code.slice(0, 2)}</span><span><strong>{company.name}</strong><small>{company.code}</small></span><ArrowRight size={18} /></button>)}
               </div>

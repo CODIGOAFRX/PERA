@@ -67,7 +67,11 @@ export function PosControlPage() {
 
   const figures = stats?.figures
   const singleDay = range.from === range.to
-  const bars = singleDay ? (figures?.hourly ?? []).map((item) => ({ key: String(item.hour), label: `${String(item.hour).padStart(2, '0')}h`, total: item.total, count: item.tickets }))
+  // En un solo día se pintan todas las horas de la jornada (como mínimo de 8 a 21), también las que no vendieron:
+  // una barra suelta en medio del panel no dice a qué hora fue ni cómo fue el resto del día.
+  const hourly = figures?.hourly ?? []
+  const hours = hourly.length === 0 ? [] : Array.from({ length: Math.max(21, ...hourly.map((item) => item.hour)) - Math.min(8, ...hourly.map((item) => item.hour)) + 1 }, (_, index) => Math.min(8, ...hourly.map((item) => item.hour)) + index)
+  const bars = singleDay ? hours.map((hour) => { const item = hourly.find((entry) => entry.hour === hour); return { key: String(hour), label: `${String(hour).padStart(2, '0')}h`, total: item?.total ?? 0, count: item?.tickets ?? 0 } })
     : (stats?.byDay ?? []).map((item) => ({ key: item.date, label: formatDate(item.date, locale).replace(/ \d{4}$/, ''), total: item.total - item.refunds, count: item.tickets }))
   const maxBar = Math.max(1, ...bars.map((item) => item.total))
 
@@ -98,9 +102,9 @@ export function PosControlPage() {
         <section className="panel pos-control-chart" aria-labelledby="pos-chart-title">
           <div className="panel-heading"><h2 id="pos-chart-title">{singleDay ? c('Ventas por hora', 'Sales by hour') : c('Ventas por día', 'Sales by day')}</h2></div>
           {bars.length === 0 ? <EmptyState title={c('Sin ventas en el periodo', 'No sales in this period')} description={c('Cuando se cobren tickets en el TPV aparecerán aquí.', 'Tickets charged at the POS will appear here.')} /> :
-            <ol className="pos-bars">{bars.map((bar) => <li key={bar.key} title={`${bar.label}: ${fmt(bar.total)} · ${bar.count}`}>
-              <span className="pos-bar-value">{fmt(bar.total)}</span>
-              <span className="pos-bar" style={{ height: `${Math.max(3, (bar.total / maxBar) * 100)}%` }} />
+            <ol className="pos-bars">{bars.map((bar) => <li key={bar.key} className={bar.total > 0 ? '' : 'empty'} title={`${bar.label}: ${fmt(bar.total)} · ${bar.count}`}>
+              <span className="pos-bar-value">{bar.total > 0 ? fmt(bar.total) : ''}</span>
+              <span className="pos-bar" style={{ height: bar.total > 0 ? `${Math.max(3, (bar.total / maxBar) * 100)}%` : undefined }} />
               <span className="pos-bar-label">{bar.label}</span>
             </li>)}</ol>}
         </section>

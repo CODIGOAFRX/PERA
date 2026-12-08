@@ -1,6 +1,7 @@
-import { Inbox, LoaderCircle } from 'lucide-react'
+import { LoaderCircle } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from '../i18n/I18nProvider'
+import { EmptyArt } from './Illustrations'
 
 export function LoadingState({ label }: { label?: string }) {
   const { t } = useTranslation()
@@ -10,7 +11,7 @@ export function LoadingState({ label }: { label?: string }) {
 export function EmptyState({ title, description, action }: { title: string; description: string; action?: ReactNode }) {
   return (
     <div className="empty-state">
-      <span className="empty-icon" aria-hidden="true"><Inbox size={22} /></span>
+      <EmptyArt />
       <h3>{title}</h3>
       <p>{description}</p>
       {action}

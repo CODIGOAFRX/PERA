@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "arial",
+        "createdAt": "2026-12-08T18:20:07.806Z",
+        "reason": "Claude: Arial solo queda en las etiquetas impresas de LabelsPage.tsx, a propósito para que salgan iguales en cualquier impresora; la interfaz ya usa Hanken Grotesk"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "courier new",
+        "createdAt": "2026-12-08T18:33:42.799Z",
+        "reason": "Claude: monoespaciada solo para códigos de barras, referencias y el ticket impreso de 80 mm (datos, no decoración)"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "ui-monospace",
+        "createdAt": "2026-12-08T18:33:42.941Z",
+        "reason": "Claude: monoespaciada del sistema solo para el XML de Veri*Factu y el texto técnico de los avisos de error"
+      }
+    ]
+  }
+}

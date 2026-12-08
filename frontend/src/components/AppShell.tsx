@@ -1,4 +1,4 @@
-import { FlaskConical, Leaf, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Search, X } from 'lucide-react'
+import { FlaskConical, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Search, X } from 'lucide-react'
 import { DEMO_EXIT_URL, DEMO_MODE } from '../lib/demo'
 import { useEffect, useMemo, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
 import { useAuth } from '../auth/AuthContext'
@@ -8,7 +8,8 @@ import { Link, useRouter } from '../routing/Router'
 import { appRoutes, isRouteActive, isRouteAllowed, type NavigationGroup } from '../routing/routes'
 import { GlobalSearch } from './GlobalSearch'
 import { LanguageSelector } from './LanguageSelector'
-import { PearBrandMark } from './PearBrandMark'
+import { PearLogo } from './PearBrandMark'
+import { ThemeToggle } from './ThemeToggle'
 
 const SIDEBAR_WIDTH_KEY = 'pera.sidebar.width'
 const DEFAULT_WIDTH = 244
@@ -96,32 +97,29 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   const shellStyle = { '--sidebar-width': `${sidebarWidth}px` } as CSSProperties
   const role = identity?.roles[0] ?? ''
+  const activeRoute = visibleRoutes.find((route) => isRouteActive(route, path))
+  const openSearch = () => window.dispatchEvent(new Event('pera:open-search'))
 
   return (
     <div className={`${resizing ? 'app-shell resizing' : 'app-shell'} ${compact ? 'sidebar-compact' : ''}`} style={shellStyle}>
       <a className="skip-link" href="#main-content" onClick={(event) => { event.preventDefault(); document.getElementById('main-content')?.focus() }}>{t('nav.skipToContent')}</a>
       <aside id="app-sidebar" className={`sidebar ${sidebarWidth === 0 ? 'sidebar-hidden' : ''} ${mobileOpen ? 'sidebar-open' : ''}`}>
         <div className="brand">
-          <PearBrandMark />
-          <span className="brand-wordmark"><strong>PERA</strong><small>ERP</small></span>
-          <button type="button" className="icon-button sidebar-collapse" onClick={() => setSidebarWidth(0)} aria-label={t('nav.collapseSidebar')} title={t('nav.collapseSidebar')}><PanelLeftClose size={18} aria-hidden="true" /></button>
-          <button type="button" className="icon-button sidebar-close" onClick={() => setMobileOpen(false)} aria-label={t('nav.closeMenu')}><X size={20} aria-hidden="true" /></button>
+          <PearLogo className="brand-wordmark" />
+          <button type="button" className="icon-button sidebar-collapse" onClick={() => setSidebarWidth(0)} aria-label={t('nav.collapseSidebar')} title={t('nav.collapseSidebar')}><PanelLeftClose size={17} strokeWidth={1.8} aria-hidden="true" /></button>
+          <button type="button" className="icon-button sidebar-close" onClick={() => setMobileOpen(false)} aria-label={t('nav.closeMenu')}><X size={18} aria-hidden="true" /></button>
         </div>
         <div className="company-chip">
           <span className="company-avatar">{company?.code?.slice(0, 2) || 'PE'}</span>
           <span className="company-copy"><small>{t('nav.activeCompany')}</small><strong>{company?.name || 'PERA ERP'}</strong></span>
         </div>
-        <button type="button" className="global-search-trigger" onClick={() => window.dispatchEvent(new Event('pera:open-search'))} title={language === 'es' ? 'Buscar en PERA (Ctrl+K)' : 'Search PERA (Ctrl+K)'}>
-          <Search size={17} aria-hidden="true" /><span>{language === 'es' ? 'Buscar…' : 'Search…'}</span><kbd>Ctrl K</kbd>
-        </button>
-        <GlobalSearch />
         <nav className="main-nav" aria-label={t('nav.main')}>
           {navigationGroups.map((group) => <div className="nav-group" key={group.id}>
             <span className="nav-label">{t(group.labelKey)}</span>
             {group.routes.map((route) => {
               const Icon = route.navigation.icon
               return <Link key={route.id} to={route.path} title={compact ? t(route.navigation.labelKey) : undefined} onClick={() => setMobileOpen(false)} className={isRouteActive(route, path) ? 'nav-link active' : 'nav-link'} aria-current={isRouteActive(route, path) ? 'page' : undefined}>
-                <Icon size={19} strokeWidth={1.8} aria-hidden="true" /><span>{t(route.navigation.labelKey)}</span>
+                <Icon size={17} strokeWidth={1.8} aria-hidden="true" /><span>{t(route.navigation.labelKey)}</span>
                 {route.id === 'accounting' && accountingPending > 0 && <b className="nav-notification" aria-label={language === 'es' ? `${accountingPending} pendientes` : `${accountingPending} pending`}>{accountingPending > 99 ? '99+' : accountingPending}</b>}
               </Link>
             })}
@@ -133,24 +131,30 @@ export function AppShell({ children }: { children: ReactNode }) {
             <div><strong>{identity?.displayName}</strong><small>{roleLabel(role, language)}</small></div>
           </div>
           <LanguageSelector compact={compact} />
-          <div className="sidebar-version"><Leaf size={16} /><span>PERA ERP <small>v{__APP_VERSION__.split('.').slice(0, 2).join('.')}</small></span></div>
+          <div className="sidebar-version"><span>PERA ERP <small>v{__APP_VERSION__.split('.').slice(0, 2).join('.')}</small></span></div>
           {DEMO_MODE
             // En la demo no se cierra sesión (se volvería a entrar como visitante): se vuelve al proyecto.
-            ? <a className="nav-link logout-link" href={DEMO_EXIT_URL} title={compact ? t('demo.exit') : undefined}><LogOut size={18} aria-hidden="true" /><span>{t('demo.exit')}</span></a>
-            : <button type="button" className="nav-link logout-link" onClick={logout} title={compact ? t('nav.logout') : undefined}><LogOut size={18} aria-hidden="true" /><span>{t('nav.logout')}</span></button>}
+            ? <a className="nav-link logout-link" href={DEMO_EXIT_URL} title={compact ? t('demo.exit') : undefined}><LogOut size={17} strokeWidth={1.8} aria-hidden="true" /><span>{t('demo.exit')}</span></a>
+            : <button type="button" className="nav-link logout-link" onClick={logout} title={compact ? t('nav.logout') : undefined}><LogOut size={17} strokeWidth={1.8} aria-hidden="true" /><span>{t('nav.logout')}</span></button>}
         </div>
         <button type="button" className="sidebar-resizer" role="separator" aria-label={t('nav.resizeSidebar')} aria-orientation="vertical" aria-valuemin={MIN_VISIBLE_WIDTH} aria-valuemax={MAX_WIDTH} aria-valuenow={sidebarWidth || MIN_VISIBLE_WIDTH} onPointerDown={startResize} onPointerMove={resize} onPointerUp={stopResize} onPointerCancel={stopResize} onDoubleClick={() => setSidebarWidth(DEFAULT_WIDTH)} onKeyDown={resizeWithKeyboard} />
       </aside>
       {sidebarWidth === 0 && <button type="button" className="sidebar-reveal" onClick={() => setSidebarWidth(DEFAULT_WIDTH)} aria-label={t('nav.expandSidebar')} title={t('nav.expandSidebar')}><PanelLeftOpen size={19} aria-hidden="true" /></button>}
       {mobileOpen && <button className="sidebar-scrim" type="button" aria-label={t('nav.closeMenu')} onClick={() => setMobileOpen(false)} />}
+      <GlobalSearch />
       <div className="content-shell">
-        <header className="mobile-header">
-          <button type="button" className="icon-button" onClick={() => setMobileOpen(true)} aria-label={t('nav.openMenu')} aria-expanded={mobileOpen} aria-controls="app-sidebar"><Menu size={21} aria-hidden="true" /></button>
-          <div className="brand compact"><PearBrandMark /><span><strong>PERA</strong><small>ERP</small></span></div>
-          <span className="mobile-company">{company?.code || 'DEMO'}</span>
-        </header>
         {DEMO_MODE && <div className="demo-banner" role="note"><FlaskConical size={15} aria-hidden="true" /><span>{t('demo.banner')}</span><a href={DEMO_EXIT_URL}>{t('demo.back')}</a></div>}
-        <main id="main-content" className="app-main" tabIndex={-1}>{children}</main>
+        <div className="app-sheet">
+          <header className="app-topbar">
+            <button type="button" className="icon-button topbar-menu" onClick={() => setMobileOpen(true)} aria-label={t('nav.openMenu')} aria-expanded={mobileOpen} aria-controls="app-sidebar"><Menu size={18} aria-hidden="true" /></button>
+            <p className="topbar-trail">{activeRoute ? <><span>{t(activeRoute.navigation.groupLabelKey)}</span><strong>{t(activeRoute.navigation.labelKey)}</strong></> : <strong>PERA</strong>}</p>
+            <button type="button" className="global-search-trigger" onClick={openSearch} title={language === 'es' ? 'Buscar en PERA (Ctrl+K)' : 'Search PERA (Ctrl+K)'}>
+              <Search size={16} strokeWidth={1.8} aria-hidden="true" /><span>{language === 'es' ? 'Buscar pantallas, clientes, documentos…' : 'Search screens, customers, documents…'}</span><kbd>Ctrl K</kbd>
+            </button>
+            <ThemeToggle />
+          </header>
+          <main id="main-content" className="app-main" tabIndex={-1}>{children}</main>
+        </div>
       </div>
     </div>
   )
