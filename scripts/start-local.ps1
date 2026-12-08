@@ -38,8 +38,7 @@ $jwtSecret = Get-LocalSecret 'jwt-secret.key' $env:PERA_JWT_SECRET
 $internalServiceKey = Get-LocalSecret 'internal-service.key' $env:PERA_INTERNAL_SERVICE_KEY
 
 # Configuracion de la instalacion en config/pera.ini (plantilla en config/pera.ini.example): productor
-# del software ante la AEAT y correo de soporte para los avisos de error. Como el Factura_e.INI de
-# DimproCristalWin, no se sube a Git. Una variable de entorno ya definida manda sobre el fichero.
+# del software ante la AEAT y correo de soporte para los avisos de error. No se sube a Git. Una variable de entorno ya definida manda sobre el fichero.
 function Read-PeraIni([string]$Path) {
     $values = @{}
     if (-not (Test-Path $Path)) { return $values }

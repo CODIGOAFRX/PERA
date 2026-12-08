@@ -9,8 +9,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * Elige el porcentaje de comisión de cada línea, con el mismo criterio que DimproCristalWin:
- * gana la regla más concreta.
+ * Elige el porcentaje de comisión de cada línea: gana la regla más concreta.
  *
  * <ol>
  *   <li>Primero las reglas del artículo de la línea, después las de su grupo y después las generales.</li>

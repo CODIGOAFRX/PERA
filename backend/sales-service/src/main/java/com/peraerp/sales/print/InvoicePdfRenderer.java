@@ -92,7 +92,7 @@ public class InvoicePdfRenderer {
             int rowsPerPage = Math.max(1, (int) ((tableTop - tableBottom) / ROW_HEIGHT));
             List<List<InvoicePdfContent.Line>> pages = paginate(content.lines(), rowsPerPage);
 
-            // El original y sus copias en el mismo PDF, como las «copias» de la serie en Dimpro.
+            // El original y sus copias en el mismo PDF, según las copias de la serie.
             for (int copy = 0; copy <= content.copies(); copy++) {
                 String mark = content.copies() == 0 ? null : copy == 0 ? "ORIGINAL" : "COPIA " + copy;
                 for (int index = 0; index < pages.size(); index++) {
@@ -392,7 +392,7 @@ public class InvoicePdfRenderer {
     private void drawFooter(PdfCanvas canvas, InvoicePdfContent content, int page, int pages) {
         canvas.line(LEFT, FOOTER_TOP, RIGHT, FOOTER_TOP, 0.5f, LINE_GREY);
         canvas.textRight(regular, 7f, RIGHT, FOOTER_TOP - 10f, "Hoja " + page + " de " + pages);
-        // Texto al pie de la serie (texto_documento de Dimpro): p. ej. la cuenta bancaria o un aviso legal.
+        // Texto al pie de la serie: p. ej. la cuenta bancaria o un aviso legal.
         if (content.footerText() != null && !content.footerText().isBlank()) {
             float footerY = content.verifactu() == null ? FOOTER_TOP - 10f : FOOTER_TOP - 37f;
             canvas.textClipped(regular, 7f, LEFT, footerY, RIGHT - LEFT - 60f, content.footerText());

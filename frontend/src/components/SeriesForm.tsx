@@ -6,7 +6,7 @@ import { Field, FormActions, FormErrors, useFormErrors } from './Form'
 
 export type ResetPeriod = 'YEARLY' | 'MONTHLY' | 'DAILY' | 'NEVER'
 
-/** Comportamiento de la serie, como la ficha de series de DimproCristalWin (tabla fseries). */
+/** Comportamiento de la serie de documentos. */
 export interface SeriesOptions {
   displayOrder: number
   color: string | null

@@ -17,16 +17,16 @@ import java.util.Map;
 import java.util.Properties;
 
 /**
- * Manda a soporte el correo de un aviso de error, como {@code ver_error.envio_email_chilkat} de DimproCristalWin:
+ * Manda a soporte el correo de un aviso de error:
  *
  * <ol>
  *   <li>Con el <strong>correo de la empresa</strong> (Conexiones › Correo, el mismo con el que manda las facturas),
- *       que guarda Ventas. Así el remitente es el cliente, igual que en Dimpro.</li>
+ *       que guarda Ventas. Así el remitente es el cliente.</li>
  *   <li>Si la empresa no tiene correo activo, con la <strong>cuenta de la instalación</strong> ({@code [SMTP]} de
- *       {@code config/pera.ini}), que hace el papel de la cuenta de Dimpro para estos avisos.</li>
+ *       {@code config/pera.ini}).</li>
  * </ol>
  *
- * <p>El destinatario es siempre el de {@code [SOPORTE]}. El cuerpo lleva lo mismo que los correos de error de Dimpro:
+ * <p>El destinatario es siempre el de {@code [SOPORTE]}. El cuerpo lleva:
  * empresa, comentario del usuario, quién, cuándo, versión, pantalla y el error.</p>
  */
 @Component
@@ -147,7 +147,7 @@ public class SupportMailer {
             .withZone(ZoneId.of("Europe/Madrid"));
 
     /**
-     * Como en Dimpro: «Error» y la empresa. Lleva además la hora y el número corto del aviso para que cada
+     * «Error» y la empresa. Lleva además la hora y el número corto del aviso para que cada
      * aviso sea un asunto distinto: Proton y otros buzones agrupan en una conversación los de asunto igual.
      */
     static String subject(ErrorReportService.Report report) {

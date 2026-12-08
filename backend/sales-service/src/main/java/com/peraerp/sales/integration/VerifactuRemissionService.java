@@ -30,8 +30,8 @@ import java.util.UUID;
 /**
  * Remisión de los registros Veri*Factu a la AEAT, en pruebas o en producción según la empresa.
  *
- * <p>Como hace DimproCristalWin, cada factura expedida se presenta sin que nadie lo pida: el trabajo
- * lo lanza {@link VerifactuRemissionWorker}. A diferencia de Dimpro, no hay intermediario: el registro,
+ * <p>Cada factura expedida se presenta sin que nadie lo pida: el trabajo
+ * lo lanza {@link VerifactuRemissionWorker}. No hay intermediario: el registro,
  * la huella y la cadena son de PERA y se remiten con el certificado de la empresa.</p>
  *
  * <p>Reglas que garantizan que no se pierde ni se duplica nada:</p>

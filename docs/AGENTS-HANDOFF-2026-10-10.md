@@ -22,7 +22,7 @@ En el momento de este handoff hay cambios funcionales deliberados sin confirmar 
 
 PERA es un ERP horizontal y multiempresa para pequeñas y medianas empresas, construido con Java, Spring Boot, React y PostgreSQL.
 
-El proyecto nació del estudio de un ERP antiguo en Visual FoxPro usado por una empresa de cristalería. Esa referencia es histórica y ya no define el producto. El núcleo debe:
+El núcleo debe:
 
 - servir a comercio, distribución y servicios de distintos sectores;
 - usar lenguaje y modelos generalistas;
@@ -34,7 +34,7 @@ El contenido de `docs/reference/` no es una especificación contractual. No copi
 
 ### Contexto comercial y decisiones explícitas del usuario
 
-- El trabajo comenzó como modernización de un ERP Visual FoxPro para una cristalería, pero el posible comprador apareció con otra solución. PERA continúa como producto propio, genérico y vendible a pequeñas y medianas empresas.
+- PERA es un producto propio, genérico y vendible a pequeñas y medianas empresas.
 - No se debe borrar el legado sectorial sin autorización. Se conserva congelado y desacoplado, pero no recibe nuevas dependencias ni desarrollo dentro del núcleo horizontal.
 - El nombre vigente del producto y del código es **PERA ERP**. La identidad visual usa una pera lineal/inteligente, no una letra `P` aislada; el mismo símbolo debe aparecer en aplicación, login y favicon.
 - La interfaz debe permitir comprender la marcha económica de un vistazo: facturación reciente frente a periodos anteriores, acumulado del mes frente al ritmo esperado y desviaciones reales, sin inventar datos.
@@ -241,7 +241,7 @@ No actualices dependencias indiscriminadamente. Justifica cualquier actualizaci�
 - Documento de origen aún es número/fecha escritos, sin enlace ni importación de líneas de Ventas. Reposición se crea aparte; sin estadísticas específicas.
 - `/agenda` y listín con `agenda:read/write` para todos los perfiles. Semana lunes-domingo, citas por tipo/persona/cliente/contacto/documento, todo el día u horas; máximo 62 días por consulta.
 - Citas pendientes, hechas o anuladas; hechas/anuladas se reabren antes de editar. Tipos con color; persona como nombre, sin vínculo de usuario ni recordatorios automáticos.
-- Listín de contactos con al menos teléfono, móvil o correo y búsqueda por nombre/empresa/contactos/población. Sin importación del legado, festivos ni vacaciones.
+- Listín de contactos con al menos teléfono, móvil o correo y búsqueda por nombre/empresa/contactos/población. Sin importación, festivos ni vacaciones.
 
 ### Operaciones, workflows y logística
 
@@ -551,14 +551,12 @@ PERA es una plataforma funcional en desarrollo, no un ERP listo para producción
 - `docs/12-conexiones-correo.md`: SMTP, cifrado, colas, estados y datos de terceros.
 - `docs/13-verifactu.md`: análisis y plan fiscal; contrastar estado con implementaciones posteriores y fuentes oficiales.
 - `docs/18-integraciones-pruebas.md`: pruebas de integración externa.
-- `docs/19-mapa-migracion-dimprocristalwin.md`: migración funcional; guía histórica, no orden de implementar todo.
 - `docs/20-compras-inventario.md`: compras, almacén y sincronización de salidas.
 - `docs/21-cartera-y-caja.md`: recibos, remesas, caja y límites.
 - `docs/22-reclamaciones-y-agenda.md`: reclamaciones, agenda y listín.
 - `docs/23-ficha-de-cliente.md`: ficha, clasificación y comerciales; su nota antigua «sin comisiones» quedó superada por el doc 25.
 - `docs/24-verifactu-remision-automatica.md`: cola fiscal, reintentos y entornos.
 - `docs/25-comisiones.md`: cálculo, precedencia, liquidación y límites.
-- `docs/26-inventario-dimprocristalwin.md`: comparación con legado, no especificación contractual.
 - `docs/27-remesas-auditoria-y-revision.md`: último cambio, evidencia real y propuestas de producto.
 
 ## 20. Checklist de entrega para asistentes

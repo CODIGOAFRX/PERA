@@ -2,26 +2,26 @@
 
 Fecha de corte: 7 de noviembre de 2026
 
-En DimproCristalWin una **serie** (ficha `series_facturas`, tabla `fseries`, 88 campos) es un tipo de documento hecho a medida, con su numeración y su comportamiento: «Factura», «Factura Contado», «Pedido al Taller», «Ped. Clien. CANCELADO»… En PERA las numeraciones solo contaban números. Ahora cada numeración es una **serie** con su comportamiento, y cada documento recuerda con qué serie se hizo (Ventas `V16`, `commercial_documents.numbering_scheme_id`).
+Una **serie** es un tipo de documento hecho a medida, con su numeración y su comportamiento: «Factura», «Factura Contado», «Pedido al Taller»… Hasta ahora en PERA las numeraciones solo contaban números. Ahora cada numeración es una **serie** con su comportamiento, y cada documento recuerda con qué serie se hizo (Ventas `V16`, `commercial_documents.numbering_scheme_id`).
 
-## Qué hace cada opción (campo de Dimpro entre paréntesis)
+## Qué hace cada opción
 
 | Opción | Qué hace en PERA |
 |---|---|
-| Orden en las listas (`orden`), color (`color_grid`), agrupación para listados (`id_agrupa`) | Orden de la lista de series y del selector; color junto al número en Ventas. La agrupación se guarda para los listados de la parte 4. |
+| Orden en las listas, color, agrupación para listados | Orden de la lista de series y del selector; color junto al número en Ventas. La agrupación se guarda para los listados de la parte 4. |
 | Principal | La que se propone al crear y la que se usa si no se elige ninguna. |
-| **Pide el número al crear** (`pide_numdocu`) | El número se escribe a mano al crear y no cambia el contador. Sin número, no deja crear; en una serie que no lo pide, no admite número a mano. Si el número ya existe en ese tipo, lo dice. |
-| **Pasa a la serie** (`id_pasar_a`) | Al convertir (presupuesto → albarán → factura), el documento nuevo va a esa serie. Si no hay, o está desactivada, a la principal del tipo siguiente. Solo admite series del tipo al que se convierte. |
-| Número igual al documento anterior (`numdocu_igual`) | El documento nuevo lleva el número del anterior en vez de uno del contador. |
-| Fecha igual al documento anterior (`ffra_igual_falb`) | El documento nuevo lleva la fecha del anterior en vez de la de hoy. |
-| Pasa las notas al documento siguiente (`pasa_nota_docu`) | Si está desmarcado, las notas no pasan al convertir. Por defecto sí, como hasta ahora. |
-| **Avisar si no se ha pasado en N días** (`dias_aviso`) | En Ventas, el presupuesto o albarán confirmado que lleva más de N días sin pasarse a otro documento sale con «Sin pasar hace N días». |
-| **Texto al pie** (`texto_documento`) | Se imprime al pie del PDF, por ejemplo la cuenta bancaria. |
-| **Copias además del original** (`copias_doc`) | El PDF lleva el original y las copias, marcados «ORIGINAL» y «COPIA 1», «COPIA 2»… |
-| **Documento valorado** (`documento_valorado`) | Sin valorar, el PDF sale sin precios, descuentos, importes ni totales (el albarán para el transportista). Una factura siempre sale valorada. |
-| **Genera riesgo en el cliente** (`es_riesgo`) | Si está desmarcado, sus documentos no se comprueban contra el riesgo del cliente ni cuentan en lo que debe. |
-| **Documento interno** (`interno`) | No se envía al cliente por correo; el botón responde «Este documento es de una serie interna». |
-| **Reposición** (`es_reposicion`) | El documento lleva el material con todos los importes a cero. |
+| **Pide el número al crear** | El número se escribe a mano al crear y no cambia el contador. Sin número, no deja crear; en una serie que no lo pide, no admite número a mano. Si el número ya existe en ese tipo, lo dice. |
+| **Pasa a la serie** | Al convertir (presupuesto → albarán → factura), el documento nuevo va a esa serie. Si no hay, o está desactivada, a la principal del tipo siguiente. Solo admite series del tipo al que se convierte. |
+| Número igual al documento anterior | El documento nuevo lleva el número del anterior en vez de uno del contador. |
+| Fecha igual al documento anterior | El documento nuevo lleva la fecha del anterior en vez de la de hoy. |
+| Pasa las notas al documento siguiente | Si está desmarcado, las notas no pasan al convertir. Por defecto sí, como hasta ahora. |
+| **Avisar si no se ha pasado en N días** | En Ventas, el presupuesto o albarán confirmado que lleva más de N días sin pasarse a otro documento sale con «Sin pasar hace N días». |
+| **Texto al pie** | Se imprime al pie del PDF, por ejemplo la cuenta bancaria. |
+| **Copias además del original** | El PDF lleva el original y las copias, marcados «ORIGINAL» y «COPIA 1», «COPIA 2»… |
+| **Documento valorado** | Sin valorar, el PDF sale sin precios, descuentos, importes ni totales (el albarán para el transportista). Una factura siempre sale valorada. |
+| **Genera riesgo en el cliente** | Si está desmarcado, sus documentos no se comprueban contra el riesgo del cliente ni cuentan en lo que debe. |
+| **Documento interno** | No se envía al cliente por correo; el botón responde «Este documento es de una serie interna». |
+| **Reposición** | El documento lleva el material con todos los importes a cero. |
 
 Además:
 - **Albaranes y pedidos se imprimen.** Antes PERA solo imprimía facturas y presupuestos. Están en el detalle del documento («Descargar el PDF») y en Impresión e informes.
@@ -31,7 +31,7 @@ Además:
 ## Pantallas
 
 - **Sin detalles técnicos** (pedido por Raúl al verla):
-  - El número no se configura con un patrón como `{series}-{yyyy}-{seq:5}`. Se elige un **formato** (serie, año y número; año y número seguidos «como DimproCristalWin»…) y **cuántas cifras** lleva, y debajo sale **cómo quedará** (p. ej. `AV-2026-00001` o `2600001`). El patrón solo aparece con «Personalizado».
+  - El número no se configura con un patrón como `{series}-{yyyy}-{seq:5}`. Se elige un **formato** (serie, año y número; año y número seguidos…) y **cuántas cifras** lleva, y debajo sale **cómo quedará** (p. ej. `AV-2026-00001` o `2600001`). El patrón solo aparece con «Personalizado».
   - En la lista sale un **ejemplo de número** en vez del patrón.
   - Las series que PERA crea sola se llaman «PRE · Presupuesto», «ALB · Albarán», «FAC · Factura»… en vez de «AUTO-QUOTE · Numeración QUOTE». Las que ya existían se renombran (Ventas `V17`) si el código está libre.
 

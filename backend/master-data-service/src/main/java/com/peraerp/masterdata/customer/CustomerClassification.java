@@ -6,7 +6,7 @@ import jakarta.validation.constraints.Size;
 import java.util.UUID;
 
 /**
- * Clasificación comercial del cliente heredada del programa anterior: grupo, tipo, comercial, forma de entrega,
+ * Clasificación comercial del cliente: grupo, tipo, comercial, forma de entrega,
  * motivo de baja, móvil y cuenta contable. Si una petición no la envía, se conservan los valores guardados.
  */
 public record CustomerClassification(

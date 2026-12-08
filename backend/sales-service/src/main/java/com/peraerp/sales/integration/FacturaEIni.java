@@ -10,13 +10,13 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Fichero {@code factura_e.ini} de una empresa, con el mismo formato que el de DimproCristalWin.
+ * Fichero {@code factura_e.ini} de una empresa.
  *
  * <p>Secciones entre corchetes y líneas {@code clave = valor}. Las líneas que empiezan por {@code ;},
- * {@code #} o {@code *} son comentarios (Dimpro desactiva claves poniéndoles un asterisco delante).</p>
+ * {@code #} o {@code *} son comentarios (un asterisco delante desactiva la clave).</p>
  *
- * <p>Dimpro lee {@code [VERIFACTI]} y {@code [B2BROUTER]}, pero circulan ficheros con {@code [VERI_FACTI]}
- * y {@code [B2B_ROUTER]} que allí se leen vacíos sin avisar. Aquí los nombres de sección y de clave no
+ * <p>Las secciones son {@code [VERIFACTI]} y {@code [B2BROUTER]}, pero circulan ficheros con {@code [VERI_FACTI]}
+ * y {@code [B2B_ROUTER]}. Aquí los nombres de sección y de clave no
  * distinguen mayúsculas ni guiones bajos, para que ese error no deje a un cliente sin facturar.</p>
  */
 final class FacturaEIni {
@@ -27,7 +27,7 @@ final class FacturaEIni {
         this.sections = sections;
     }
 
-    /** Dimpro guarda sus .ini en ANSI; si el fichero es UTF-8 válido (con o sin BOM) se lee como UTF-8. */
+    /** Estos .ini suelen venir en ANSI; si el fichero es UTF-8 válido (con o sin BOM) se lee como UTF-8. */
     static FacturaEIni parse(byte[] content) {
         return parse(decode(content));
     }

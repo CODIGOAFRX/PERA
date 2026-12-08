@@ -33,7 +33,7 @@ interface ProductGroupOption { id: string; code: string; name: string; active: b
 const firstOfMonth = () => `${localIsoDate().slice(0, 8)}01`
 
 /**
- * Comisiones de los comerciales, como «Comisiones vendedores» de DimproCristalWin: se recalculan por
+ * Comisiones de los comerciales: se recalculan por
  * periodo sobre las facturas, se revisan con su detalle por línea y se liquidan.
  */
 export function CommissionsPage() {

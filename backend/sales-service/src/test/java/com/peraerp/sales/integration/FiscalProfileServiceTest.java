@@ -35,7 +35,7 @@ class FiscalProfileServiceTest {
     }
 
     @Test
-    void readsDimproStyleFilesInAnsiWithCommentsQuotesAndUnderscoredSections() {
+    void readsAnsiFilesWithCommentsQuotesAndUnderscoredSections() {
         var ini = FacturaEIni.parse("""
                 [FACTURA_E]
                 carpeta_salida = C:\\Facturas\\Salida
@@ -48,7 +48,7 @@ class FiscalProfileServiceTest {
         assertThat(ini.get("factura_e", "modotest")).isEqualTo("1");
         assertThat(ini.get("FACTURA_E", "risp")).isEqualTo("Inversión del sujeto pasivo");
         assertThat(ini.get("FACTURA_E", "carpeta_salida")).isEqualTo("C:\\Facturas\\Salida");
-        // [VERI_FACTI] se lee como [VERIFACTI]: en Dimpro ese error deja la sección vacía sin avisar.
+        // [VERI_FACTI] se lee como [VERIFACTI]: ese error no puede dejar la sección vacía sin avisar.
         assertThat(ini.get("VERIFACTI", "apikey_test")).isEqualTo("nueva");
         assertThat(ini.get("VERIFACTI", "url_crea")).isEmpty();
     }

@@ -22,8 +22,8 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Configuración de factura electrónica de cada empresa en su propio {@code factura_e.ini}, como en
- * DimproCristalWin: cada cliente tiene su fichero, con su certificado o sus claves, y nadie depende del
+ * Configuración de factura electrónica de cada empresa en su propio {@code factura_e.ini}: cada cliente
+ * tiene su fichero, con su certificado o sus claves, y nadie depende del
  * certificado de otro.
  *
  * <p>El fichero vive en {@code <pera.fiscal.config-dir>/<NIF del emisor>/factura_e.ini}. Nunca se sube a
@@ -102,7 +102,7 @@ public class FiscalProfileService {
             return new Profile(nif, file, null, null, null, "", false, ini,
                     "El modo «" + rawMode + "» no existe. Usa PROPIO, VERIFACTI o B2BROUTER.");
         }
-        // Como en Dimpro, modotest = "1" son pruebas. Sin la clave, pruebas: producción hay que pedirla.
+        // modotest = "1" son pruebas. Sin la clave, pruebas: producción hay que pedirla.
         String test = ini.get("FACTURA_E", "modotest");
         VerifactuEnvironment environment = "0".equals(test) ? VerifactuEnvironment.PRODUCTION : VerifactuEnvironment.TEST;
         if (mode != Mode.PROPIO) {

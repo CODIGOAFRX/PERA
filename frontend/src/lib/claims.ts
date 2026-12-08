@@ -2,7 +2,7 @@ import type { Claim, ClaimCatalogItem, ClaimCatalogKind } from '../types/api'
 
 type Label = [es: string, en: string]
 
-/** Orden en que se muestran las tablas de clasificación, el mismo que el menú del programa anterior. */
+/** Orden en que se muestran las tablas de clasificación. */
 export const claimCatalogKinds: ClaimCatalogKind[] = ['REASON', 'NONCONFORMITY', 'CAUSE', 'AREA', 'RESPONSIBLE', 'RESOLUTION', 'PREVENTIVE_ACTION']
 
 export const claimCatalogLabels: Record<ClaimCatalogKind, Label> = {

@@ -45,7 +45,7 @@ public class NumberingScheme extends CompanyScopedEntity {
     @Column(name = "default_scheme", nullable = false)
     private boolean defaultScheme;
 
-    // Comportamiento de la serie (ver SeriesOptions; campo de fseries de Dimpro entre paréntesis).
+    // Comportamiento de la serie (ver SeriesOptions).
     @Column(name = "display_order", nullable = false) private int displayOrder;
     @Column(length = 16) private String color;
     @Column(name = "listing_group", length = 60) private String listingGroup;

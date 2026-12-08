@@ -167,7 +167,7 @@ function FiscalConnection({ provider }: { provider: Provider }) {
   </form>
 }
 
-/** La empresa se configura con su factura_e.ini, como en DimproCristalWin: aquí solo se enseña lo que dice. */
+/** La empresa se configura con su factura_e.ini: aquí solo se enseña lo que dice. */
 function FileConfiguration({ view, busy, onCheck, c }: { view: View; busy: boolean; onCheck: () => void; c: (es: string, en: string) => string }) {
   const environment = view.environment === 'PRODUCTION' ? c('producción', 'production') : c('pruebas', 'test')
   return <div className="fiscal-connection-fields">

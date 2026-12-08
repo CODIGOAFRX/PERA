@@ -19,8 +19,7 @@ import java.security.MessageDigest;
 import java.util.UUID;
 
 /**
- * Manda un aviso de error a soporte con el correo de la empresa (Conexiones › Correo), como hace
- * DimproCristalWin en {@code ver_error}: el remitente es la cuenta de correo del cliente. Lo llama el servicio
+ * Manda un aviso de error a soporte con el correo de la empresa (Conexiones › Correo): el remitente es la cuenta de correo del cliente. Lo llama el servicio
  * de Actividad, que guarda los avisos; si la empresa no tiene correo activo contesta 409 y Actividad usa la
  * cuenta de la instalación.
  */

@@ -318,7 +318,7 @@ function seriesOf(series: DocumentSeries[], document: CommercialDocument) {
 
 /**
  * Días que lleva sin pasarse a otro documento, si su serie avisa a partir de cierto número de días
- * (dias_aviso de las series de Dimpro). 0 si no hay que avisar.
+ * (días de aviso de la serie). 0 si no hay que avisar.
  */
 function overdueDays(series: DocumentSeries[], document: CommercialDocument) {
   const limit = seriesOf(series, document)?.options?.remindAfterDays ?? 0

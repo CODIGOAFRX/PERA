@@ -41,7 +41,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
- * Comisiones de los comerciales, como «Comisiones vendedores» de DimproCristalWin: reglas por comercial,
+ * Comisiones de los comerciales: reglas por comercial,
  * recálculo por periodo sobre sus facturas y liquidación. Lo liquidado no se vuelve a calcular.
  */
 @Service

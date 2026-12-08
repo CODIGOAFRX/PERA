@@ -85,7 +85,7 @@ public class AgendaEntry extends CompanyScopedEntity {
         this.documentReference = documentReference;
     }
 
-    /** Marca la cita como hecha y anota qué se hizo, como «Realizado» del programa anterior. */
+    /** Marca la cita como hecha y anota qué se hizo. */
     public void complete(LocalDate completedOn, String outcome) {
         requirePending();
         this.status = AgendaEntryStatus.DONE;

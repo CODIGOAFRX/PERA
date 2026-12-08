@@ -2,7 +2,7 @@
 
 Fecha de corte: 8 de octubre de 2026
 
-Primera parte del bloque 4 del [mapa de migración](19-mapa-migracion-dimprocristalwin.md): todo lo que la ficha de cliente de DimproCristalWin guarda y PERA no tenía. Antes de diseñarlo se revisaron sus tablas `clientes`, `grupo_clientes`, `vendedores`, `forma_entrega`, `motivo_inactivo` y `telefonos`. Se ha traído la estructura, no datos de clientes. Las comisiones de los comerciales quedan para la segunda parte, porque necesitan que Ventas guarde el comercial de cada documento.
+Primera parte del bloque 4 del plan de PERA: la ficha de cliente completa (clasificación, comerciales, contactos, direcciones y notas). Las comisiones de los comerciales quedan para la segunda parte, porque necesitan que Ventas guarde el comercial de cada documento.
 
 ## Dónde vive
 
@@ -12,7 +12,7 @@ Los permisos son los de siempre: `customers:read` para consultar y `customers:wr
 
 ## Clasificación
 
-Cuatro tablas que mantiene cada empresa, como en el programa anterior:
+Cuatro tablas que mantiene cada empresa:
 
 | Tabla | En la ficha |
 |---|---|
@@ -39,15 +39,15 @@ Al pulsar un cliente de la lista se abre su ficha con cuatro apartados:
 - **Ficha**: resumen y botón para editar.
 - **Contactos**: personas con cargo, teléfono, móvil, correo y observaciones. Solo uno puede ser el principal: marcar otro le quita la marca al anterior.
 - **Direcciones de entrega**: obras, almacenes o tiendas, además de la dirección fiscal. Una sola es la habitual y una dirección dada de baja no puede serlo. Cuelgan del tercero, no del perfil de cliente, para que sirvan también a proveedores.
-- **Notas**: título, texto y la marca «mostrar en documentos», que sustituye al texto para documentos del programa anterior. Saldrán impresas cuando lleguen las plantillas de documento (bloque 6). Borrar una nota la desactiva.
+- **Notas**: título, texto y la marca «mostrar en documentos», para que salga en los documentos del cliente. Saldrán impresas cuando lleguen las plantillas de documento (bloque 6). Borrar una nota la desactiva.
 
 ## El comercial en los documentos
 
-Desde la entrega `v20261009.Raul`, presupuestos, albaranes y facturas guardan su comercial, como `albaran.id_vend` en el programa anterior:
+Desde la entrega `v20261009.Raul`, presupuestos, albaranes y facturas guardan su comercial:
 
 - Al crear el documento se toma el de la ficha del cliente. En la pantalla de Ventas se puede elegir otro; uno dado de baja no se puede elegir. Si el de la ficha está de baja, el documento queda sin comercial.
 - Al pasar de presupuesto a albarán y de albarán a factura, el comercial pasa con él.
-- Se puede cambiar después (`PUT /api/v1/documents/{id}/salesperson`), también en facturas expedidas: no es dato fiscal. Es el «cambio de vendedores» del programa anterior.
+- Se puede cambiar después (`PUT /api/v1/documents/{id}/salesperson`), también en facturas expedidas: no es dato fiscal.
 - Se guarda el nombre en el documento, para listarlo sin depender de maestros.
 
 La migración `V15` de ventas crea también las tablas de reglas y comisiones, que se usarán en la entrega de comisiones.
@@ -62,4 +62,4 @@ La migración `V15` de ventas crea también las tablas de reglas y comisiones, q
 - Sin cálculo de comisiones todavía.
 - Sin cobradores, rutas de reparto, mandatos SEPA, recargo de equivalencia ni retenciones por cliente.
 - La dirección de entrega no se elige aún en albaranes ni facturas.
-- No se importan los grupos, comerciales y contactos del programa anterior.
+- No se importan grupos, comerciales ni contactos desde otros programas.

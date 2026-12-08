@@ -6,8 +6,8 @@ import { browserPath } from '../routing/Router'
 import { Modal } from './Modal'
 
 /**
- * Ventana «Error en la aplicación», como el formulario ver_error de DimproCristalWin: dice qué ha fallado y el
- * código para buscarlo, deja escribir qué se estaba haciendo (el «Comentario» de Dimpro) y lo manda a soporte.
+ * Ventana «Error en la aplicación»: dice qué ha fallado y el código para buscarlo, deja escribir qué se
+ * estaba haciendo y lo manda a soporte.
  * Si se cierra sin enviarlo, el servidor lo manda solo a los pocos minutos.
  */
 export function ErrorNotice() {

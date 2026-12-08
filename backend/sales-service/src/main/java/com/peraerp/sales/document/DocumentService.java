@@ -281,7 +281,7 @@ public class DocumentService {
     }
 
     /**
-     * Cambia el comercial de un documento, como el «cambio de vendedores» del programa anterior. No es dato
+     * Cambia el comercial de un documento. No es dato
      * fiscal, así que se admite también en facturas expedidas. Sin comercial, el documento queda sin él.
      */
     @Transactional
@@ -304,7 +304,7 @@ public class DocumentService {
                 .orElseThrow(() -> new ResourceNotFoundException("Documento", id));
     }
     /**
-     * Número del documento nuevo. Una serie que pide número (pide_numdocu de Dimpro) lo toma de la petición sin
+     * Número del documento nuevo. Una serie que pide número lo toma de la petición sin
      * tocar el contador; las demás, del contador. Pedir un número en una serie que no lo pide es un error.
      */
     private String numberFor(UUID companyId, NumberingScheme series, CreateDocumentRequest request) {

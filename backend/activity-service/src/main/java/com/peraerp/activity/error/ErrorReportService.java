@@ -15,8 +15,7 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Avisos de error del programa. Hace lo que en DimproCristalWin hacen {@code MisErrores} y el formulario
- * {@code ver_error}: guarda qué ha pasado (el {@code ERRORES.LOG}), deja al usuario escribir qué estaba haciendo
+ * Avisos de error del programa: guarda qué ha pasado, deja al usuario escribir qué estaba haciendo
  * y se lo manda a soporte con el correo de la empresa o, si no tiene, con el de la instalación.
  *
  * <p>El aviso se manda cuando el usuario pulsa «Enviar a soporte». Si cierra la ventana sin enviarlo (o cierra el

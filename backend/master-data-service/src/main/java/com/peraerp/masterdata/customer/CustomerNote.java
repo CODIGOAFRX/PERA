@@ -8,8 +8,8 @@ import jakarta.persistence.Table;
 import java.util.UUID;
 
 /**
- * Nota interna sobre un cliente. Las marcadas «mostrar en documentos» sustituyen al texto para documentos del
- * programa anterior. Al borrarla se desactiva para no perder el histórico.
+ * Nota interna sobre un cliente. Las marcadas «mostrar en documentos» salen en los documentos del cliente.
+ * Al borrarla se desactiva para no perder el histórico.
  */
 @Entity
 @Table(name = "customer_notes")

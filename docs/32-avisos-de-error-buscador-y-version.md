@@ -6,7 +6,7 @@ Pedidos por Raúl tras probar la factura electrónica con fichero ([docs/30](30-
 
 ## Avisos de error a soporte
 
-Como en DimproCristalWin, donde `MisErrores` (en `funciones.prg`) guarda cada error en `ERRORES.LOG` y abre el formulario `ver_error` («Error en la Aplicación»), que lo manda a Dimpro.
+Cada error se guarda y se enseña en una ventana («Error en la aplicación») desde la que se manda a soporte.
 
 - **Qué se avisa:**
   - **Fallos de pantalla**: errores de programación en el navegador, promesas sin tratar o una pantalla que se rompe al pintarse.
@@ -23,13 +23,13 @@ Como en DimproCristalWin, donde `MisErrores` (en `funciones.prg`) guarda cada er
   - Servicio de Actividad, tabla `error_reports` (migración `V3`).
   - Guarda empresa, usuario, pantalla, versión, código, mensaje, detalle, navegador, veces y si se mandó el correo.
   - Se consultan con `GET /api/v1/error-reports` (permiso `history:read`); la pantalla para verlos queda pendiente.
-- **Cómo sale el correo**, igual que en Dimpro (`ver_error.envio_email_chilkat`):
-  - **Remitente:** primero, el **correo de la empresa** de Conexiones › Correo, el mismo con el que manda las facturas; lo envía Ventas con `/internal/v1/support-mail`. Si la empresa no lo tiene activo, la **cuenta de la instalación** (`[SMTP]` de `config/pera.ini`), que hace el papel de la cuenta de Dimpro (`smtp.ionos.es`).
-  - **Destinatario:** el de `[SOPORTE] correo` (en Dimpro, `errores_ejecucion_dimprowin@dimpro.es`).
+- **Cómo sale el correo**:
+  - **Remitente:** primero, el **correo de la empresa** de Conexiones › Correo, el mismo con el que manda las facturas; lo envía Ventas con `/internal/v1/support-mail`. Si la empresa no lo tiene activo, la **cuenta de la instalación** (`[SMTP]` de `config/pera.ini`).
+  - **Destinatario:** el de `[SOPORTE] correo`.
   - **Asunto y cuerpo:** «Error <empresa> · PERA v0.3.0 · <pantalla>». El cuerpo empieza por la empresa y el **comentario** del usuario, y luego usuario, día y hora, versión, pantalla, código, error y detalle.
   - **Cuándo:** en la ventana el usuario escribe qué estaba haciendo y pulsa «Enviar a soporte». Si cierra sin enviarlo, sale solo a los 3 minutos sin comentario. Cada aviso se manda una sola vez.
   - Si no hay remitente posible, el aviso queda guardado con el motivo y la ventana lo dice.
-  - La captura de pantalla que adjunta Dimpro no se hace todavía.
+  - Todavía no se adjunta una captura de pantalla.
 - **Repetidos:** cada error manda su correo aunque se repita (decisión de Raúl). Solo hay un tope de 60 correos por usuario y hora, para que un fallo en bucle no mande miles; el resto se guarda igual.
 
 ## Configuración de la instalación: `config/pera.ini`

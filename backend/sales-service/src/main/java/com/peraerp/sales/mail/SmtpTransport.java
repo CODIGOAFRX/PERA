@@ -31,7 +31,7 @@ public class SmtpTransport {
         return sender;
     }
     public void test(MailConnectionService.Connection c) throws Exception { sender(c).testConnection(); }
-    /** Correo de texto sin adjuntos, como el aviso de error a soporte que en Dimpro sale con el correo de la empresa. */
+    /** Correo de texto sin adjuntos, como el aviso de error a soporte que sale con el correo de la empresa. */
     public void sendText(MailConnectionService.Connection c, String[] to, String subject, String body) throws Exception {
         JavaMailSenderImpl sender=sender(c);
         var message=sender.createMimeMessage();

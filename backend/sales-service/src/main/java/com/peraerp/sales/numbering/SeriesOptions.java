@@ -9,8 +9,7 @@ import jakarta.validation.constraints.Size;
 import java.util.UUID;
 
 /**
- * Comportamiento de una serie de documentos, como las opciones de la ficha de series de DimproCristalWin
- * ({@code series_facturas}, tabla {@code fseries}). Entre paréntesis, el campo de Dimpro del que sale cada una.
+ * Comportamiento de una serie de documentos: lo que hace al numerar, pasar, imprimir y avisar.
  */
 public record SeriesOptions(
         @Schema(description = "Orden en las listas (orden).") @Min(0) @Max(9999) int displayOrder,

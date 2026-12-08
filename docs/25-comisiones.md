@@ -2,13 +2,13 @@
 
 Fecha de corte: 9 de octubre de 2026
 
-Segunda parte del bloque 4 del [mapa de migración](19-mapa-migracion-dimprocristalwin.md), sacada del formulario «Comisiones vendedores» de DimproCristalWin y de sus tablas `comisiones_vendedor` y `comisiones_vendedor_documento`.
+Segunda parte del bloque 4 del plan de PERA: las comisiones de los comerciales.
 
-## Cómo lo hace DimproCristalWin
+## Qué tiene que hacer
 
-- Cada albarán y factura lleva su vendedor (`albaran.id_vend`), tomado del cliente.
-- Cada vendedor tiene una tabla de comisiones: porcentaje por tramo de importe de la línea, opcionalmente limitado a un artículo, a un grupo o subgrupo de artículos o a una tarifa. Se aplica la regla más concreta.
-- «Recalcular» recorre las facturas del vendedor entre dos fechas, calcula la comisión línea a línea y guarda por factura el importe, la comisión y si está cobrada.
+- Cada albarán y factura lleva su comercial, tomado del cliente.
+- Cada comercial tiene una tabla de comisiones: porcentaje por tramo de importe de la línea, opcionalmente limitado a un artículo, a un grupo o subgrupo de artículos o a una tarifa. Se aplica la regla más concreta.
+- «Recalcular» recorre las facturas del comercial entre dos fechas, calcula la comisión línea a línea y guarda por factura el importe, la comisión y si está cobrada.
 - Las comisiones se liquidan: quedan como pagadas con su fecha y ya no se recalculan.
 
 ## En PERA
@@ -41,6 +41,6 @@ La base es el neto de la línea sin IVA, en moneda base. Las rectificativas rest
 
 ## Límites
 
-- No hay reglas por tarifa como en el programa anterior: en PERA las tarifas no clasifican artículos por precio.
+- No hay reglas por tarifa: en PERA las tarifas no clasifican artículos por precio.
 - Una rectificativa por sustitución resta su importe entero; no se compensa con la factura que sustituye.
 - Sin cobradores ni comisiones de cobro.

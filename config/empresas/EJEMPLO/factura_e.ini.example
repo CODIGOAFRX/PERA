@@ -4,12 +4,12 @@
 ; renombra este fichero a factura_e.ini y pon el certificado de la empresa en la misma carpeta.
 ; Esa carpeta NO se sube a GitHub: tiene el certificado y su clave.
 ;
-; Mismo formato que el Factura_e.INI de DimproCristalWin. Los comentarios empiezan por ; # o *.
+; Los comentarios empiezan por ; # o *.
 ; Las secciones se pueden escribir con o sin guion bajo ([VERI_FACTI] = [VERIFACTI]).
 ; PERA lo vuelve a leer solo cada medio minuto: no hace falta reiniciar.
 
 [FACTURA_E]
-; Comprobar el NIF de los clientes en la AEAT y en VIES (las usa Dimpro con la api key de Verifacti).
+; Comprobar el NIF de los clientes en la AEAT y en VIES (con la api key de Verifacti).
 url_nifs = https://api.verifacti.com/nifs/validar
 url_vies = https://api.verifacti.com/nifs/validar/vies
 ; Cómo se presentan las facturas a Hacienda:

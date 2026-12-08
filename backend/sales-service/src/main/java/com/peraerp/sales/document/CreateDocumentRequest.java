@@ -29,7 +29,7 @@ public record CreateDocumentRequest(
         UUID rectifiedDocumentId,
         @io.swagger.v3.oas.annotations.media.Schema(description = "Comercial del documento. Si se omite, el de la ficha del cliente.")
         UUID salespersonId,
-        @io.swagger.v3.oas.annotations.media.Schema(description = "Número a mano, solo en series que lo piden (pide_numdocu de Dimpro). No cambia el contador.")
+        @io.swagger.v3.oas.annotations.media.Schema(description = "Número a mano, solo en series que lo piden. No cambia el contador.")
         @Size(max = 60) String documentNumber
 ) {
     public CreateDocumentRequest(DocumentType type, UUID customerId, String customerCode, String customerName,

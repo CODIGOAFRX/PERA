@@ -75,7 +75,7 @@ public class VerifactuIssuanceService {
     /**
      * Una factura completa (F1, F3) o rectificativa de una completa (R1 a R4) tiene que llevar el NIF del
      * cliente: sin él la AEAT la rechaza (error 1189) y un registro rechazado ya no se puede reenviar.
-     * Mejor no expedirla y decir qué falta, como hace DimproCristalWin al comprobar el NIF antes de facturar.
+     * Mejor no expedirla y decir qué falta: el NIF se comprueba antes de facturar.
      */
     private void requireRecipient(CommercialDocument document) {
         InvoiceKind kind = document.getInvoiceKind();

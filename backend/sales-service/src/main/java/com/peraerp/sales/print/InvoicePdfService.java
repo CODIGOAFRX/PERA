@@ -116,7 +116,7 @@ public class InvoicePdfService {
         };
     }
 
-    /** Documento de una serie interna (interno de Dimpro): no se manda al cliente. */
+    /** Documento de una serie interna: no se manda al cliente. */
     public boolean internal(CommercialDocument document) {
         return seriesOptions(document).internal();
     }

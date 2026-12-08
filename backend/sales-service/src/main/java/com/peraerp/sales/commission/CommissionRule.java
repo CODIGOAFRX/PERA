@@ -9,7 +9,7 @@ import java.math.BigDecimal;
 import java.util.UUID;
 
 /**
- * Regla de comisión de un comercial, como las de «Comisiones vendedores» del programa anterior: un
+ * Regla de comisión de un comercial: un
  * porcentaje para las líneas de un artículo, de un grupo de artículos o de cualquiera, opcionalmente
  * limitado a un tramo de importe de la línea.
  */

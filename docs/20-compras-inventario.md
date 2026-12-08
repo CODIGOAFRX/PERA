@@ -2,7 +2,7 @@
 
 Fecha de corte: 1 de octubre de 2026
 
-Primer bloque del [mapa de migración](19-mapa-migracion-dimprocristalwin.md). Cubre el ciclo de compra (pedido, albarán de entrada, factura de proveedor) y un inventario por almacén con diario de movimientos. Es una capacidad horizontal: no contiene reglas de ningún sector.
+Primer bloque del plan de PERA. Cubre el ciclo de compra (pedido, albarán de entrada, factura de proveedor) y un inventario por almacén con diario de movimientos. Es una capacidad horizontal: no contiene reglas de ningún sector.
 
 ## Dónde vive
 

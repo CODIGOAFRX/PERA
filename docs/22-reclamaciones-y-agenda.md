@@ -2,7 +2,7 @@
 
 Fecha de corte: 3 de octubre de 2026
 
-Quinto bloque del [mapa de migración](19-mapa-migracion-dimprocristalwin.md). Trae los menús «Reclamaciones», «Agenda» y «Agenda telefónica» de DimproCristalWin. Antes de diseñarlo se revisaron sus tablas (`reclamaciones`, `lineas_reclamacion`, `motivo`, `causa`, `area`, `cargos`, `resolucion`, `accion_preventiva`, `agenda`, `detalle_agenda`, `listin_telefonico`) y su formulario de reclamaciones. Se ha traído la estructura, no datos de clientes.
+Quinto bloque del plan de PERA: reclamaciones, agenda y listín de contactos.
 
 ## Dónde vive
 
@@ -20,7 +20,7 @@ Logística recibe además `customers:read` para poder elegir el cliente de una r
 Numeración `RCL-AAAA-NNNNNN` por empresa y año.
 
 - **Datos**: fecha, cliente, documento de origen (número y fecha del albarán o factura reclamados), qué ha pasado y, opcionalmente, los productos afectados con su cantidad. Queda constancia de quién la registra.
-- **Clasificación**, como en el programa anterior: motivo, no conformidad, causa, área, responsable, resolución y acción preventiva. Todas opcionales al abrirla, porque muchas se conocen al investigar.
+- **Clasificación**: motivo, no conformidad, causa, área, responsable, resolución y acción preventiva. Todas opcionales al abrirla, porque muchas se conocen al investigar.
 - **Tablas de clasificación**: cada empresa mantiene las suyas desde la pestaña «Tablas de clasificación». Un valor no se borra, se desactiva: deja de ofrecerse en reclamaciones nuevas pero se conserva en las que ya lo tenían.
 - **Seguimiento**: la acción preventiva lleva un plazo en días. Al elegirla, la reclamación toma como fecha de seguimiento la suya más ese plazo, salvo que se indique otra. Las abiertas con el seguimiento vencido se señalan en rojo y tienen su propio filtro.
 - **Comentarios**: notas de seguimiento con autor y hora. No se editan ni se borran.
@@ -31,7 +31,7 @@ Numeración `RCL-AAAA-NNNNNN` por empresa y año.
 ## Agenda
 
 - **Citas**: día, hora de inicio y fin (sin hora es de todo el día), qué, tipo, quién, cliente, contacto del listín, dónde, documento relacionado y notas.
-- **Estados**: pendiente, hecha (con fecha y qué se hizo, como «Realizado» del programa anterior) y anulada. Una cita hecha o anulada no se edita salvo que se reabra.
+- **Estados**: pendiente, hecha (con fecha y qué se hizo) y anulada. Una cita hecha o anulada no se edita salvo que se reabra.
 - **Vista semanal** de lunes a domingo, con filtros por persona, tipo y pendientes. Se consultan como mucho 62 días de una vez.
 - **Tipos de cita** configurables con color: medición, montaje, visita comercial...
 
@@ -41,12 +41,12 @@ Personas y empresas con las que se habla, sean o no clientes: nombre, empresa, t
 
 ## Límites conocidos
 
-1. **«Crea documento» no está.** En el programa anterior una reclamación podía generar un documento nuevo (una reposición). Aquí se registra la resolución, pero el documento de reposición se hace aparte en Ventas.
-2. **Sin listados ni estadísticas de reclamaciones** (el listado y el comparativo del programa anterior).
+1. **«Crea documento» no está.** Una reclamación no genera todavía un documento nuevo (una reposición). Se registra la resolución, pero el documento de reposición se hace aparte en Ventas.
+2. **Sin listados ni estadísticas de reclamaciones** (listado y comparativo).
 3. **El documento de origen es un número escrito a mano**, no un enlace al documento de Ventas, y no se importan sus líneas.
 4. **La persona de una cita es un nombre**, no un usuario. No hay avisos ni recordatorios.
-5. **Sin festivos ni vacaciones** en la agenda (el programa anterior los marcaba por día y usuario).
-6. **Sin importación del listín** desde el programa anterior. Es la tabla más usada (miles de contactos por empresa) y convendrá un importador específico.
+5. **Sin festivos ni vacaciones** en la agenda (por día y usuario).
+6. **Sin importación del listín** desde otros programas. Es la tabla más usada (miles de contactos por empresa) y convendrá un importador específico.
 
 ## Verificación
 

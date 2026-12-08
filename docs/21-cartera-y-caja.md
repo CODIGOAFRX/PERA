@@ -2,7 +2,7 @@
 
 Fecha de corte: 1 de octubre de 2026
 
-Segundo bloque del [mapa de migración](19-mapa-migracion-dimprocristalwin.md). Cubre lo que en el programa legado hace DimproCartera: recibos de cobro, remesas al banco y diario de caja. Es horizontal: sirve a cualquier empresa que cobre a plazos.
+Segundo bloque del plan de PERA. Cubre recibos de cobro, remesas al banco y diario de caja. Es horizontal: sirve a cualquier empresa que cobre a plazos.
 
 ## Dónde vive
 

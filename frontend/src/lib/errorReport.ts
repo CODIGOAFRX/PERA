@@ -1,7 +1,7 @@
 import { apiUrl, getStoredToken } from './api'
 
 /**
- * Avisos de error a soporte, como la ventana «Error en la Aplicación» de DimproCristalWin: cuando algo
+ * Avisos de error a soporte: cuando algo
  * falla se enseña al usuario y se manda a soporte con quién, dónde, cuándo y qué versión.
  *
  * - PANTALLA: un fallo del propio navegador (un error de programación en la pantalla).
@@ -52,7 +52,7 @@ async function save(source: ErrorSource, screen: string, message: string, detail
 }
 
 /**
- * «Enviar a soporte» de la ventana de error, con lo que el usuario estaba haciendo (el «Comentario» de Dimpro).
+ * «Enviar a soporte» de la ventana de error, con lo que el usuario estaba haciendo.
  * Si nadie lo pulsa, el servidor lo manda solo a los pocos minutos.
  */
 export async function sendErrorToSupport(id: string, comment: string): Promise<string> {

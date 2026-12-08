@@ -19,7 +19,7 @@ class SupportMailerTest {
     }
 
     @Test
-    void theEmailCarriesTheCompanyTheUserCommentAndTheErrorLikeDimproErrorMails() {
+    void theEmailCarriesTheCompanyTheUserCommentAndTheError() {
         // Cada aviso con su asunto (hora y número), para que el buzón no los agrupe en una conversación.
         assertThat(SupportMailer.subject(report)).isEqualTo("Error Cristalería Ejemplo · /ventas · 07/11 11:15:30 · #"
                 + report.id().toString().substring(0, 8).toUpperCase() + " · PERA v0.3.0");

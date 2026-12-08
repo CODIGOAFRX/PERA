@@ -90,7 +90,7 @@ public class CommercialDocument extends CompanyScopedEntity {
     private UUID salespersonId;
     @Column(name = "salesperson_name", length = 160)
     private String salespersonName;
-    /** Serie con la que se hizo (numeración y comportamiento, como fseries en Dimpro). Nula en los antiguos. */
+    /** Serie con la que se hizo (numeración y comportamiento). Nula en los antiguos. */
     @Column(name = "numbering_scheme_id")
     private UUID numberingSchemeId;
     @OneToMany(mappedBy = "document", cascade = CascadeType.ALL, orphanRemoval = true)
@@ -327,7 +327,7 @@ public class CommercialDocument extends CompanyScopedEntity {
         this.numberingSchemeId = numberingSchemeId;
     }
 
-    /** Reposición (es_reposicion de Dimpro): el documento lleva el material pero todos los importes a cero. */
+    /** Reposición: el documento lleva el material pero todos los importes a cero. */
     public void zeroAmounts(DocumentAmountsCalculator calculator) {
         requireModifiable();
         lines.forEach(DocumentLine::zeroPrice);

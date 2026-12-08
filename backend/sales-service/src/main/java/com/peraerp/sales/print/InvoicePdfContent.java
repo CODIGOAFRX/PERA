@@ -42,7 +42,7 @@ public record InvoicePdfContent(
     /**
      * Sin las opciones de la serie: valorado, sin texto al pie y sin copias, como se imprimía antes.
      *
-     * @param priced     con precios e importes (documento_valorado de las series de Dimpro)
+     * @param priced     con precios e importes (serie valorada)
      * @param footerText texto al pie (texto_documento)
      * @param copies     copias además del original (copias_doc)
      */

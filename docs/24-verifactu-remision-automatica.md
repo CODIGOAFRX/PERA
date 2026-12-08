@@ -4,11 +4,9 @@ Fecha de corte: 8 de octubre de 2026
 
 Fase 5 del [plan de Veri*Factu](13-verifactu.md). Hasta ahora PERA generaba el registro de cada factura (huella, cadena, XML y QR), pero solo se podía remitir a mano, de uno en uno y únicamente a la AEAT de pruebas. Una empresa configurada en producción imprimía el QR de Veri*Factu sin presentar nada. Esta entrega lo cierra.
 
-## Cómo lo hace DimproCristalWin y en qué se diferencia PERA
+## Sin intermediario
 
-DimproCristalWin presenta cada factura en cuanto se graba (`documentos.scx → grabar_factura`), pero lo delega en una plataforma externa (Verifacti o B2BRouter, `PROGS\funciones_fe.prg`). Les manda los datos de la factura en JSON con una clave de API. La plataforma genera el registro, la huella y la cadena, lo presenta y devuelve un identificador y el QR. Dimpro guarda ese identificador, consulta el estado y descarga el QR.
-
-PERA hace lo mismo para el usuario (cada factura expedida se presenta sola y su estado se ve en la factura y en un listado), pero sin intermediario. El registro, la huella y la cadena se generan dentro de la emisión y se remiten a la AEAT con el certificado de la empresa. No hay coste por factura ni dependencia de un proveedor. Decisión de Raúl del 8 de octubre de 2026.
+Para el usuario, cada factura expedida se presenta sola y su estado se ve en la factura y en un listado. No hay intermediario: El registro, la huella y la cadena se generan dentro de la emisión y se remiten a la AEAT con el certificado de la empresa. No hay coste por factura ni dependencia de un proveedor. Decisión de Raúl del 8 de octubre de 2026.
 
 ## Cómo funciona
 
@@ -53,5 +51,5 @@ Esa prueba destapó un fallo: la cadena se llevaba por empresa, y la primera fac
 ## Límites y siguiente paso
 
 - **Subsanación** de registros rechazados o aceptados con errores, y **anulación**: fase 6 del plan.
-- **Validación del NIF del cliente** contra la AEAT al darlo de alta, como hace Dimpro con Verifacti.
+- **Validación del NIF del cliente** contra la AEAT al darlo de alta.
 - Antes de la primera empresa en producción: declaración responsable de PERA como sistema informático de facturación y revisión de un asesor fiscal (doc 13, apartado 1).

@@ -4,11 +4,10 @@
 
 ## Qué es
 
-PERA es el ERP con el que se renueva DimproCristalWin (Visual FoxPro). No es solo para empresas de vidrio: el núcleo es horizontal, para cualquier pyme, y lo propio de un sector va como extensión opcional ([auditoría de generalización](docs/08-generalizacion-erp-horizontal.md)).
+PERA es un ERP web para pymes. El núcleo es horizontal, para cualquier pyme, y lo propio de un sector va como extensión opcional ([auditoría de generalización](docs/08-generalizacion-erp-horizontal.md)).
 
 - Backend: Java 21, Spring Boot 4.1, microservicios gruesos en `backend/` (identity, master-data, sales, finance, operations, activity, licensing y api-gateway). Una base PostgreSQL por servicio, migraciones Flyway.
 - Frontend: React + TypeScript + Vite en `frontend/`.
-- El plan de migración desde DimproCristalWin está en [docs/19-mapa-migracion-dimprocristalwin.md](docs/19-mapa-migracion-dimprocristalwin.md) y, opción por opción del menú, en [docs/26-inventario-dimprocristalwin.md](docs/26-inventario-dimprocristalwin.md), que se regenera con `tools/inventario-dimpro`.
 
 ## Normas de trabajo
 
@@ -53,24 +52,28 @@ Para probar de verdad: `scripts/start-local.ps1` arranca todo (PostgreSQL en el 
 | 2026-10-03 | Logística puede leer clientes (para elegirlos en reclamaciones y citas), sin ver la pantalla de Clientes. |
 | 2026-10-08 | El bloque 4 se parte en dos: primero la ficha de cliente (clasificación, comerciales, contactos, direcciones y notas); las comisiones después, porque tocan Ventas. |
 | 2026-10-08 | El texto para documentos del cliente se guarda como nota con «mostrar en documentos», no como campo aparte. |
-| 2026-10-09 | Traer a PERA todo lo que hace DimproCristalWin, leyendo su código fuente: se copia el comportamiento (opciones, campos, reglas y cálculos, comprobados con datos reales), no la estructura de su código. Base: el inventario del doc 26. |
-| 2026-10-09 | `main` recibe todo lo de `migracion-dimprocristalwin` (Raúl lo pidió para que el compañero lo clone directamente). Se sigue trabajando en la rama y se pasa a `main` al terminar cada entrega. |
-| 2026-10-08 | Veri*Factu se presenta de forma propia (registro, huella y cadena de PERA, remitidos con el certificado de la empresa), no a través de Verifacti o B2BRouter como en DimproCristalWin. Se completa lo que hace Dimpro: envío automático, estado por factura, seguimiento. |
-| 2026-11-07 | La factura electrónica de cada empresa se configura en su propio `config/empresas/<NIF>/factura_e.ini`, como el `Factura_e.INI` de DimproCristalWin, y cada empresa elige la vía: propia (directa a la AEAT con su certificado) o por Verifacti/B2BRouter con su api key. Ninguna depende del certificado de otra. Esos ficheros nunca van a GitHub ([docs/30](docs/30-factura-e-ini-por-empresa.md)). |
+| 2026-10-09 | Cada función se da por buena por su comportamiento: opciones, campos, reglas y cálculos comprobados con datos reales. |
+| 2026-10-09 | `main` recibe todo lo de la rama de trabajo (Raúl lo pidió para que el compañero lo clone directamente). Se sigue trabajando en la rama y se pasa a `main` al terminar cada entrega. |
+| 2026-10-08 | Veri*Factu se presenta de forma propia (registro, huella y cadena de PERA, remitidos con el certificado de la empresa), no a través de Verifacti o B2BRouter. Incluye envío automático, estado por factura y seguimiento. |
+| 2026-11-07 | La factura electrónica de cada empresa se configura en su propio `config/empresas/<NIF>/factura_e.ini`, y cada empresa elige la vía: propia (directa a la AEAT con su certificado) o por Verifacti/B2BRouter con su api key. Ninguna depende del certificado de otra. Esos ficheros nunca van a GitHub ([docs/30](docs/30-factura-e-ini-por-empresa.md)). |
 | 2026-12-08 | La interfaz sigue [DESIGN.md](DESIGN.md): escala neutra, índigo pizarra solo para la acción principal, logo en blanco y negro, tema claro por defecto con botón para el oscuro. Lo que se rediseña va primero al apartado general; el resto hereda el tema. |
 
 ## Pendiente de decidir
 
 - **TPV y Veri*Factu:** los tickets del TPV son facturas simplificadas y aún no generan registro Veri*Factu ni asiento. Decidir si se integran en la cadena de Ventas antes de usar el TPV con una empresa real.
-- **Factura electrónica por proveedor:** fases 2 a 4 de [docs/30](docs/30-factura-e-ini-por-empresa.md): Verifacti como `facturae_auto_verifacti` de Dimpro, B2BRouter en producción y comprobación del NIF del cliente con `url_nifs`/`url_vies`.
+- **Factura electrónica por proveedor:** fases 2 a 4 de [docs/30](docs/30-factura-e-ini-por-empresa.md): modo Verifacti, B2BRouter en producción y comprobación del NIF del cliente con `url_nifs`/`url_vies`.
 - **Veri*Factu en producción:** antes de la primera empresa real, declaración responsable de PERA como sistema informático de facturación y revisión de un asesor fiscal. Siguiente fase técnica: subsanación y anulación, y validación del NIF del cliente en la AEAT.
 
 - **Facturación automática (bloque 3):** si una factura puede agrupar varios albaranes. Hoy la conversión es uno a uno y las facturas van encadenadas en Veri*Factu.
-- **Cierre de ejercicio (bloque 3):** qué hace hoy el cierre en DimproCristalWin (solo numeraciones o también asientos).
+- **Cierre de ejercicio (bloque 3):** si el cierre solo reinicia numeraciones o también genera asientos.
 - **Demo pública completa:** hoy es una instantánea de solo lectura en Cloudflare. Para que el visitante pueda crear y cambiar cosas, decidir dónde alojar el backend real (servidor propio o contenedores de Cloudflare, de pago) y cómo restaurar sus datos cada noche ([docs/29](docs/29-demo-publica-portfolio.md)).
 - **Secretos por defecto:** los servicios arrancan con claves públicas si falta la variable de entorno (JWT, clave interna, contraseña de los usuarios demo). Falta decidir si deben negarse a arrancar.
 
 ## Registro de entregas
+
+### v20261208.Pedro.2 — fuera las referencias al programa anterior
+
+- Quitadas del código, la configuración, la documentación y la interfaz. Borrados los docs 19 y 26 y la herramienta de inventario. Quedan solo en el comentario de cuatro migraciones ya aplicadas (activity `V3`, `V4`; ventas `V15`, `V16`), que no se pueden editar.
 
 ### v20261208.Pedro — rediseño visual, tema oscuro y versión 0.5
 
@@ -91,7 +94,7 @@ Para probar de verdad: `scripts/start-local.ps1` arranca todo (PostgreSQL en el 
 
 ### v20261107.Raul.3 — series de documentos (parte 1 de 5) y versión 0.4
 
-- Cada numeración pasa a ser una **serie** como `fseries` de DimproCristalWin, y cada documento guarda la suya (Ventas `V16`) ([docs/33](docs/33-series-de-documentos.md)): orden, color, agrupación, principal, **pide número**, **pasa a**, número y fecha iguales al anterior, pasa notas, **días de aviso sin pasar**, **texto al pie**, **copias**, **valorado**, **genera riesgo**, **interno** y **reposición**.
+- Cada numeración pasa a ser una **serie**, y cada documento guarda la suya (Ventas `V16`) ([docs/33](docs/33-series-de-documentos.md)): orden, color, agrupación, principal, **pide número**, **pasa a**, número y fecha iguales al anterior, pasa notas, **días de aviso sin pasar**, **texto al pie**, **copias**, **valorado**, **genera riesgo**, **interno** y **reposición**.
 - **Albaranes y pedidos ya se imprimen** (antes solo facturas y presupuestos), valorados o no según su serie.
 - Pantallas: Configuración › Series de documentos (ficha en cuatro apartados) y, en Ventas, el selector de serie, el número a mano y el aviso «Sin pasar hace N días». Versión del programa **0.4**.
 - Sin detalles técnicos a la vista: el número se configura eligiendo un formato y sus cifras, con «Así quedará…», en vez de un patrón; las series que crea PERA sola se llaman «PRE · Presupuesto», «FAC · Factura»… (Ventas `V17` renombra las que ya había).
@@ -99,7 +102,7 @@ Para probar de verdad: `scripts/start-local.ps1` arranca todo (PostgreSQL en el 
 
 ### v20261107.Raul.2 — avisos de error a soporte, buscador general y versión 0.3
 
-- **Avisos de error** como `MisErrores`/`ver_error` de DimproCristalWin: ventana «Error en la aplicación» con «¿Qué estabas haciendo?» y «Enviar a soporte» (si se cierra, sale solo a los 3 minutos), código de error en cada fallo interno del servidor y registro en Actividad (`V3`, `V4`). El correo sale, como en Dimpro, con el correo de la empresa (Conexiones › Correo) y, si no tiene, con la cuenta de la instalación de `config/pera.ini`; cada aviso con su propio asunto para que el buzón no los agrupe. Probado de verdad: de gjraul98@gmail.com a raulgil98@proton.me ([docs/32](docs/32-avisos-de-error-buscador-y-version.md)).
+- **Avisos de error**: ventana «Error en la aplicación» con «¿Qué estabas haciendo?» y «Enviar a soporte» (si se cierra, sale solo a los 3 minutos), código de error en cada fallo interno del servidor y registro en Actividad (`V3`, `V4`). El correo sale con el correo de la empresa (Conexiones › Correo) y, si no tiene, con la cuenta de la instalación de `config/pera.ini`; cada aviso con su propio asunto para que el buzón no los agrupe. Probado de verdad: de gjraul98@gmail.com a raulgil98@proton.me ([docs/32](docs/32-avisos-de-error-buscador-y-version.md)).
 - **Arreglo:** los correos (avisos y facturas) tardaban 11 s en salir: JavaMail preguntaba dos veces al DNS el nombre del equipo, y con la VPN cada consulta tardaba 5 s. Ahora salen en 1,5 s.
 - **`config/pera.ini`** de la instalación: productor ante la AEAT, correo de soporte y SMTP. Arreglo del rechazo 1110 de la FAC-2026-000022 (PERA arrancó sin el nombre real del productor).
 - **Facturas completas sin NIF del cliente:** ya no se expiden con Veri*Factu activo (la AEAT las rechazaba con 1189); el borrador o el albarán toman el NIF actual de la ficha al expedirse. Los rechazos de la AEAT se explican con «Por qué» y «Qué hacer».
@@ -108,7 +111,7 @@ Para probar de verdad: `scripts/start-local.ps1` arranca todo (PostgreSQL en el 
 
 ### v20261107.Raul — `factura_e.ini` por empresa
 
-- La conexión con la AEAT de cada empresa se puede configurar en `config/empresas/<NIF>/factura_e.ini` con su certificado al lado, con las mismas secciones que el de DimproCristalWin ([docs/30](docs/30-factura-e-ini-por-empresa.md), plantilla en `config/empresas/EJEMPLO`). Así cada cliente remite con su certificado y no con el de Raúl.
+- La conexión con la AEAT de cada empresa se puede configurar en `config/empresas/<NIF>/factura_e.ini` con su certificado al lado ([docs/30](docs/30-factura-e-ini-por-empresa.md), plantilla en `config/empresas/EJEMPLO`). Así cada cliente remite con su certificado y no con el de Raúl.
 - Sin fichero, todo sigue como antes (certificado cargado en Conexiones). Con fichero manda el fichero, sin borrar ni cambiar lo guardado: al quitarlo, la empresa vuelve a como estaba. Si el entorno del fichero (`modotest`) no coincide con el de la empresa no se remite nada.
 - Conexiones enseña el fichero, el modo, el entorno, el certificado y, si no se puede usar, por qué. Los modos `VERIFACTI` y `B2BROUTER` se reconocen pero aún no remiten (fase siguiente).
 - `docs/29-formas-de-pago` pasa a [docs/31](docs/31-formas-de-pago.md): el 29 ya lo usaba la demo pública. Sigue siendo un borrador, sin implementar.
@@ -160,9 +163,9 @@ Para probar de verdad: `scripts/start-local.ps1` arranca todo (PostgreSQL en el 
 
 - Trabajo de la sesión anterior que quedó sin subir ([docs/27](docs/27-remesas-auditoria-y-revision.md)): auditoría de remesas en la misma transacción de Finanzas con publicación a Activity y reintentos (`V5`), recuperación de estados previos sin inventar actor (`V6`), «Registrar presentación» sin transmisión bancaria e Historial con búsqueda de remesas. Incluye `docs/AGENTS-HANDOFF-2026-10-10.md`.
 
-### v20261009.Raul.7 — inventario de DimproCristalWin
+### v20261009.Raul.7 — inventario de opciones
 
-- [docs/26](docs/26-inventario-dimprocristalwin.md): las 150 opciones del menú principal del programa anterior, con lo que abre cada una, el tamaño de su código y su estado en PERA (36 hechas, 41 parciales, 29 pendientes, 20 de vidrio, 16 por revisar, 8 que no aplican), más las pantallas internas grandes. Generado por `tools/inventario-dimpro` leyendo el código fuente; al terminar cada entrega se actualiza su diccionario `STATUS` y se regenera.
+- Inventario de opciones con su estado en PERA. Retirado del repositorio el 2026-12-08.
 
 ### v20261009.Raul.6 — dependencia vulnerable del frontend
 
@@ -210,9 +213,9 @@ Para probar de verdad: `scripts/start-local.ps1` arranca todo (PostgreSQL en el 
 
 ### v20261003.Raul — subida de la rama y bloque 5
 
-Rama `migracion-dimprocristalwin` subida a GitHub por primera vez (sin PR, sin tocar `main` ni `raul`).
+Rama de trabajo subida a GitHub por primera vez (sin PR, sin tocar `main` ni `raul`).
 
-- **Bloque 5 — Reclamaciones, agenda y listín** ([docs/22](docs/22-reclamaciones-y-agenda.md)). Reclamaciones con las siete tablas de clasificación del programa anterior, seguimiento con comentarios, cierre con resolución. Agenda semanal de citas con tipos, persona, cliente y contacto. Listín de contactos. Pantallas `/reclamaciones` y `/agenda`.
+- **Bloque 5 — Reclamaciones, agenda y listín** ([docs/22](docs/22-reclamaciones-y-agenda.md)). Reclamaciones con siete tablas de clasificación, seguimiento con comentarios, cierre con resolución. Agenda semanal de citas con tipos, persona, cliente y contacto. Listín de contactos. Pantallas `/reclamaciones` y `/agenda`.
 - Arreglos tras la prueba de Raúl: abrir una sesión de caja ya no salta al diario; la botonera de los detalles no saca barra horizontal; singulares en «1 apunte», «1 recibo».
 
 ### 2026-10-01 — limpieza y bloques 1 y 2 (subidos con la entrega anterior)

@@ -18,7 +18,7 @@ const attention: VerifactuState[] = ['REJECTED', 'ACCEPTED_WITH_ERRORS', 'SENT',
 
 /**
  * Seguimiento de la remisión a la AEAT: cómo está la conexión, cuántas facturas hay en cada estado y
- * cuáles necesitan atención. Es el equivalente al estado por factura del listado de DimproCristalWin.
+ * cuáles necesitan atención.
  */
 export function VerifactuPage() {
   const { language, locale } = useTranslation()

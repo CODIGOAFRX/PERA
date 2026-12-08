@@ -245,7 +245,7 @@ class DocumentServiceTest {
         assertThat(service.changeSalesperson(id, null).salespersonId()).isNull();
     }
 
-    // --- series de documentos (fseries de DimproCristalWin) ---
+    // --- series de documentos ---
 
     private com.peraerp.sales.numbering.NumberingScheme series(DocumentType type, String code,
                                                                com.peraerp.sales.numbering.SeriesOptions options) {
