@@ -8,10 +8,7 @@ import java.time.Instant;
 import java.util.Locale;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * Limits failed logins per username to slow down password guessing. In-memory by design:
- * a restart clears the counters, which is acceptable for a single identity-service instance.
- */
+/** Store counters outside the login transaction so failures survive rollbacks and restarts. */
 @Component
 public class LoginAttemptLimiter {
 
@@ -24,9 +21,14 @@ public class LoginAttemptLimiter {
 
     private final ConcurrentHashMap<String, Attempts> attempts = new ConcurrentHashMap<>();
     private final Clock clock;
+    private Instant nextCleanup = Instant.MIN;
 
-    public LoginAttemptLimiter() {
+    private org.springframework.jdbc.core.JdbcTemplate db;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public LoginAttemptLimiter(org.springframework.jdbc.core.JdbcTemplate jdbc) {
         this(Clock.systemUTC());
+        this.db = jdbc;
     }
 
     LoginAttemptLimiter(Clock clock) {
@@ -34,6 +36,9 @@ public class LoginAttemptLimiter {
     }
 
     public boolean isBlocked(String username) {
+        if (db != null) return Boolean.TRUE.equals(db.queryForObject("""
+            SELECT EXISTS (SELECT FROM auth_attempts WHERE bucket=? AND failures>=? AND expires_at>now())
+            """,Boolean.class,digest(username),MAX_FAILURES));
         Attempts current = attempts.get(key(username));
         if (current == null) {
             return false;
@@ -45,18 +50,40 @@ public class LoginAttemptLimiter {
         return current.failures() >= MAX_FAILURES;
     }
 
+    private String digest(String username) {
+        return org.apache.commons.codec.digest.DigestUtils.sha256Hex(key(username));
+    }
+
+    @org.springframework.transaction.annotation.Transactional(propagation=org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
     public void recordFailure(String username) {
-        if (attempts.size() >= MAX_TRACKED_USERNAMES) {
-            attempts.values().removeIf(this::expired);
+        if (db != null) {
+            db.update("DELETE FROM auth_attempts WHERE expires_at<=now()");
+            db.update("""
+                INSERT INTO auth_attempts VALUES(?,1,now()+interval '15 minutes')
+                ON CONFLICT(bucket) DO UPDATE SET failures=auth_attempts.failures+1
+                """,digest(username));
+            return;
         }
+        localFailure(username);
+    }
+
+    private synchronized void localFailure(String username) {
         Instant now = clock.instant();
+        if (attempts.size() >= MAX_TRACKED_USERNAMES && !attempts.containsKey(key(username))) {
+            if (!now.isBefore(nextCleanup)) {
+                attempts.values().removeIf(this::expired);
+                nextCleanup = now.plusSeconds(30);
+            }
+            if (attempts.size() >= MAX_TRACKED_USERNAMES) return;
+        }
         attempts.merge(key(username), new Attempts(1, now), (previous, ignored) -> expired(previous)
                 ? new Attempts(1, now)
                 : new Attempts(previous.failures() + 1, previous.firstFailure()));
     }
 
     public void recordSuccess(String username) {
-        attempts.remove(key(username));
+        if (db != null) db.update("DELETE FROM auth_attempts WHERE bucket=?",digest(username));
+        else attempts.remove(key(username));
     }
 
     private boolean expired(Attempts value) {

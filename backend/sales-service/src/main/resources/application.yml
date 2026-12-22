@@ -4,21 +4,18 @@ spring:
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/pera_sales}
     username: ${DB_USER:pera}
-    password: ${DB_PASSWORD:pera_dev_password}
+    password: ${DB_PASSWORD}
   jpa:
     open-in-view: false
     hibernate.ddl-auto: validate
     properties.hibernate.jdbc.time_zone: UTC
   flyway.enabled: true
-pera.jwt.secret: ${PERA_JWT_SECRET:change-me-development-secret-at-least-32-bytes}
-pera.internal.service-key: ${PERA_INTERNAL_SERVICE_KEY:pera-local-internal-service-key-change-me}
+pera.jwt.secret: ${PERA_JWT_SECRET}
+pera.internal.service-key: ${PERA_INTERNAL_SERVICE_KEY}
 pera.services:
   identity-url: ${IDENTITY_SERVICE_URL:http://localhost:8081}
   finance-url: ${FINANCE_SERVICE_URL:http://localhost:8084}
   master-data-url: ${MASTER_DATA_SERVICE_URL:http://localhost:8082}
-# Carpeta con la configuración de factura electrónica de cada empresa: <carpeta>/<NIF>/factura_e.ini.
-# Relativa a la carpeta desde la que arranca el servicio.
-pera.fiscal.config-dir: ${PERA_FISCAL_CONFIG_DIR:config/empresas}
 # Identidad del productor del software ante la AEAT. Identifica a PERA como sistema informático
 # de facturación, no a la empresa que lo usa. Sin developer-tax-id no se puede activar Veri*Factu.
 pera.verifactu.software:

@@ -4,7 +4,7 @@ spring:
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/pera_activity}
     username: ${DB_USER:pera}
-    password: ${DB_PASSWORD:pera_dev_password}
+    password: ${DB_PASSWORD}
   jpa:
     open-in-view: false
     hibernate.ddl-auto: validate
@@ -23,8 +23,8 @@ pera:
       password: ${PERA_SUPPORT_SMTP_PASSWORD:}
       from: ${PERA_SUPPORT_SMTP_FROM:}
       security: ${PERA_SUPPORT_SMTP_SECURITY:STARTTLS}
-  jwt.secret: ${PERA_JWT_SECRET:change-me-development-secret-at-least-32-bytes}
-  internal.service-key: ${PERA_INTERNAL_SERVICE_KEY:pera-local-internal-service-key-change-me}
+  jwt.secret: ${PERA_JWT_SECRET}
+  internal.service-key: ${PERA_INTERNAL_SERVICE_KEY}
   audit.retention:
     enabled: ${PERA_AUDIT_RETENTION_ENABLED:true}
     days: ${PERA_AUDIT_RETENTION_DAYS:365}

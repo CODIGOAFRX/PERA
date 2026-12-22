@@ -89,8 +89,11 @@ public class SecurityConfig {
     }
 
     @Bean
-    JwtDecoder jwtDecoder(@Value("${pera.jwt.secret}") String secret) {
+    JwtDecoder jwtDecoder(@Value("${pera.jwt.secret}") String secret, @Value("${PERA_JWT_ISSUER:pera-erp}") String issuer,
+            @Value("${IDENTITY_SERVICE_URL:http://127.0.0.1:8081}") String identityUrl) {
         var key = new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
-        return NimbusJwtDecoder.withSecretKey(key).macAlgorithm(MacAlgorithm.HS256).build();
+        var decoder = NimbusJwtDecoder.withSecretKey(key).macAlgorithm(MacAlgorithm.HS256).build();
+        decoder.setJwtValidator(com.peraerp.platform.security.PeraTokenValidator.create(issuer));
+        return new com.peraerp.platform.security.SessionDecoder(decoder, identityUrl);
     }
 }

@@ -36,4 +36,13 @@ describe('LoginPage', () => {
     expect(await screen.findByText('Elige una empresa')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /PERA Demo/i })).toBeInTheDocument()
   })
+  it('requests a second factor without starting a session', async () => {
+    loginMock.mockResolvedValueOnce({ otpRequired: true, companies: [] }).mockResolvedValueOnce({ companies: [] })
+    render(<I18nProvider><LoginPage /></I18nProvider>)
+    fillCredentials()
+    fireEvent.click(screen.getByRole('button', { name: /entrar/i }))
+    fireEvent.change(await screen.findByLabelText(/Código de autenticación/), { target: { value: '001234' } })
+    fireEvent.click(screen.getByRole('button', { name: /entrar/i }))
+    await waitFor(() => expect(loginMock).toHaveBeenLastCalledWith('usuario.prueba', 'clave-de-prueba', undefined, '001234'))
+  })
 })

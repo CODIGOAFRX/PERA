@@ -13,6 +13,8 @@ export function LoginPage() {
   const { login } = useAuth()
   const { t } = useTranslation()
   const [username, setUsername] = useState('')
+  const [otp, setOtp] = useState('')
+  const [challenge, setChallenge] = useState(false)
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [companies, setCompanies] = useState<CompanyOption[]>([])
@@ -24,9 +26,16 @@ export function LoginPage() {
     setLoading(true)
     setError('')
     try {
-      const response = await login(username.trim(), password, companyId)
+      const response = challenge
+        ? await login(username.trim(), password, companyId, otp.trim())
+        : await login(username.trim(), password, companyId)
+      if (response.otpRequired) setChallenge(true)
       if (response.companySelectionRequired) setCompanies(response.companies)
     } catch (cause) {
+      if (challenge) {
+        setCompanies([])
+        setOtp('')
+      }
       setError(errorMessage(cause))
     } finally {
       setLoading(false)
@@ -63,10 +72,13 @@ export function LoginPage() {
                 <div className="input-with-icon"><UserRound size={18} /><input id="username" autoComplete="username" value={username} onChange={(event) => setUsername(event.target.value)} required /></div>
                 <label className="field-label" htmlFor="password">{t('login.password')}</label>
                 <div className="input-with-icon password-input"><LockKeyhole size={18} /><input id="password" type={showPassword ? 'text' : 'password'} autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required /><button type="button" onClick={() => setShowPassword((value) => !value)} aria-label={showPassword ? t('login.hidePassword') : t('login.showPassword')}>{showPassword ? <EyeOff size={18} /> : <Eye size={18} />}</button></div>
+                {challenge && <label className="field-label">Código de autenticación o recuperación
+                  <input autoFocus required autoComplete="one-time-code" maxLength={24} value={otp} onChange={event => setOtp(event.target.value)} />
+                </label>}
                 {error && <div className="form-error" role="alert">{error}</div>}
                 <button className="button button-primary button-full" type="submit" disabled={loading}>{loading ? t('login.checking') : t('login.submit')}<ArrowRight size={18} /></button>
               </form>
-              <div className="demo-hint"><Check size={16} /><span><strong>{t('login.local.title')}</strong> {t('login.local.description')}</span></div>
+              {import.meta.env.DEV && <div className="demo-hint"><Check size={16} /><span><strong>{t('login.local.title')}</strong> {t('login.local.description')}</span></div>}
             </>
           ) : (
             <>

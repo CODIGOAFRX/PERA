@@ -1,0 +1,8 @@
+.security-panel { display: grid; gap: 14px; overflow: auto; max-height: 74dvh; padding: 20px; font-size: 14px; }
+.security-panel p { margin: 0; line-height: 1.5; }
+.security-panel label, .security-panel small { display: block; }
+.security-panel input:not([type=checkbox]) { display: block; width: 100%; margin-top: 6px; padding: 10px; border: 1px solid #89998e; border-radius: 6px; }
+.security-panel pre, .security-panel code { padding: 12px; background: #81908719; overflow-wrap: anywhere; white-space: pre-wrap; line-height: 1.7; }
+.security-panel img { justify-self: center; }
+.security-device, .security-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.security-device { justify-content: space-between; border-top: 1px solid #87948855; padding-top: 14px; line-height: 1.7; }

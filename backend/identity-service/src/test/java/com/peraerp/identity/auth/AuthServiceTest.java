@@ -32,6 +32,7 @@ class AuthServiceTest {
     @Mock UserCompanyRepository memberships;
     @Mock CompanyRepository companies;
     @Mock PasswordEncoder passwordEncoder;
+    @Mock AccountSecurity security;
     @Mock JwtService jwtService;
 
     private AuthService service;
@@ -39,7 +40,7 @@ class AuthServiceTest {
     @BeforeEach
     void setUp() {
         service = new AuthService(users, memberships, companies, passwordEncoder, jwtService,
-                new JwtProperties("secret", "pera-test", Duration.ofHours(2)));
+                new JwtProperties("secret", "pera-test", Duration.ofHours(2)), security);
     }
 
     @Test

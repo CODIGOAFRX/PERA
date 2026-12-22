@@ -42,35 +42,18 @@ seguridad = STARTTLS
 
 Sin este fichero PERA funciona igual, pero los avisos de error solo se guardan (no salen por correo) y las facturas llevan un productor de relleno que la AEAT rechaza.
 
-## 3. Certificado para Veri*Factu — `config/empresas/<NIF>/factura_e.ini`
+## 3. Certificado para Veri*Factu
 
-Hace falta un certificado reconocido. La AEAT no da uno de pruebas: el entorno de pruebas usa certificados reales y lo enviado no tiene efecto fiscal. El de persona física de la FNMT es gratis y se saca con su app del móvil. Hay que exportarlo como fichero `.p12` con una contraseña.
-
-1. Crea la carpeta `config/empresas/<tu NIF>/` y mete dentro el `.p12`.
-2. Copia ahí `config/empresas/EJEMPLO/factura_e.ini.example` como `factura_e.ini` y rellena:
-
-```ini
-[FACTURA_E]
-modo = PROPIO
-; "1" = pruebas de Hacienda, sin efecto fiscal. No cambiarlo a "0".
-modotest = "1"
-
-[AEAT]
-certificado = <nombre del fichero>.p12
-clave = <contraseña que pusiste al exportarlo>
-tipo = CERTIFICADO
-```
-
-El resto de la plantilla se deja tal cual. PERA vuelve a leer el fichero sola cada medio minuto.
+Prepara el P12 o PFX protegido por contraseña. Se importa en la pantalla de la empresa. [Guía de importación y actualización](30-factura-e-ini-por-empresa.md).
 
 ## 4. En la pantalla de PERA
 
 1. **Configuración › Veri*Factu:**
-   - NIF del obligado = el mismo NIF que el nombre de la carpeta.
+   - NIF del obligado = NIF del emisor al que estás autorizado a representar.
    - Razón social = tu nombre.
    - Entorno = **Pruebas**.
    - Actívalo.
-2. **Conexiones:** tiene que salir «Esta empresa se configura con su fichero factura_e.ini» con tu certificado. Pulsa **Comprobar certificado**.
+2. **Configuración › Veri*Factu**. Selecciona el P12/PFX e introduce su contraseña. Pulsa **Validar y guardar certificado**. Revisa el entorno, el titular y los registros pendientes antes de activar la remisión y guardar la conexión.
 3. **Conexiones › Correo**, para enviar facturas y avisos de error con el correo de la empresa:
    - Servidor `smtp.gmail.com`, puerto `587`, `STARTTLS`.
    - Usuario y remitente: tu Gmail.

@@ -20,7 +20,7 @@ interface Result {
 
 /** Opciones que viven dentro de una pantalla: se buscan por lo que el usuario escribiría. */
 const options: { words: string; title: [string, string]; to: string; routeId: string }[] = [
-  { words: 'certificado aeat factura_e.ini conexion verifactu remision hacienda', title: ['Certificado y conexión con la AEAT', 'AEAT certificate and connection'], to: '/conexiones', routeId: 'connections' },
+  { words: 'certificado aeat conexion verifactu remision hacienda', title: ['Certificado y conexión con la AEAT', 'AEAT certificate and connection'], to: '/conexiones', routeId: 'connections' },
   { words: 'correo smtp email enviar facturas por correo', title: ['Correo de la empresa (SMTP)', 'Company email (SMTP)'], to: '/conexiones', routeId: 'connections' },
   { words: 'b2brouter factura electronica facturae', title: ['B2Brouter · factura electrónica', 'B2Brouter · e-invoicing'], to: '/conexiones', routeId: 'connections' },
   { words: 'empresa razon social nif cif logo direccion datos de la empresa', title: ['Datos de la empresa (razón social, NIF, logo)', 'Company data (legal name, tax ID, logo)'], to: '/configuracion', routeId: 'settings' },

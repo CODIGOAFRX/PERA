@@ -1,3 +1,4 @@
+import { SecurityPanel } from './components/SecurityPanel'
 import { Suspense, useEffect } from 'react'
 import { useAuth } from './auth/AuthContext'
 import { AppShell } from './components/AppShell'
@@ -19,6 +20,7 @@ export default function App() {
     if (authenticated && path === '/' && home !== '/') navigate(home, true)
   }, [authenticated, path, home, navigate])
   if (!authenticated) return DEMO_MODE ? <DemoEntry /> : <LoginPage />
+  if (identity?.enrollOnly) return <SecurityPanel mandatory />
   if (path === '/' && home !== '/') return <LoadingState />
 
   const match = matchAppRoute(path)

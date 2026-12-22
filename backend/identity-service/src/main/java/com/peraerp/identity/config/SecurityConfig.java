@@ -30,6 +30,8 @@ public class SecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers("/api/v1/auth/login", "/api/v1/auth/demo", "/actuator/health/**", "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
+                        .requestMatchers("/api/v1/auth/session","/api/v1/auth/security","/api/v1/auth/factor/**",
+                                "/api/v1/auth/logout","/api/v1/auth/password","/api/v1/auth/sessions/**").authenticated()
                         .requestMatchers(HttpMethod.POST, "/api/v1/companies").hasAuthority("platform:companies:manage")
                         .requestMatchers("/api/v1/companies/**").hasAuthority("companies:manage")
                         .requestMatchers("/api/v1/users/**").hasAuthority("users:manage")
@@ -38,7 +40,9 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.PUT, "/api/v1/company-settings/**").hasAuthority("company-settings:write")
                         .requestMatchers(HttpMethod.DELETE, "/api/v1/company-settings/**").hasAuthority("company-settings:write")
                         .requestMatchers("/api/v1/company-settings/**").denyAll()
-                        .anyRequest().authenticated())
+                        .anyRequest().access((auth, context) -> new org.springframework.security.authorization.AuthorizationDecision(
+                                auth.get().getPrincipal() instanceof org.springframework.security.oauth2.jwt.Jwt jwt
+                                && !Boolean.TRUE.equals(jwt.getClaimAsBoolean("enroll_only")))))
                 .oauth2ResourceServer(resourceServer -> resourceServer.jwt(jwt ->
                         jwt.jwtAuthenticationConverter(jwtAuthenticationConverter())))
                 .build();
@@ -61,8 +65,14 @@ public class SecurityConfig {
     }
 
     @Bean
-    JwtDecoder jwtDecoder(SecretKey secretKey) {
-        return NimbusJwtDecoder.withSecretKey(secretKey).macAlgorithm(MacAlgorithm.HS256).build();
+    JwtDecoder jwtDecoder(SecretKey secretKey, JwtProperties properties, com.peraerp.identity.auth.AccountSecurity security) {
+        var decoder = NimbusJwtDecoder.withSecretKey(secretKey).macAlgorithm(MacAlgorithm.HS256).build();
+        decoder.setJwtValidator(com.peraerp.platform.security.PeraTokenValidator.create(properties.issuer()));
+        return token -> {
+            var jwt = decoder.decode(token);
+            if (!security.valid(jwt)) throw new org.springframework.security.oauth2.jwt.BadJwtException("Sesión cerrada");
+            return jwt;
+        };
     }
 
     @Bean

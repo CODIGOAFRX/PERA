@@ -7,7 +7,7 @@ spring:
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/pera_operations}
     username: ${DB_USER:pera}
-    password: ${DB_PASSWORD:pera_dev_password}
+    password: ${DB_PASSWORD}
   jpa:
     open-in-view: false
     hibernate:
@@ -22,8 +22,8 @@ spring:
       max-file-size: ${PERA_SHIPMENT_DOCUMENT_MULTIPART_MAX_FILE_SIZE:10MB}
       max-request-size: ${PERA_SHIPMENT_DOCUMENT_MULTIPART_MAX_REQUEST_SIZE:11MB}
 
-pera.jwt.secret: ${PERA_JWT_SECRET:change-me-development-secret-at-least-32-bytes}
-pera.internal.service-key: ${PERA_INTERNAL_SERVICE_KEY:pera-local-internal-service-key-change-me}
+pera.jwt.secret: ${PERA_JWT_SECRET}
+pera.internal.service-key: ${PERA_INTERNAL_SERVICE_KEY}
 pera.services.sales-url: ${SALES_SERVICE_URL:http://localhost:8083}
 pera.services.finance-url: ${FINANCE_SERVICE_URL:http://localhost:8084}
 # Lectura periódica de los albaranes de venta para dar su salida de almacén.

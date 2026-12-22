@@ -58,6 +58,7 @@ class ApiExceptionHandlerTest {
         // Lleva un código para buscarlo en el registro y avisar a soporte, pero nunca el mensaje interno.
         String errorId = (String) detail.getProperties().get("errorId");
         assertThat(errorId).isNotBlank();
+        assertThat(detail.getProperties()).doesNotContainKey("exception");
         assertThat(detail.getDetail()).contains(errorId).doesNotContain("internal diagnostic");
     }
 

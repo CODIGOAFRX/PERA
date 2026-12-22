@@ -40,11 +40,8 @@ Thumbs.db
 coverage/
 **/jacoco.exec
 
-# Configuración fiscal de cada empresa (factura_e.ini, certificados y claves): solo en el servidor
-config/empresas/*
-!config/empresas/EJEMPLO/
-config/empresas/EJEMPLO/*
-!config/empresas/EJEMPLO/factura_e.ini.example
+# Archivos fiscales de instalaciones anteriores
+config/empresas/
 # Configuración de la instalación (productor, soporte y correo): solo en el servidor
 config/pera.ini
 

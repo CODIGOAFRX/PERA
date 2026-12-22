@@ -27,6 +27,7 @@ export interface CompanyOption {
 }
 
 export interface LoginResponse {
+  otpRequired?: boolean
   accessToken: string | null
   tokenType: string | null
   expiresInSeconds: number

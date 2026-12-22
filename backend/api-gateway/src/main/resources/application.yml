@@ -41,11 +41,11 @@ spring:
                 allowedHeaders: ['*']
                 allowCredentials: true
 pera:
-  jwt.secret: ${PERA_JWT_SECRET:change-me-development-secret-at-least-32-bytes}
+  jwt.secret: ${PERA_JWT_SECRET}
   services:
     activity-url: ${ACTIVITY_SERVICE_URL:http://localhost:8086}
     licensing-url: ${LICENSING_SERVICE_URL:http://localhost:8087}
-  internal.service-key: ${PERA_INTERNAL_SERVICE_KEY:pera-local-internal-service-key-change-me}
+  internal.service-key: ${PERA_INTERNAL_SERVICE_KEY}
   licensing:
     enforcement-enabled: ${PERA_LICENSE_ENFORCEMENT_ENABLED:false}
     licensing-url: ${LICENSING_SERVICE_URL:http://localhost:8087}

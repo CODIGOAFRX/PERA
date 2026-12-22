@@ -25,6 +25,7 @@ beforeEach(() => {
   api.mockImplementation((path: string, init?: RequestInit) => {
     if (path === '/api/v1/company-settings/current') return Promise.resolve(init?.method ? { ...company, ...JSON.parse(String(init.body)) } : company)
     if (path === '/api/v1/verifactu-settings/current') return Promise.resolve(verifactu)
+    if (path === '/api/v1/connections/fiscal/AEAT') return Promise.resolve({ configured: false, encryptionReady: true, account: '', enabled: false, environment: 'TEST' })
     return Promise.resolve([])
   })
 })
@@ -47,6 +48,7 @@ it('proposes the company as Veri*Factu issuer and warns when the tax IDs differ'
   view()
   fireEvent.click(await screen.findByRole('button', { name: 'Veri*Factu' }))
   const nif = await screen.findByLabelText(/^NIF del obligado/)
+  expect(await screen.findByLabelText(/Certificado P12/)).toBeInTheDocument()
   expect(nif).toHaveValue('B00000000')
   expect(screen.getByLabelText(/^Razón social/)).toHaveValue('PERA ERP Demo')
   expect(screen.queryByRole('alert')).not.toBeInTheDocument()

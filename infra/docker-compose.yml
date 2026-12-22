@@ -3,6 +3,8 @@ name: pera-erp
 x-service-common: &service-common
   restart: unless-stopped
   networks: [pera-network]
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
   healthcheck:
     test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:$${SERVER_PORT}/actuator/health"]
     interval: 10s
@@ -10,10 +12,11 @@ x-service-common: &service-common
     retries: 12
     start_period: 20s
   environment: &service-environment
-    DB_USER: ${POSTGRES_USER:-pera}
-    DB_PASSWORD: ${POSTGRES_PASSWORD:-pera_dev_password}
-    PERA_JWT_SECRET: ${PERA_JWT_SECRET:-change-me-development-secret-at-least-32-bytes}
-    PERA_INTERNAL_SERVICE_KEY: ${PERA_INTERNAL_SERVICE_KEY:-pera-local-internal-service-key-change-me}
+    IDENTITY_SERVICE_URL: http://identity-service:8081
+    SPRINGDOC_API_DOCS_ENABLED: "false"
+    SPRINGDOC_SWAGGER_UI_ENABLED: "false"
+    PERA_JWT_SECRET: ${PERA_JWT_SECRET:?Define PERA_JWT_SECRET en infra/.env}
+    PERA_INTERNAL_SERVICE_KEY: ${PERA_INTERNAL_SERVICE_KEY:?Define PERA_INTERNAL_SERVICE_KEY en infra/.env}
   depends_on:
     database-provisioner:
       condition: service_completed_successfully
@@ -24,10 +27,10 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-pera}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-pera_dev_password}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD en infra/.env}
       POSTGRES_DB: postgres
     ports:
-      - "${POSTGRES_PORT:-5432}:5432"
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     volumes:
       - postgres-data:/var/lib/postgresql/data
       - ./postgres/init:/docker-entrypoint-initdb.d:ro
@@ -42,10 +45,18 @@ services:
     image: postgres:17-alpine
     restart: "no"
     environment:
+      DB_IDENTITY_PASSWORD: ${DB_IDENTITY_PASSWORD:?Define DB_IDENTITY_PASSWORD}
+      DB_MASTER_DATA_PASSWORD: ${DB_MASTER_DATA_PASSWORD:?Define DB_MASTER_DATA_PASSWORD}
+      DB_SALES_PASSWORD: ${DB_SALES_PASSWORD:?Define DB_SALES_PASSWORD}
+      DB_FINANCE_PASSWORD: ${DB_FINANCE_PASSWORD:?Define DB_FINANCE_PASSWORD}
+      DB_OPERATIONS_PASSWORD: ${DB_OPERATIONS_PASSWORD:?Define DB_OPERATIONS_PASSWORD}
+      DB_ACTIVITY_PASSWORD: ${DB_ACTIVITY_PASSWORD:?Define DB_ACTIVITY_PASSWORD}
+      DB_LICENSING_PASSWORD: ${DB_LICENSING_PASSWORD:?Define DB_LICENSING_PASSWORD}
+      DB_BACKUP_PASSWORD: ${DB_BACKUP_PASSWORD:?Define DB_BACKUP_PASSWORD}
       PGHOST: postgres
       PGPORT: 5432
       PGUSER: ${POSTGRES_USER:-pera}
-      PGPASSWORD: ${POSTGRES_PASSWORD:-pera_dev_password}
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD en infra/.env}
     volumes:
       - ./postgres/provision-databases.sh:/scripts/provision-databases.sh:ro
     command: ["sh", "/scripts/provision-databases.sh"]
@@ -63,8 +74,12 @@ services:
     environment:
       <<: *service-environment
       SERVER_PORT: 8081
+      PERA_MFA_KEY: ${PERA_MFA_KEY:?Define PERA_MFA_KEY}
+      PERA_MFA_REQUIRED: "true"
+      DB_USER: svc_identity
+      DB_PASSWORD: ${DB_IDENTITY_PASSWORD:?Define DB_IDENTITY_PASSWORD}
       DB_URL: jdbc:postgresql://postgres:5432/pera_identity
-      PERA_BOOTSTRAP_ADMIN_PASSWORD: ${PERA_BOOTSTRAP_ADMIN_PASSWORD:-ChangeMe123!}
+      PERA_BOOTSTRAP_ADMIN_PASSWORD: ${PERA_BOOTSTRAP_ADMIN_PASSWORD:?Define PERA_BOOTSTRAP_ADMIN_PASSWORD en infra/.env}
       PERA_COMPANY_LOGO_STORAGE_ROOT: /data/company-logos
     volumes:
       - company-logo-data:/data/company-logos
@@ -79,6 +94,8 @@ services:
     environment:
       <<: *service-environment
       SERVER_PORT: 8082
+      DB_USER: svc_master_data
+      DB_PASSWORD: ${DB_MASTER_DATA_PASSWORD:?Define DB_MASTER_DATA_PASSWORD}
       DB_URL: jdbc:postgresql://postgres:5432/pera_master_data
     expose: ["8082"]
 
@@ -91,7 +108,12 @@ services:
     environment:
       <<: *service-environment
       SERVER_PORT: 8083
-      PERA_MAIL_ENCRYPTION_KEY: ${PERA_MAIL_ENCRYPTION_KEY:-}
+      PERA_VERIFACTU_DEVELOPER_TAX_ID: ${PERA_VERIFACTU_DEVELOPER_TAX_ID:-}
+      PERA_VERIFACTU_DEVELOPER_NAME: ${PERA_VERIFACTU_DEVELOPER_NAME:-}
+      PERA_VERIFACTU_INSTALLATION_NUMBER: ${PERA_VERIFACTU_INSTALLATION_NUMBER:-}
+      PERA_MAIL_ENCRYPTION_KEY: ${PERA_MAIL_ENCRYPTION_KEY:?Define PERA_MAIL_ENCRYPTION_KEY en infra/.env}
+      DB_USER: svc_sales
+      DB_PASSWORD: ${DB_SALES_PASSWORD:?Define DB_SALES_PASSWORD}
       DB_URL: jdbc:postgresql://postgres:5432/pera_sales
       IDENTITY_SERVICE_URL: http://identity-service:8081
       FINANCE_SERVICE_URL: http://finance-service:8084
@@ -107,6 +129,8 @@ services:
     environment:
       <<: *service-environment
       SERVER_PORT: 8084
+      DB_USER: svc_finance
+      DB_PASSWORD: ${DB_FINANCE_PASSWORD:?Define DB_FINANCE_PASSWORD}
       DB_URL: jdbc:postgresql://postgres:5432/pera_finance
       SALES_SERVICE_URL: http://sales-service:8083
       ACTIVITY_SERVICE_URL: http://activity-service:8086
@@ -123,6 +147,8 @@ services:
     environment:
       <<: *service-environment
       SERVER_PORT: 8085
+      DB_USER: svc_operations
+      DB_PASSWORD: ${DB_OPERATIONS_PASSWORD:?Define DB_OPERATIONS_PASSWORD}
       DB_URL: jdbc:postgresql://postgres:5432/pera_operations
       SALES_SERVICE_URL: http://sales-service:8083
       FINANCE_SERVICE_URL: http://finance-service:8084
@@ -145,6 +171,8 @@ services:
     environment:
       <<: *service-environment
       SERVER_PORT: 8086
+      DB_USER: svc_activity
+      DB_PASSWORD: ${DB_ACTIVITY_PASSWORD:?Define DB_ACTIVITY_PASSWORD}
       DB_URL: jdbc:postgresql://postgres:5432/pera_activity
       PERA_AUDIT_RETENTION_ENABLED: ${PERA_AUDIT_RETENTION_ENABLED:-true}
       PERA_AUDIT_RETENTION_DAYS: ${PERA_AUDIT_RETENTION_DAYS:-365}
@@ -161,8 +189,10 @@ services:
     environment:
       <<: *service-environment
       SERVER_PORT: 8087
+      DB_USER: svc_licensing
+      DB_PASSWORD: ${DB_LICENSING_PASSWORD:?Define DB_LICENSING_PASSWORD}
       DB_URL: jdbc:postgresql://postgres:5432/pera_licensing
-      PERA_LICENSE_HASH_PEPPER: ${PERA_LICENSE_HASH_PEPPER:-change-me-license-hash-pepper-at-least-32-bytes}
+      PERA_LICENSE_HASH_PEPPER: ${PERA_LICENSE_HASH_PEPPER:?Define PERA_LICENSE_HASH_PEPPER en infra/.env}
     expose: ["8087"]
 
   api-gateway:
@@ -174,7 +204,7 @@ services:
       args: { SERVICE: api-gateway }
     environment:
       SERVER_PORT: 8080
-      PERA_JWT_SECRET: ${PERA_JWT_SECRET:-change-me-development-secret-at-least-32-bytes}
+      PERA_JWT_SECRET: ${PERA_JWT_SECRET:?Define PERA_JWT_SECRET en infra/.env}
       IDENTITY_SERVICE_URL: http://identity-service:8081
       MASTER_DATA_SERVICE_URL: http://master-data-service:8082
       SALES_SERVICE_URL: http://sales-service:8083
@@ -182,7 +212,7 @@ services:
       OPERATIONS_SERVICE_URL: http://operations-service:8085
       ACTIVITY_SERVICE_URL: http://activity-service:8086
       LICENSING_SERVICE_URL: http://licensing-service:8087
-      PERA_INTERNAL_SERVICE_KEY: ${PERA_INTERNAL_SERVICE_KEY:-pera-local-internal-service-key-change-me}
+      PERA_INTERNAL_SERVICE_KEY: ${PERA_INTERNAL_SERVICE_KEY:?Define PERA_INTERNAL_SERVICE_KEY en infra/.env}
       PERA_LICENSE_ENFORCEMENT_ENABLED: ${PERA_LICENSE_ENFORCEMENT_ENABLED:-false}
       PERA_LICENSE_INSTALLATION_ID: ${PERA_LICENSE_INSTALLATION_ID:-}
       PERA_LICENSE_INSTALLATION_TOKEN: ${PERA_LICENSE_INSTALLATION_TOKEN:-}
@@ -204,7 +234,7 @@ services:
       operations-service: { condition: service_healthy }
       activity-service: { condition: service_healthy }
       licensing-service: { condition: service_healthy }
-    ports: ["8080:8080"]
+    ports: ["127.0.0.1:8080:8080"]
 
   frontend:
     restart: unless-stopped
@@ -216,7 +246,7 @@ services:
       api-gateway:
         condition: service_healthy
     ports:
-      - "${FRONTEND_PORT:-5173}:80"
+      - "127.0.0.1:${FRONTEND_PORT:-5173}:80"
 
 volumes:
   postgres-data:

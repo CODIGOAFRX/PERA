@@ -13,7 +13,7 @@ it('asks for the password before uploading a new certificate', async () => {
   render(<I18nProvider><FiscalConnections /></I18nProvider>)
   const file = await screen.findByLabelText(/Certificado P12\/PFX/)
   fireEvent.change(file, { target: { files: [new File(['p12'], 'empresa.p12')] } })
-  const save = screen.getAllByRole('button', { name: 'Guardar conexión' })[0]
+  const save = await screen.findByRole('button', { name: 'Validar y guardar certificado' }, { timeout: 4000 })
   await waitFor(() => expect(save).toBeEnabled())
   fireEvent.click(save)
   expect(await screen.findByRole('alert')).toHaveTextContent('contraseña del certificado')
@@ -40,14 +40,19 @@ it('shows the stored certificate and warns when it expires soon or belongs to an
   expect(alerts.some((text) => text?.includes('caduca en'))).toBe(true)
   expect(alerts.some((text) => text?.includes('no coincide con el emisor'))).toBe(true)
 })
-it('shows the company factura_e.ini instead of the upload form and explains why it is not submitting', async () => {
-  api.mockImplementation((path: string) => Promise.resolve(path.endsWith('B2B') ? stored('B2B') : {
-    ...stored('AEAT'), enabled: true, source: 'FILE', file: 'config/empresas/B12345678/factura_e.ini', mode: 'PROPIO',
-    problem: 'No está el certificado empresa.p12 en la carpeta de la empresa.',
+it('validates a replacement without activating automatic submission and clears the password', async () => {
+  api.mockImplementation((path: string, init?: RequestInit) => Promise.resolve({
+    ...stored(path.endsWith('B2B') ? 'B2B' : 'AEAT'), enabled: !init,
   }))
   render(<I18nProvider><FiscalConnections /></I18nProvider>)
-  expect(await screen.findByText('config/empresas/B12345678/factura_e.ini')).toBeInTheDocument()
-  expect(screen.queryByLabelText(/Certificado P12\/PFX/)).not.toBeInTheDocument()
-  expect(screen.getByRole('alert')).toHaveTextContent('empresa.p12')
-  expect(screen.getByRole('button', { name: 'Comprobar certificado' })).toBeDisabled()
+  const input = await screen.findByLabelText(/Certificado P12\/PFX/)
+  fireEvent.change(input, { target: { files: [new File(['test'], 'empresa.pfx')] } })
+  const save = await screen.findByRole('button', { name: 'Validar y guardar certificado' }, { timeout: 4000 })
+  const password = screen.getByLabelText(/Contraseña del certificado/)
+  fireEvent.change(password, { target: { value: 'sample' } })
+  fireEvent.click(save)
+  await screen.findByText(/Certificado validado y guardado/)
+  expect(JSON.parse(api.mock.calls[2][1].body)).toMatchObject({ provider: 'AEAT', enabled: false, certificate: 'dGVzdA==' })
+  expect(password).toHaveValue('')
+  expect(screen.getByLabelText(/Remitir las facturas/)).not.toBeChecked()
 })

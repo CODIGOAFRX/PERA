@@ -25,11 +25,13 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final JwtProperties jwtProperties;
+    private final AccountSecurity security;
     private volatile String timingEqualizerHash;
 
     public AuthService(AppUserRepository userRepository, UserCompanyRepository membershipRepository,
                        CompanyRepository companyRepository, PasswordEncoder passwordEncoder,
-                       JwtService jwtService, JwtProperties jwtProperties) {
+                       JwtService jwtService, JwtProperties jwtProperties, AccountSecurity security) {
+        this.security = security;
         this.userRepository = userRepository;
         this.membershipRepository = membershipRepository;
         this.companyRepository = companyRepository;
@@ -38,7 +40,7 @@ public class AuthService {
         this.jwtProperties = jwtProperties;
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public LoginResponse login(LoginRequest request) {
         AppUser user = userRepository.findByUsernameIgnoreCase(request.username())
                 .filter(AppUser::isActive)
@@ -52,12 +54,18 @@ public class AuthService {
             throw new AuthenticationFailedException("Usuario o contraseña incorrectos.");
         }
 
+        security.lock(user.getId(), user.getPasswordHash());
+        boolean needsOtp = security.enabled(user.getId());
+        if (needsOtp && (request.otp() == null || request.otp().isBlank())) {
+            return new LoginResponse(null, null, 0, false, List.of(), true);
+        }
         List<UserCompany> memberships = membershipRepository.findAllByUserIdAndActiveTrue(user.getId());
         if (memberships.isEmpty()) {
             throw new AuthenticationFailedException("El usuario no tiene empresas activas asignadas.");
         }
 
         if (request.companyId() == null && memberships.size() > 1) {
+            if (needsOtp) security.verify(user.getId(), request.otp(), false);
             return LoginResponse.selectionRequired(companyOptions(memberships));
         }
 
@@ -72,6 +80,7 @@ public class AuthService {
                 .filter(Company::isActive)
                 .orElseThrow(() -> new AuthenticationFailedException("La empresa seleccionada no está activa."));
 
+        if (needsOtp) security.verify(user.getId(), request.otp(), true);
         String token = jwtService.issue(user, selected);
         return new LoginResponse(token, "Bearer", jwtProperties.ttl().toSeconds(), false,
                 List.of(new CompanyOption(company.getId(), company.getCode(), company.getName())));

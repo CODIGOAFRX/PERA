@@ -34,6 +34,7 @@ function Get-LocalSecret {
     return [System.IO.File]::ReadAllText($secretPath).Trim()
 }
 
+$env:PERA_MFA_KEY = Get-LocalSecret 'mfa.key' $env:PERA_MFA_KEY
 $jwtSecret = Get-LocalSecret 'jwt-secret.key' $env:PERA_JWT_SECRET
 $internalServiceKey = Get-LocalSecret 'internal-service.key' $env:PERA_INTERNAL_SERVICE_KEY
 
@@ -312,7 +313,7 @@ function Start-JavaService {
     if ($Database) {
         $env:DB_URL = "jdbc:postgresql://localhost:$postgresPort/$Database"
         $env:DB_USER = 'pera'
-        $env:DB_PASSWORD = 'pera_dev_password'
+        $env:DB_PASSWORD = $localDbPassword
     }
 
     $arguments = @(
@@ -351,13 +352,22 @@ $initDb = Join-Path $postgresBin 'initdb.exe'
 $createdb = Join-Path $postgresBin 'createdb.exe'
 $psql = Join-Path $postgresBin 'psql.exe'
 
-if (-not (Test-Path (Join-Path $postgresData 'PG_VERSION'))) {
+$dbKeyPath = Join-Path $runtimeRoot 'postgres.key'
+$newCluster = -not (Test-Path (Join-Path $postgresData 'PG_VERSION'))
+if (-not $newCluster -and -not (Test-Path $dbKeyPath)) {
+    Write-Warning 'Instalacion anterior sin postgres.key. Revisa la autenticacion de PostgreSQL antes de usar datos sensibles.'
+    $localDbPassword = 'pera_dev_password'
+} else {
+    $localDbPassword = Get-LocalSecret 'postgres.key' ''
+}
+if ($newCluster) {
     Write-Host 'Inicializando PostgreSQL local aislado en .runtime...'
 
     & $initDb `
         -D $postgresData `
         -U pera `
-        --auth=trust `
+        --auth=scram-sha-256 `
+        --pwfile=$dbKeyPath `
         --encoding=UTF8 `
         --locale=C
 
@@ -382,40 +392,55 @@ if ($LASTEXITCODE -ne 0) {
     }
 }
 
-foreach ($database in @(
-        'pera_identity',
-        'pera_master_data',
-        'pera_sales',
-        'pera_finance',
-        'pera_operations',
-        'pera_activity',
-        'pera_licensing'
-    )) {
+$previousPgPassword = $env:PGPASSWORD
+try {
+    $env:PGPASSWORD = $localDbPassword
+    foreach ($database in @(
+            'pera_identity',
+            'pera_master_data',
+            'pera_sales',
+            'pera_finance',
+            'pera_operations',
+            'pera_activity',
+            'pera_licensing'
+        )) {
 
-    $exists = & $psql `
-        -h localhost `
-        -p $postgresPort `
-        -U pera `
-        -d postgres `
-        -tAc "SELECT 1 FROM pg_database WHERE datname='$database'"
-
-    if ($exists -ne '1') {
-        & $createdb `
+        $exists = & $psql `
             -h localhost `
             -p $postgresPort `
             -U pera `
-            $database
+            -d postgres `
+            -tAc "SELECT 1 FROM pg_database WHERE datname='$database'"
 
-        if ($LASTEXITCODE -ne 0) {
-            throw "No se pudo crear la base $database."
+        if ($LASTEXITCODE -ne 0) { throw 'No se pudo acceder al PostgreSQL local. Comprueba postgres.key y el puerto.' }
+        if ($exists -ne '1') {
+            & $createdb `
+                -h localhost `
+                -p $postgresPort `
+                -U pera `
+                $database
+
+            if ($LASTEXITCODE -ne 0) {
+                throw "No se pudo crear la base $database."
+            }
         }
     }
+} finally {
+    $env:PGPASSWORD = $previousPgPassword
 }
 
 if (-not $SkipBuild) {
     Write-Host 'Compilando backend y ejecutando pruebas...'
 
-    & mvn -f backend/pom.xml package
+    $previousTestPassword = $env:PERA_TEST_DB_PASSWORD
+    try {
+        if (-not $env:PERA_TEST_DB_URL -and -not $previousTestPassword) {
+            $env:PERA_TEST_DB_PASSWORD = $localDbPassword
+        }
+        & mvn -f backend/pom.xml package
+    } finally {
+        $env:PERA_TEST_DB_PASSWORD = $previousTestPassword
+    }
 
     if ($LASTEXITCODE -ne 0) {
         throw 'El backend no ha superado la compilacion o las pruebas.'
@@ -458,6 +483,8 @@ if (-not $env:PERA_MAIL_ENCRYPTION_KEY) {
 
 Write-Host 'Arrancando servicios...'
 
+$env:SERVER_ADDRESS = '127.0.0.1'
+$env:PERA_BOOTSTRAP_DEMO_USERS = 'true'
 $env:PERA_BOOTSTRAP_ADMIN_PASSWORD = 'ChangeMe123!'
 $env:PERA_DEMO_ENABLED = if ($Demo) { 'true' } else { 'false' }
 $env:PERA_INTERNAL_SERVICE_KEY = $internalServiceKey
@@ -504,7 +531,9 @@ Start-JavaService `
     'backend\activity-service\target\activity-service-0.1.0-SNAPSHOT.jar' `
     'pera_activity'
 
-$env:PERA_LICENSE_HASH_PEPPER = 'pera-local-license-hash-pepper-2026-at-least-32-bytes'
+$env:PERA_LICENSE_HASH_PEPPER = if ($newCluster -or (Test-Path (Join-Path $runtimeRoot 'license-pepper.key'))) {
+    Get-LocalSecret 'license-pepper.key' ''
+} else { 'pera-local-license-hash-pepper-2026-at-least-32-bytes' }
 
 Start-JavaService `
     'licensing' `
@@ -557,19 +586,19 @@ $frontend = Start-Process `
 Write-Host ("  {0,-13} PID {1} - puerto 5173" -f 'frontend', $frontend.Id)
 
 $healthUrls = @(
-    'http://localhost:8080/actuator/health',
-    'http://localhost:8081/actuator/health',
-    'http://localhost:8082/actuator/health',
-    'http://localhost:8083/actuator/health',
-    'http://localhost:8084/actuator/health',
-    'http://localhost:8085/actuator/health',
-    'http://localhost:8086/actuator/health',
-    'http://localhost:8087/actuator/health',
+    'http://127.0.0.1:8080/actuator/health',
+    'http://127.0.0.1:8081/actuator/health',
+    'http://127.0.0.1:8082/actuator/health',
+    'http://127.0.0.1:8083/actuator/health',
+    'http://127.0.0.1:8084/actuator/health',
+    'http://127.0.0.1:8085/actuator/health',
+    'http://127.0.0.1:8086/actuator/health',
+    'http://127.0.0.1:8087/actuator/health',
     'http://127.0.0.1:5173'
 )
 
 $pending = @($healthUrls)
-$deadline = (Get-Date).AddSeconds(60)
+$deadline = (Get-Date).AddSeconds(120)
 
 while ($pending.Count -gt 0 -and (Get-Date) -lt $deadline) {
     $nextPending = @()

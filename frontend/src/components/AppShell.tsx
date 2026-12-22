@@ -1,3 +1,4 @@
+import { SecurityButton } from './SecurityPanel'
 import { FlaskConical, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Search, X } from 'lucide-react'
 import { DEMO_EXIT_URL, DEMO_MODE } from '../lib/demo'
 import { useEffect, useMemo, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
@@ -130,6 +131,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <span>{identity?.displayName?.slice(0, 2).toUpperCase() || 'US'}</span>
             <div><strong>{identity?.displayName}</strong><small>{roleLabel(role, language)}</small></div>
           </div>
+          {!DEMO_MODE && <SecurityButton />}
           <LanguageSelector compact={compact} />
           <div className="sidebar-version"><span>PERA ERP <small>v{__APP_VERSION__.split('.').slice(0, 2).join('.')}</small></span></div>
           {DEMO_MODE

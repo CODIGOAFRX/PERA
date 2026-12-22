@@ -5,9 +5,12 @@ spring:
   application:
     name: identity-service
   datasource:
+    hikari:
+      maximum-pool-size: 24
+      connection-timeout: 5000
     url: ${DB_URL:jdbc:postgresql://localhost:5432/pera_identity}
     username: ${DB_USER:pera}
-    password: ${DB_PASSWORD:pera_dev_password}
+    password: ${DB_PASSWORD}
   jpa:
     open-in-view: false
     hibernate:
@@ -24,11 +27,11 @@ spring:
 
 pera:
   jwt:
-    secret: ${PERA_JWT_SECRET:change-me-development-secret-at-least-32-bytes}
+    secret: ${PERA_JWT_SECRET}
     issuer: ${PERA_JWT_ISSUER:pera-erp}
-    ttl: ${PERA_JWT_TTL:PT8H}
+    ttl: ${PERA_JWT_TTL:PT1H}
   bootstrap:
-    admin-password: ${PERA_BOOTSTRAP_ADMIN_PASSWORD:ChangeMe123!}
+    admin-password: ${PERA_BOOTSTRAP_ADMIN_PASSWORD}
   # Demo pública del portfolio: apagada salvo que el despliegue la active (ver DemoProperties).
   demo:
     enabled: ${PERA_DEMO_ENABLED:false}

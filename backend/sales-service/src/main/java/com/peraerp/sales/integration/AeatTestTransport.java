@@ -66,7 +66,9 @@ public class AeatTestTransport {
     public SSLContext certificate(String base64,String password) {
         try {
             var store=KeyStore.getInstance("PKCS12");
-            store.load(new ByteArrayInputStream(Base64.getDecoder().decode(base64)),password.toCharArray());
+            byte[] data = Base64.getDecoder().decode(base64);
+            if (data.length > 2_000_000) throw new IllegalArgumentException();
+            store.load(new ByteArrayInputStream(data),password.toCharArray());
             int keys=0;
             for(var aliases=store.aliases();aliases.hasMoreElements();) {
                 String alias=aliases.nextElement();

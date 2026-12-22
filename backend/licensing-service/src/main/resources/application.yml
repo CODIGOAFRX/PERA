@@ -7,7 +7,7 @@ spring:
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/pera_licensing}
     username: ${DB_USER:pera}
-    password: ${DB_PASSWORD:pera_dev_password}
+    password: ${DB_PASSWORD}
   jpa:
     open-in-view: false
     hibernate.ddl-auto: validate
@@ -15,9 +15,9 @@ spring:
   flyway.enabled: true
 
 pera:
-  jwt.secret: ${PERA_JWT_SECRET:change-me-development-secret-at-least-32-bytes}
+  jwt.secret: ${PERA_JWT_SECRET}
   license:
-    hash-pepper: ${PERA_LICENSE_HASH_PEPPER:change-me-license-hash-pepper-at-least-32-bytes}
+    hash-pepper: ${PERA_LICENSE_HASH_PEPPER}
     public-rate-limit:
       requests: ${PERA_LICENSE_RATE_LIMIT_REQUESTS:120}
       window-seconds: ${PERA_LICENSE_RATE_LIMIT_WINDOW_SECONDS:60}

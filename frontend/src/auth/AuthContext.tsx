@@ -9,6 +9,7 @@ const COMPANY_KEY = 'pera.auth.company'
 export type UserRoleCode = 'OWNER' | 'ADMIN' | 'ECONOMY' | 'LOGISTICS' | 'CATALOG' | string
 
 export interface AuthIdentity {
+  enrollOnly?: boolean
   id: string
   username: string
   displayName: string
@@ -22,8 +23,8 @@ interface AuthContextValue {
   identity: AuthIdentity | null
   hasPermission: (permission: string) => boolean
   hasRole: (role: string) => boolean
-  login: (username: string, password: string, companyId?: string) => Promise<LoginResponse>
-  logout: () => void
+  login: (username: string, password: string, companyId?: string, otp?: string) => Promise<LoginResponse>
+  logout: (localOnly?: unknown) => void
   /** Demo pública: error al entrar como visitante (null mientras entra o si ya ha entrado). */
   demoError: string | null
   retryDemo: () => void
@@ -54,6 +55,7 @@ export function decodeAccessToken(token: string | null): AuthIdentity | null {
     if (typeof payload.exp === 'number' && payload.exp <= Date.now() / 1000) return null
     if (typeof payload.sub !== 'string' || typeof payload.username !== 'string') return null
     return {
+      ...(payload.enroll_only === true ? { enrollOnly: true } : {}),
       id: payload.sub,
       username: payload.username,
       displayName: typeof payload.display_name === 'string' ? payload.display_name : payload.username,
@@ -75,7 +77,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const { navigate } = useRouter()
   // Al salir se vuelve al inicio: si no, el siguiente usuario que entra en este navegador aparece en la
   // pantalla del anterior (el TPV, la caja...) en vez de en la suya.
-  const logout = () => {
+  const clearSession = () => {
     clearStoredToken()
     sessionStorage.removeItem(COMPANY_KEY)
     setIdentity(null)
@@ -83,9 +85,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     navigate('/', true)
   }
 
+  const logout = (localOnly?: unknown) => {
+    if (localOnly !== true && getStoredToken()) {
+      void apiFetch('/api/v1/auth/logout', { method: 'POST', keepalive: true }).catch(() => {
+        window.alert('Se ha cerrado la sesión local. No se pudo confirmar el cierre en el servidor. Revisa tus dispositivos al volver a entrar.')
+      })
+    }
+    clearSession()
+  }
+
   useEffect(() => {
-    window.addEventListener('pera:unauthorized', logout)
-    return () => window.removeEventListener('pera:unauthorized', logout)
+    if (!identity) return
+    const check = () => { void apiFetch('/api/v1/auth/session').catch(() => {}) }
+    check()
+    const timer = window.setInterval(check, 60000)
+    return () => window.clearInterval(timer)
+  }, [identity])
+
+  useEffect(() => {
+    window.addEventListener('pera:unauthorized', clearSession)
+    return () => window.removeEventListener('pera:unauthorized', clearSession)
   }, [])
 
   // En la demo no hay pantalla de acceso: sin sesión (al llegar o al caducar) se entra como visitante.
@@ -110,10 +129,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setIdentity(nextIdentity)
   }
 
-  const login = async (username: string, password: string, companyId?: string) => {
+  const login = async (username: string, password: string, companyId?: string, otp?: string) => {
     const response = await apiFetch<LoginResponse>('/api/v1/auth/login', {
       method: 'POST',
-      body: JSON.stringify({ username, password, companyId: companyId || null }),
+      body: JSON.stringify({ username, password, companyId: companyId || null, otp }),
     })
     startSession(response)
     return response

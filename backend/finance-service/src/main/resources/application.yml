@@ -4,14 +4,14 @@ spring:
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/pera_finance}
     username: ${DB_USER:pera}
-    password: ${DB_PASSWORD:pera_dev_password}
+    password: ${DB_PASSWORD}
   jpa:
     open-in-view: false
     hibernate.ddl-auto: validate
     properties.hibernate.jdbc.time_zone: UTC
   flyway.enabled: true
-pera.jwt.secret: ${PERA_JWT_SECRET:change-me-development-secret-at-least-32-bytes}
-pera.internal.service-key: ${PERA_INTERNAL_SERVICE_KEY:pera-local-internal-service-key-change-me}
+pera.jwt.secret: ${PERA_JWT_SECRET}
+pera.internal.service-key: ${PERA_INTERNAL_SERVICE_KEY}
 pera.services.sales-url: ${SALES_SERVICE_URL:http://localhost:8083}
 pera.services.activity-url: ${ACTIVITY_SERVICE_URL:http://localhost:8086}
 pera.services.master-data-url: ${MASTER_DATA_SERVICE_URL:http://localhost:8082}

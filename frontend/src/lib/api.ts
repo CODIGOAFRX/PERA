@@ -45,7 +45,7 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
   if (response.status === 204) return undefined as T
   if (!response.ok) {
     const problem = await readProblem(response)
-    if (response.status === 401 && token) window.dispatchEvent(new Event('pera:unauthorized'))
+    if (response.status === 401 && token && getStoredToken() === token) window.dispatchEvent(new Event('pera:unauthorized'))
     notifyServerError(path, response.status, problem)
     throw new ApiError(response.status, problem?.detail || problem?.title || `Error HTTP ${response.status}`, problem)
   }
@@ -65,7 +65,7 @@ export async function apiFetchText(path: string): Promise<string> {
   const response = await fetch(apiUrl(path), { headers })
   if (!response.ok) {
     const problem = await readProblem(response)
-    if (response.status === 401 && token) window.dispatchEvent(new Event('pera:unauthorized'))
+    if (response.status === 401 && token && getStoredToken() === token) window.dispatchEvent(new Event('pera:unauthorized'))
     notifyServerError(path, response.status, problem)
     throw new ApiError(response.status, problem?.detail || problem?.title || `Error HTTP ${response.status}`, problem)
   }
@@ -79,7 +79,7 @@ export async function apiDownload(path: string): Promise<{ blob: Blob; filename:
   const response = await fetch(apiUrl(path), { headers })
   if (!response.ok) {
     const problem = await readProblem(response)
-    if (response.status === 401 && token) window.dispatchEvent(new Event('pera:unauthorized'))
+    if (response.status === 401 && token && getStoredToken() === token) window.dispatchEvent(new Event('pera:unauthorized'))
     notifyServerError(path, response.status, problem)
     throw new ApiError(response.status, problem?.detail || problem?.title || `Error HTTP ${response.status}`, problem)
   }

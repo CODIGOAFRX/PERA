@@ -7,3 +7,14 @@ frontend/dist
 work
 outputs
 docs/reference/*.pdf
+**/.runtime
+**/.env
+**/.env.*
+**/*.ini
+**/*.p12
+**/*.pfx
+**/*.key
+**/*.pem
+**/*.jks
+**/*.keystore
+config/empresas

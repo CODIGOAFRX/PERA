@@ -63,9 +63,9 @@ export function aeatErrorExplanation(record: Pick<VerifactuRecord, 'aeatErrorCod
   }
   if (text.includes('certificado') || text.includes('apoderamiento') || text.includes('representa')) {
     return pick('El certificado con el que se ha enviado no está autorizado para presentar las facturas de esta empresa.',
-      'Revisa el certificado en Conexiones (o en el factura_e.ini de la empresa) o el apoderamiento en Hacienda.',
+      'Revisa el certificado en Conexiones o el apoderamiento en Hacienda.',
       'The certificate used is not authorised to submit this company’s invoices.',
-      'Check the certificate in Connections (or the company factura_e.ini) or the authorisation at AEAT.')
+      'Check the certificate in Connections or the authorisation at AEAT.')
   }
   return pick('Hacienda la ha rechazado por el motivo que aparece arriba.',
     'Si no está claro qué corregir, avisa a soporte con el número de la factura.',

@@ -37,10 +37,11 @@ public class AuthController {
         }
         try {
             LoginResponse response = authService.login(request);
-            limiter.recordSuccess(request.username());
+            if (response.accessToken() != null) limiter.recordSuccess(request.username());
             return ResponseEntity.ok(response);
         } catch (AuthenticationFailedException exception) {
             limiter.recordFailure(request.username());
+            org.slf4j.LoggerFactory.getLogger(AuthController.class).warn("PERA_SECURITY {}", limiter.isBlocked(request.username()) ? "LOGIN_BLOCKED" : "LOGIN_FAILED");
             throw exception;
         }
     }

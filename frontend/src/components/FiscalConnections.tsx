@@ -9,7 +9,7 @@ import { TaxOfficeArt } from './Illustrations'
 
 type Provider = 'AEAT' | 'B2B'
 type CertificateInfo = { holder: string; personalTaxId: string | null; entityTaxId: string | null; issuer: string; validUntil: string; expired: boolean }
-type View = { provider: string; configured: boolean; encryptionReady: boolean; account: string; enabled: boolean; environment: string; certificate?: CertificateInfo | null; issuerMatches?: boolean | null; source?: 'FILE' | 'DATABASE' | null; file?: string | null; mode?: string | null; problem?: string | null }
+type View = { provider: string; configured: boolean; encryptionReady: boolean; account: string; enabled: boolean; environment: string; certificate?: CertificateInfo | null; issuerMatches?: boolean | null }
 
 /** Días de antelación con los que se avisa de la caducidad del certificado. */
 const EXPIRY_WARNING_DAYS = 30
@@ -42,7 +42,7 @@ function readAsBase64(file: File) {
  * Los secretos solo viajan al guardar y el servidor nunca los devuelve. «Comprobar» exige que lo
  * visible esté guardado, porque verifica la configuración almacenada y no la del formulario.
  */
-function FiscalConnection({ provider }: { provider: Provider }) {
+export function FiscalConnection({ provider }: { provider: Provider }) {
   const { language } = useTranslation()
   const c = (es: string, en: string) => (language === 'es' ? es : en)
   const id = useId()
@@ -71,8 +71,13 @@ function FiscalConnection({ provider }: { provider: Provider }) {
   }
 
   async function selectCertificate(file?: File) {
-    setCertificate(''); setDirty(true); setNotice(''); setError('')
+    setCertificate(''); setPassword(''); setDirty(true); setNotice(''); setError('')
     if (!file) return
+    if (!file.size || !/\.(p12|pfx)$/i.test(file.name)) {
+      setError(c('Selecciona un archivo P12 o PFX válido.', 'Choose a valid P12 or PFX file.'))
+      if (fileInput.current) fileInput.current.value = ''
+      return
+    }
     if (file.size > MAX_CERTIFICATE_BYTES) {
       setError(c('El certificado no puede superar 2 MB.', 'The certificate cannot exceed 2 MB.'))
       if (fileInput.current) fileInput.current.value = ''
@@ -92,10 +97,12 @@ function FiscalConnection({ provider }: { provider: Provider }) {
     }
     setBusy(true); setError(''); setNotice('')
     try {
-      setView(await apiFetch<View>('/api/v1/connections/fiscal', { method: 'PUT', body: JSON.stringify({ provider, account: provider === 'AEAT' ? view.account : view.account.trim(), enabled: view.enabled, certificate: certificate || null, password, apiKey: apiKey || null }) }))
+      setView(await apiFetch<View>('/api/v1/connections/fiscal', { method: 'PUT', body: JSON.stringify({ provider, account: provider === 'AEAT' ? view.account : view.account.trim(), enabled: certificate ? false : view.enabled, certificate: certificate || null, password, apiKey: apiKey || null }) }))
       setCertificate(''); setPassword(''); setApiKey(''); setDirty(false)
       if (fileInput.current) fileInput.current.value = ''
-      setNotice(c('Configuración de pruebas guardada.', 'Test configuration saved.'))
+      setNotice(certificate
+        ? c('Certificado validado y guardado. Los envíos quedan desactivados hasta que los actives.', 'Certificate validated and saved. Sending stays off until you enable it.')
+        : c('Conexión guardada.', 'Connection saved.'))
     } catch (cause) { setError(errorMessage(cause)) } finally { setBusy(false) }
   }
 
@@ -121,17 +128,14 @@ function FiscalConnection({ provider }: { provider: Provider }) {
         {!view?.configured ? c('Sin configurar', 'Not configured') : view.enabled ? c('Envíos activos', 'Sending enabled') : c('Guardada, envíos desactivados', 'Saved, sending disabled')}
       </StatusBadge>
     </div>
-    <p className="fiscal-connection-intro">{aeat && view?.source === 'FILE'
-      ? c('Con los envíos activos, PERA remite solo a la AEAT el registro de cada factura expedida, en lotes y respetando el tiempo de espera que fija la AEAT. El certificado y su clave están en el factura_e.ini de la empresa, en el servidor. La comprobación del certificado es local: no confirma que la AEAT acepte tu representación ni tus registros.', 'With sending enabled, PERA automatically submits the record of every issued invoice to AEAT. The certificate and its password are in the company factura_e.ini on the server. The certificate check is local: it does not confirm that AEAT accepts your representation or records.')
-      : aeat
+    <p className="fiscal-connection-intro">{aeat
       ? c('Con los envíos activos, PERA remite solo a la AEAT el registro de cada factura expedida, en lotes y respetando el tiempo de espera que fija la AEAT. El entorno (pruebas o producción) se elige en Configuración › Veri*Factu. El certificado se guarda cifrado. La comprobación del certificado es local: no confirma que la AEAT acepte tu representación ni tus registros.', 'With sending enabled, PERA automatically submits the record of every issued invoice to AEAT, in batches and respecting the waiting time AEAT sets. The environment (test or production) is chosen in Settings › Veri*Factu. The certificate is stored encrypted. The certificate check is local: it does not confirm that AEAT accepts your representation or records.')
       : c('Envía facturas electrónicas ordinarias F1 al sandbox. VeriFactu sigue conectado directamente con la AEAT; B2Brouter no lo sustituye.', 'Send ordinary F1 e-invoices to the sandbox. VeriFactu stays directly connected to AEAT; B2Brouter does not replace it.')}</p>
     {!aeat && <p className="fiscal-connection-intro">{c('Crea una cuenta en ', 'Create an account at ')}<a href="https://app.b2brouter.net" target="_blank" rel="noopener noreferrer">B2Brouter</a>{c(', activa el modo sandbox y genera una clave ', ', enable sandbox mode and generate a ')}<code>test_</code>{c('. Configura el contacto de pruebas y desactiva los informes fiscales automáticos. ', ' key. Set up the test contact and disable automatic tax reports. ')}<a href="https://docs.b2brouter.net/en/developers/testing/sandbox/" target="_blank" rel="noopener noreferrer">{c('Guía del sandbox', 'Sandbox guide')}</a>.</p>}
     {error && <p className="inline-error" role="alert">{error}</p>}
     {!view && !error && <p className="fiscal-connection-intro">{c('Cargando la configuración…', 'Loading configuration…')}</p>}
     {aeat && view?.certificate && <CertificateSummary info={view.certificate} issuerMatches={view.issuerMatches ?? null} c={c} locale={language === 'es' ? 'es-ES' : 'en-GB'} />}
-    {view?.source === 'FILE' && <FileConfiguration view={view} busy={busy} onCheck={() => void check()} c={c} />}
-    {view && view.source !== 'FILE' && <fieldset className="fiscal-connection-fields" disabled={busy}>
+    {view && <fieldset className="fiscal-connection-fields" disabled={busy || reading}>
       <legend className="sr-only">{aeat ? c('Credenciales de la AEAT', 'AEAT credentials') : c('Credenciales de B2Brouter', 'B2Brouter credentials')}</legend>
       {!view.encryptionReady && <p className="inline-error" role="alert">{c('El servidor necesita configurar su clave de cifrado antes de guardar credenciales.', 'The server needs its encryption key configured before credentials can be saved.')}</p>}
       <div className="form-grid">
@@ -146,7 +150,7 @@ function FiscalConnection({ provider }: { provider: Provider }) {
             <input ref={fileInput} id={`${id}-file`} type="file" accept=".p12,.pfx,application/x-pkcs12" onChange={(event) => void selectCertificate(event.target.files?.[0])} />
           </Field>
           <Field label={c('Contraseña del certificado', 'Certificate password')} htmlFor={`${id}-password`} required={Boolean(certificate)} hint={c('Solo se envía al guardar; no se muestra de nuevo.', 'Only sent when saving; it is never shown again.')}>
-            <input id={`${id}-password`} type="password" autoComplete="new-password" value={password} onChange={(event) => { setPassword(event.target.value); setDirty(true); setNotice('') }} />
+            <input id={`${id}-password`} type="password" disabled={!certificate} autoComplete="new-password" value={password} onChange={(event) => { setPassword(event.target.value); setDirty(true); setNotice('') }} />
           </Field>
         </> : <>
           <Field label={c('Identificador de la cuenta', 'Account ID')} htmlFor={`${id}-account`} required>
@@ -157,32 +161,15 @@ function FiscalConnection({ provider }: { provider: Provider }) {
           </Field>
         </>}
       </div>
-      <label className="switch-row"><input type="checkbox" checked={view.enabled} onChange={(event) => edit({ enabled: event.target.checked })} /><span>{aeat ? (production ? c('Remitir las facturas a la AEAT (producción)', 'Submit invoices to AEAT (production)') : c('Remitir las facturas a la AEAT de pruebas', 'Submit invoices to the AEAT test environment')) : c('Permitir envíos manuales de pruebas', 'Allow manual test submissions')}</span></label>
+      {certificate && <p>{c('Al guardar se sustituye el certificado anterior y se pausan los envíos. Revisa el titular y el entorno antes de activarlos.', 'Saving replaces the previous certificate and pauses submissions. Check the holder and environment before enabling them.')}</p>}
+      <label className="switch-row"><input type="checkbox" disabled={aeat && (!view.configured || Boolean(certificate))} checked={!certificate && view.enabled} onChange={(event) => edit({ enabled: event.target.checked })} /><span>{aeat ? (production ? c('Activar envíos a la AEAT en producción, incluidos los registros pendientes', 'Enable live AEAT submissions, including pending records') : c('Remitir las facturas a la AEAT de pruebas', 'Submit invoices to the AEAT test environment')) : c('Permitir envíos manuales de pruebas', 'Allow manual test submissions')}</span></label>
       <div className="form-actions">
-        <button className="button button-primary" disabled={!view.encryptionReady || reading || !dirty} type="submit">{busy ? c('Guardando…', 'Saving…') : c('Guardar conexión', 'Save connection')}</button>
+        <button className="button button-primary" disabled={!view.encryptionReady || reading || !dirty} type="submit">{busy ? c('Guardando…', 'Saving…') : certificate ? c('Validar y guardar certificado', 'Validate and save certificate') : c('Guardar conexión', 'Save connection')}</button>
         <button className="button button-ghost" type="button" disabled={!view.configured || dirty} title={dirty ? c('Guarda los cambios antes de comprobar.', 'Save your changes before checking.') : undefined} onClick={() => void check()}>{aeat ? c('Comprobar certificado', 'Check certificate') : c('Comprobar cuenta', 'Check account')}</button>
       </div>
     </fieldset>}
     {notice && <p className="connection-success" role="status"><CheckCircle2 size={15} aria-hidden="true" /> {notice}</p>}
   </form>
-}
-
-/** La empresa se configura con su factura_e.ini: aquí solo se enseña lo que dice. */
-function FileConfiguration({ view, busy, onCheck, c }: { view: View; busy: boolean; onCheck: () => void; c: (es: string, en: string) => string }) {
-  const environment = view.environment === 'PRODUCTION' ? c('producción', 'production') : c('pruebas', 'test')
-  return <div className="fiscal-connection-fields">
-    <p className="fiscal-connection-intro">{c('Esta empresa se configura con su fichero ', 'This company is configured with its file ')}<code>factura_e.ini</code>{c('. Para cambiar el certificado, la clave o la forma de presentar, cambia el fichero en el servidor; PERA lo vuelve a leer solo.', '. To change the certificate, password or submission method, edit the file on the server; PERA reloads it on its own.')}</p>
-    <div className="certificate-summary"><dl>
-      <div><dt>{c('Fichero', 'File')}</dt><dd><code>{view.file}</code></dd></div>
-      <div><dt>{c('Presentación', 'Submission')}</dt><dd>{view.mode === 'PROPIO' ? c('Propia, directa a la AEAT', 'Own, directly to AEAT') : view.mode ?? '—'}</dd></div>
-      <div><dt>{c('Entorno', 'Environment')}</dt><dd>{environment}</dd></div>
-      <div><dt>{c('Envíos', 'Sending')}</dt><dd>{view.enabled ? c('Activos', 'Enabled') : c('Desactivados', 'Disabled')}</dd></div>
-    </dl></div>
-    {view.problem && <p className="certificate-warning" role="alert"><AlertTriangle size={15} aria-hidden="true" /> {view.problem}</p>}
-    <div className="form-actions">
-      <button className="button button-ghost" type="button" disabled={busy || !view.configured || Boolean(view.problem)} onClick={onCheck}>{c('Comprobar certificado', 'Check certificate')}</button>
-    </div>
-  </div>
 }
 
 function CertificateSummary({ info, issuerMatches, c, locale }: { info: CertificateInfo; issuerMatches: boolean | null; c: (es: string, en: string) => string; locale: string }) {

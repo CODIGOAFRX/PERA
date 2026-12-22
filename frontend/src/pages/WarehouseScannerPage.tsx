@@ -1,3 +1,4 @@
+import { SecurityButton } from '../components/SecurityPanel'
 import { ArrowLeft, Boxes, Camera, Check, ChevronRight, CircleUserRound, ClipboardList, Home, Keyboard, LogOut, MapPin, Minus, PackageMinus, PackagePlus, Plus, ScanBarcode, Search, Tags, Warehouse as WarehouseIcon } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { useAuth } from '../auth/AuthContext'
@@ -96,6 +97,7 @@ export function WarehouseScannerPage() {
     <label className="wh-warehouse"><WarehouseIcon size={16} /><span className="sr-only">{c('Almacén', 'Warehouse')}</span>
       <select value={warehouseId} onChange={(event) => setWarehouseId(event.target.value)} aria-label={c('Almacén en el que trabajas', 'Warehouse you work in')}>{(warehouses ?? []).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select>
     </label>
+    <SecurityButton />
     <button type="button" className="wh-icon" onClick={logout} aria-label={c('Cerrar sesión', 'Sign out')}><LogOut size={20} /></button>
   </header>
 

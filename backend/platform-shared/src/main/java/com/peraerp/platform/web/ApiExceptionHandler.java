@@ -128,7 +128,6 @@ public class ApiExceptionHandler {
         ProblemDetail detail = problem(HttpStatus.INTERNAL_SERVER_ERROR, "Error interno",
                 "No se pudo completar la operación. Código de error: " + errorId + ".", "internal-error");
         detail.setProperty("errorId", errorId);
-        detail.setProperty("exception", exception.getClass().getSimpleName());
         return detail;
     }
 

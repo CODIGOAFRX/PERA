@@ -75,7 +75,7 @@ public class LicenseEnforcementGlobalFilter implements GlobalFilter, Ordered {
             return true;
         }
         String path = exchange.getRequest().getURI().getPath();
-        return LOGIN_PATH.equals(path) || DEMO_LOGIN_PATH.equals(path) || matchesPrefix(path, HEALTH_PREFIX) || matchesPrefix(path, PUBLIC_LICENSE_PREFIX);
+        return path.startsWith("/api/v1/auth/") || LOGIN_PATH.equals(path) || DEMO_LOGIN_PATH.equals(path) || matchesPrefix(path, HEALTH_PREFIX) || matchesPrefix(path, PUBLIC_LICENSE_PREFIX);
     }
 
     private boolean matchesPrefix(String path, String prefix) {

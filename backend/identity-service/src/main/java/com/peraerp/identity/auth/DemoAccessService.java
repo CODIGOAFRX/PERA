@@ -43,7 +43,7 @@ public class DemoAccessService {
         this.jwtProperties = jwtProperties;
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public LoginResponse enter() {
         // Sin demo activada el endpoint no existe: un 404 no da pistas de que se pueda encender.
         if (!properties.enabled()) {

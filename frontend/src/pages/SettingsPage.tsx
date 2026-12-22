@@ -1,3 +1,4 @@
+import { FiscalConnection } from '../components/FiscalConnections'
 import { Building2, Coins, FileKey2, Hash, Pencil, Plus, Settings, ShieldCheck, Trash2, Upload } from 'lucide-react'
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { EmptyState, LoadingState } from '../components/DataState'
@@ -318,6 +319,7 @@ interface VerifactuSettingsValue {
 }
 
 function VerifactuPanel() {
+  const [environmentRevision, refreshConnection] = useState(0)
   const { language } = useTranslation(); const c = (es: string, en: string) => language === 'es' ? es : en
   const [form, setForm] = useState<VerifactuSettingsValue | null>(null)
   const [configured, setConfigured] = useState(false)
@@ -363,6 +365,7 @@ function VerifactuPanel() {
         }),
       })
       setForm(updated); setConfigured(true)
+      refreshConnection(n => n + 1)
       notify(c('Configuración de Veri*Factu guardada.', 'Veri*Factu settings saved.'))
     } catch (cause) { setError(formErrors.capture(cause)) } finally { setSaving(false) }
   }
@@ -371,7 +374,8 @@ function VerifactuPanel() {
   if (!form) return <section className="panel"><EmptyState title={c('Sin configuración', 'No settings')} description={error || c('No se pudo cargar la configuración.', 'Settings could not be loaded.')} /></section>
 
   const production = form.environment === 'PRODUCTION'
-  return <section className="panel settings-panel">
+  return <>
+  <section className="panel settings-panel">
     <form onSubmit={save}><FormErrors value={formErrors.context}>
       <div className="settings-logo-row">
         <div className="settings-logo-preview"><ShieldCheck size={28} /></div>
@@ -448,4 +452,6 @@ function VerifactuPanel() {
       </div>
     </FormErrors></form>
   </section>
+  <FiscalConnection key={environmentRevision} provider="AEAT" />
+  </>
 }

@@ -88,6 +88,9 @@ public class BootstrapDataInitializer implements ApplicationRunner {
     @Value("${pera.bootstrap.admin-password}")
     private String adminPassword;
 
+    @Value("${pera.bootstrap.demo-users:false}")
+    private boolean demoUsers;
+
     public BootstrapDataInitializer(CompanyRepository companyRepository,
                                     CompanySettingsRepository companySettingsRepository,
                                     AppUserRepository userRepository,
@@ -107,6 +110,10 @@ public class BootstrapDataInitializer implements ApplicationRunner {
     @Override
     @Transactional
     public void run(ApplicationArguments args) {
+        if (!demoUsers && (adminPassword == null || adminPassword.isBlank() || adminPassword.length() < 15
+                || !com.peraerp.identity.user.PasswordPolicy.fitsBcrypt(adminPassword))) {
+            throw new IllegalStateException("Define una contraseña inicial de al menos 15 caracteres y hasta 72 bytes.");
+        }
         Company company = companyRepository.findByCodeIgnoreCase("DEMO")
                 .orElseGet(() -> companyRepository.save(new Company("DEMO", "PERA ERP Demo", "B00000000")));
         companySettingsRepository.findByCompanyId(company.getId())
@@ -120,15 +127,17 @@ public class BootstrapDataInitializer implements ApplicationRunner {
 
         Map<String, Role> roles = ensureRoles(company, permissions);
 
-        ensureDemoUser(company, roles.get("OWNER"), "admin", "Propietario", "admin@pera-erp.local", true);
-        ensureDemoUser(company, roles.get("ADMIN"), "administracion", "Administración", "administracion@pera-erp.local", false);
-        ensureDemoUser(company, roles.get("ECONOMY"), "economia", "Equipo de economía", "economia@pera-erp.local", false);
-        ensureDemoUser(company, roles.get("LOGISTICS"), "logistica", "Equipo de logística", "logistica@pera-erp.local", false);
-        ensureDemoUser(company, roles.get("CATALOG"), "catalogo", "Equipo de catálogo", "catalogo@pera-erp.local", false);
-        ensureDemoUser(company, roles.get("CASHIER"), "cajero1", "Lucía Martín · Caja", "cajero1@pera-erp.local", false);
-        ensureDemoUser(company, roles.get("CASHIER"), "cajero2", "Andrés Gil · Caja", "cajero2@pera-erp.local", false);
-        ensureDemoUser(company, roles.get("WAREHOUSE"), "almacen1", "Iván Rojas · Almacén", "almacen1@pera-erp.local", false);
-        ensureDemoUser(company, roles.get("WAREHOUSE"), "almacen2", "Sara Pino · Almacén", "almacen2@pera-erp.local", false);
+        ensureDemoUser(company, roles.get("OWNER"), "admin", "Propietario", "admin@pera-erp.local", demoUsers);
+        if (demoUsers) {
+            ensureDemoUser(company, roles.get("ADMIN"), "administracion", "Administración", "administracion@pera-erp.local", false);
+            ensureDemoUser(company, roles.get("ECONOMY"), "economia", "Equipo de economía", "economia@pera-erp.local", false);
+            ensureDemoUser(company, roles.get("LOGISTICS"), "logistica", "Equipo de logística", "logistica@pera-erp.local", false);
+            ensureDemoUser(company, roles.get("CATALOG"), "catalogo", "Equipo de catálogo", "catalogo@pera-erp.local", false);
+            ensureDemoUser(company, roles.get("CASHIER"), "cajero1", "Lucía Martín · Caja", "cajero1@pera-erp.local", false);
+            ensureDemoUser(company, roles.get("CASHIER"), "cajero2", "Andrés Gil · Caja", "cajero2@pera-erp.local", false);
+            ensureDemoUser(company, roles.get("WAREHOUSE"), "almacen1", "Iván Rojas · Almacén", "almacen1@pera-erp.local", false);
+            ensureDemoUser(company, roles.get("WAREHOUSE"), "almacen2", "Sara Pino · Almacén", "almacen2@pera-erp.local", false);
+        }
 
         if (demoProperties.enabled()) {
             ensurePublicDemo(permissions);

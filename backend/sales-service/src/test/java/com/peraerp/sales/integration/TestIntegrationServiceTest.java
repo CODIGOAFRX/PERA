@@ -59,7 +59,15 @@ class TestIntegrationServiceTest {
         }).when(jdbc).query(anyString(), any(RowMapper.class), any(Object[].class));
         when(jdbc.update(anyString(), any(Object[].class))).thenReturn(1);
         service = new TestIntegrationService(jdbc, companies, cipher, mapper, mock(AeatTestTransport.class), b2b,
-                settings, mock(VerifactuRecordRepository.class), documents, transactions, mock(VerifactuRemissionService.class), mock(FiscalProfileService.class));
+                settings, mock(VerifactuRecordRepository.class), documents, transactions, mock(VerifactuRemissionService.class));
+    }
+
+    @Test
+    void certificateUploadCannotAlsoEnableSending() {
+        var config = new TestIntegrationService.Config("AEAT", "CERTIFICATE", "AA==", "sample", null, true);
+        assertThatThrownBy(() -> service.save(config)).isInstanceOf(BusinessRuleException.class)
+                .hasMessageContaining("antes de activar");
+        verify(jdbc, never()).update(anyString(), any(Object[].class));
     }
 
     private CommercialDocument invoice() {

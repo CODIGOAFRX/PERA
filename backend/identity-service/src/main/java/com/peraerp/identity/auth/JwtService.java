@@ -22,7 +22,9 @@ public class JwtService {
     private final JwtEncoder encoder;
     private final JwtProperties properties;
 
-    public JwtService(JwtEncoder encoder, JwtProperties properties) {
+    private final AccountSecurity security;
+    public JwtService(JwtEncoder encoder, JwtProperties properties, AccountSecurity security) {
+        this.security = security;
         this.encoder = encoder;
         this.properties = properties;
     }
@@ -42,7 +44,9 @@ public class JwtService {
         }
 
         JwtClaimsSet.Builder builder = JwtClaimsSet.builder()
+                .id(security.open(user.getId(),membership.getCompanyId(),now.plus(properties.ttl())).toString())
                 .issuer(properties.issuer())
+                .audience(java.util.List.of("pera-api"))
                 .issuedAt(now)
                 .expiresAt(now.plus(properties.ttl()))
                 .subject(user.getId().toString())
@@ -51,6 +55,9 @@ public class JwtService {
                 .claim("company_id", membership.getCompanyId().toString())
                 .claim("roles", roles)
                 .claim("permissions", permissions);
+        if (!demo && security.enrollOnly(user.getId())) {
+            builder.claim("enroll_only",true).claim("roles",java.util.List.of()).claim("permissions",java.util.List.of());
+        }
         if (demo) {
             builder.claim("demo", true);
         }

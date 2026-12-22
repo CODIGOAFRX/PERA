@@ -1,3 +1,4 @@
+import { SecurityButton } from '../SecurityPanel'
 import { ArrowLeftRight, Banknote, Camera, ChevronLeft, CircleUserRound, Clock3, LogOut, Minus, Pause, Percent, Play, Plus, Receipt, RotateCcw, ScanBarcode, Search, ShoppingBasket, Tag, Trash2, Wallet, X } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { useAuth } from '../../auth/AuthContext'
@@ -276,6 +277,7 @@ export function PosTerminal({ register, initialSummary, company, language, local
         <button type="button" onClick={() => setDialog('movements')} title="F8"><ArrowLeftRight size={18} /><span>{c('Caja', 'Cash')}</span></button>
         <button type="button" onClick={() => setDialog('close')}><Wallet size={18} /><span>{c('Cerrar caja', 'Close till')}</span></button>
         <span className="pos-user" title={greeting}><CircleUserRound size={18} /><span>{greeting}</span></span>
+        <SecurityButton />
         <button type="button" onClick={logout} aria-label={c('Cerrar sesión', 'Sign out')} title={c('Cerrar sesión', 'Sign out')}><LogOut size={18} /></button>
       </div>
     </header>
