@@ -24,14 +24,16 @@ La ampliación se controla con la matriz verificable de [`docs/11-ampliacion-pla
 
 ### Docker Compose
 
-Requisitos: Docker con Compose.
+**Actualizaciones y pruebas de carga** — Lee primero la [guía de laboratorio y migración](docs/37-pruebas-docker-y-carga.md). El proyecto Docker habitual puede contener datos existentes.
 
-```bash
-cp infra/.env.example infra/.env
+Requiere Docker Compose y secretos propios. En una instalación nueva genera `infra/.env` con PowerShell o rellena los valores vacíos de la plantilla con secretos independientes. Para actualizar una instalación conserva sus claves y consulta la [guía de seguridad](docs/36-seguridad-despliegue.md).
+
+```powershell
+./scripts/init-deployment.ps1
 docker compose --env-file infra/.env -f infra/docker-compose.yml up --build
 ```
 
-La aplicación queda en `http://localhost:5173`. Los usuarios de demostración comparten la contraseña inicial definida en `PERA_BOOTSTRAP_ADMIN_PASSWORD` (en local la fija `scripts/start-local.ps1`; con Docker, `infra/.env`). Cámbiala desde **Usuarios** tras el primer acceso:
+Para servidores de clientes usa también `infra/compose.client.yml` y la guía de seguridad. El Compose básico escucha en `http://127.0.0.1:5173` y exige configurar el doble factor al entrar. En desarrollo local puedes activarlo desde **Seguridad y dispositivos**. En Docker nuevo se crea solo el propietario `admin`. Su contraseña inicial está en `PERA_BOOTSTRAP_ADMIN_PASSWORD`. Cámbiala tras el primer acceso. Los demás perfiles de ejemplo de esta tabla se crean con el script local de desarrollo.
 
 | Usuario | Perfil | Acceso principal |
 |---|---|---|
