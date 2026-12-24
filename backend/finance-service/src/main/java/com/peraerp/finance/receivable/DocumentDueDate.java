@@ -15,9 +15,9 @@ public class DocumentDueDate extends CompanyScopedEntity{
     protected DocumentDueDate(){}
     public DocumentDueDate(UUID companyId,UUID documentId,int installmentNumber,LocalDate dueDate,BigDecimal amount){super(companyId);this.documentId=documentId;this.installmentNumber=installmentNumber;this.dueDate=dueDate;this.amount=amount;}
     public UUID getDocumentId(){return documentId;} public int getInstallmentNumber(){return installmentNumber;} public LocalDate getDueDate(){return dueDate;}
-    /** El recibo de este vencimiento se ha cobrado entero. */
-    public void settle(){this.paidAmount=amount;this.status=DueDateStatus.PAID;}
-    /** El cobro se ha devuelto: el vencimiento vuelve a estar pendiente. */
-    public void reopen(){this.paidAmount=BigDecimal.ZERO;this.status=DueDateStatus.PENDING;}
+    /** Lo cobrado hasta ahora, sumando todos sus recibos. */
+    public void applyPaid(BigDecimal paid){this.paidAmount=paid;this.status=paid.signum()<=0?DueDateStatus.PENDING:paid.compareTo(amount)>=0?DueDateStatus.PAID:DueDateStatus.PARTIALLY_PAID;}
+    /** Se replanifica lo que falta: aquí queda solo lo cobrado, o nada. */
+    public void closeUnpaid(){if(paidAmount.signum()<=0){this.status=DueDateStatus.CANCELLED;return;} this.amount=paidAmount;this.status=DueDateStatus.PAID;}
     public BigDecimal getAmount(){return amount;} public BigDecimal getPaidAmount(){return paidAmount;} public DueDateStatus getStatus(){return status;}
 }

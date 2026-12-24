@@ -27,6 +27,7 @@ public class DocumentController {
         return service.search(q, type, status, customerId, fromDate, toDate, pageable);
     }
     @GetMapping("/{id}") DocumentResponse findById(@PathVariable UUID id) { return service.findById(id); }
+    @GetMapping("/{id}/origins") java.util.Set<UUID> origins(@PathVariable UUID id) { return service.origins(id); }
     @GetMapping("/credit-risk") CreditRiskService.Assessment creditRisk(@RequestParam UUID customerId,
                                                                         @RequestParam(defaultValue = "0") BigDecimal amount,
                                                                         @RequestParam(required = false) String currency,

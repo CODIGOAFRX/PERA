@@ -71,6 +71,12 @@ Para probar de verdad: `scripts/start-local.ps1` arranca todo (PostgreSQL en el 
 
 ## Registro de entregas
 
+### v20261224.Raul.3 — cobros por partes y entregas a cuenta (0.9.0)
+
+- **Cobros por partes** ([docs/40](docs/40-cobros-parciales-y-entregas-a-cuenta.md)): cada pago con su importe y su forma, un pago para varios recibos, vencimientos editables y entregas a cuenta en presupuestos, pedidos y albaranes que se descuentan al facturar. Migración `V8` de finanzas.
+- Los vencimientos y recibos se generan solos al expedir la factura, en céntimos exactos.
+- **Tema automático** claro u oscuro según el reloj del ordenador, y marca «PERA» en mayúsculas.
+
 ### v20261224.Raul.2 — facturación automática (0.8.0)
 
 - **Facturación automática** ([docs/39](docs/39-facturacion-automatica.md)): calendarios de facturación, agrupación por cliente, referencia o albarán, propuesta revisable y expedición de una en una. Migración `V21` de ventas.

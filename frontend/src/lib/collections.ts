@@ -1,5 +1,6 @@
 import type { BadgeTone } from '../components/StatusBadge'
-import type { CashMovementType, CollectionMethod, Receipt, ReceiptStatus, RemittanceStatus } from '../types/api'
+import type { CashMovementType, CollectionMethod, CommercialDocument, Receipt, ReceiptStatus, RemittanceStatus } from '../types/api'
+import { apiFetch } from './api'
 
 type Label = [es: string, en: string]
 
@@ -40,6 +41,15 @@ export const cashMovementLabels: Record<CashMovementType, Label> = {
   EXPENSE: ['Gasto', 'Expense'],
   WITHDRAWAL: ['Retirada', 'Withdrawal'],
   CLOSING_ADJUSTMENT: ['Ajuste de cierre', 'Closing adjustment'],
+}
+
+/**
+ * Genera los vencimientos y recibos de una factura recién expedida, descontando lo entregado a cuenta.
+ * Si falla o no hay permiso, la factura ya está hecha y se generan después desde su ficha.
+ */
+export async function prepareCollections(document: CommercialDocument | undefined | null) {
+  if (document?.type !== 'INVOICE' || document.status !== 'CONFIRMED') return
+  await apiFetch(`/api/v1/receipts/documents/${document.id}/prepare`, { method: 'POST' }).catch(() => undefined)
 }
 
 export const pick = (label: Label, language: string) => label[language === 'es' ? 0 : 1]

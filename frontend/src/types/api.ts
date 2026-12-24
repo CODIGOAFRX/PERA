@@ -726,11 +726,45 @@ export interface Receipt {
   collectionMethod: CollectionMethod | null
   returnDate: string | null
   returnReason: string | null
+  partialOfId?: string | null
   remittanceId: string | null
   notes: string | null
 }
 
 /** `invoiceUpdated` es falso cuando la cartera se actualizó pero la factura en Ventas no. */
+export interface CollectionPayment {
+  amount: number
+  collectionDate: string
+  method: CollectionMethod
+  cashSessionId: string | null
+  notes: string | null
+}
+
+export interface CollectionAdvance {
+  id: string
+  receiptNumber: string
+  documentId: string
+  documentNumber: string
+  amount: number
+  available: number
+  collectionDate: string
+  method: CollectionMethod
+  refundDate: string | null
+  notes: string | null
+}
+
+export interface DocumentCollection {
+  documentId: string
+  currency: string
+  total: number
+  collected: number
+  pending: number
+  prepared: boolean
+  receipts: Receipt[]
+  advances: CollectionAdvance[]
+  invoiceUpdated: boolean
+}
+
 export interface ReceiptOperation {
   receipts: Receipt[]
   invoiceUpdated: boolean

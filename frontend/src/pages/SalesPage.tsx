@@ -14,6 +14,8 @@ import { InvoiceStatus, issueQuery, useBank } from '../components/InvoiceWorkflo
 import { VerifactuBlock } from '../components/VerifactuBlock'
 import { FiscalDelivery } from '../components/FiscalDelivery'
 import { useAuth } from '../auth/AuthContext'
+import { DocumentCollections } from '../components/collections/DocumentCollections'
+import { prepareCollections } from '../lib/collections'
 import { Link } from '../routing/Router'
 import { useConfirm } from '../components/ConfirmDialog'
 import { useToast } from '../components/Toast'
@@ -87,11 +89,13 @@ export function SalesPage() {
     try {
       if (action === 'convert') {
         // Converting a quote can exceed the customer's credit: the server asks for a decision.
-        const converted = await withCreditRiskConfirmation((acknowledged) => apiFetch(`/api/v1/documents/${document.id}/convert${issueQuery(acknowledged, bankId)}`, { method: 'POST' }), confirm, locale, language)
+        const converted = await withCreditRiskConfirmation((acknowledged) => apiFetch<CommercialDocument>(`/api/v1/documents/${document.id}/convert${issueQuery(acknowledged, bankId)}`, { method: 'POST' }), confirm, locale, language)
         if (converted === null) return
+        await prepareCollections(converted)
       } else if (action === 'confirm') {
-        const confirmed = await withCreditRiskConfirmation((acknowledged) => apiFetch(`/api/v1/documents/${document.id}/confirm${issueQuery(acknowledged, bankId)}`, { method: 'POST' }), confirm, locale, language)
+        const confirmed = await withCreditRiskConfirmation((acknowledged) => apiFetch<CommercialDocument>(`/api/v1/documents/${document.id}/confirm${issueQuery(acknowledged, bankId)}`, { method: 'POST' }), confirm, locale, language)
         if (confirmed === null) return
+        await prepareCollections(confirmed)
       } else await apiFetch(`/api/v1/documents/${document.id}/payment-status`, { method: 'PATCH', body: JSON.stringify({ status: 'PAID' }) })
       notify(action === 'convert' ? t('sales.converted') : action === 'paid' ? t('sales.markedPaid') : t('sales.confirmed'))
       setSelected(null); setRefresh((value) => value + 1)
@@ -216,7 +220,9 @@ function CreateDocumentForm({ onCancel, onSaved }: { onCancel: () => void; onSav
     }
     try {
       const created = await withCreditRiskConfirmation((acknowledged) => apiFetch<CommercialDocument>(`/api/v1/documents${issueQuery(acknowledged, bankId)}`, { method: 'POST', body: JSON.stringify(payload) }), confirm, locale, language)
-      if (created !== null) onSaved()
+      if (created === null) return
+      await prepareCollections(created)
+      onSaved()
     }
     catch (cause) { setError(formErrors.capture(cause)) } finally { setSaving(false) }
   }
@@ -277,7 +283,10 @@ function DocumentDetail({ series, document, onAction, onDownload, onUpdated }: {
   // Only owners and administrators can open Conexiones to enable a provider.
   const configureLink = hasRole('OWNER') || hasRole('ADMIN') ? <Link to="/conexiones">{c('Configurar en Conexiones', 'Set up in Connections')}</Link> : undefined
   const convertible = document.status === 'CONFIRMED' && (document.type === 'QUOTE' || document.type === 'DELIVERY_NOTE' || document.type === 'SALES_ORDER')
-  const payable = document.type === 'INVOICE' && document.paymentStatus !== 'PAID'
+  // Quien lleva Finanzas registra el cobro de verdad; marcar a mano queda para quien no la tiene.
+  const payable = document.type === 'INVOICE' && document.paymentStatus !== 'PAID' && !hasPermission?.('finance:write')
+  const collectable = document.status !== 'DRAFT' && document.type !== 'RECTIFYING_INVOICE'
+  const reload = () => { void apiFetch<CommercialDocument>(`/api/v1/documents/${document.id}`).then(onUpdated).catch(() => undefined) }
   // Solo se imprime lo que es una factura. Un presupuesto o un albarán tienen su propio formato y
   // no llevan ni QR ni leyenda; imprimirlos con esta hoja sería llamarlos factura.
   const printable = document.type === 'INVOICE' || document.type === 'RECTIFYING_INVOICE'
@@ -296,6 +305,7 @@ function DocumentDetail({ series, document, onAction, onDownload, onUpdated }: {
     <div className="table-scroll detail-lines"><table><TableCaption es="Líneas del documento" en="Document lines" /><thead><tr><th>#</th><th>{t('sales.lineDescription')}</th><th className="align-right">{t('sales.quantity')}</th><th className="align-right">{t('sales.price')}</th><th className="align-right">{t('sales.discount')}</th><th className="align-right">{t('sales.total')}</th></tr></thead><tbody>{document.lines.map((line) => <tr key={line.id || line.order}><td>{line.order}</td><td><strong>{line.description}</strong>{line.productCode && <small>{line.productCode}</small>}{line.sourceLabel && <small>{line.sourceLabel}</small>}</td><td className="align-right">{formatNumber(line.quantity, locale, 6)}</td><td className="align-right">{formatCurrency(line.unitPrice, document.currency, locale)}</td><td className="align-right">{formatNumber(line.discountPercentage, locale, 4)} %</td><td className="align-right"><strong>{formatCurrency(line.totalAmount, document.currency, locale)}</strong></td></tr>)}</tbody></table></div>
     <div className="detail-totals"><span>{t('sales.net')} <strong>{formatCurrency(document.netAmount, document.currency, locale)}</strong></span><span>{t('catalog.tax')} <strong>{formatCurrency(document.taxAmount, document.currency, locale)}</strong></span><span>{t('sales.total')} <strong>{formatCurrency(document.totalAmount, document.currency, locale)}</strong></span></div>
     {(document.type === 'DELIVERY_NOTE' || document.type === 'SALES_ORDER') && <BillingReference document={document} onUpdated={onUpdated} />}
+    {collectable && <DocumentCollections document={document} onChanged={reload} />}
     {document.convertedToId && <ConvertedTo id={document.convertedToId} />}
     {printable && <DocumentEmail id={document.id} disabled={document.status === 'DRAFT'} />}
     {printable && <div className="fiscal-summary">

@@ -47,6 +47,9 @@ public interface CommercialDocumentRepository extends JpaRepository<CommercialDo
 
     interface BillableDate { UUID getCustomerId(); LocalDate getIssueDate(); }
 
+    @Query("select d.id from CommercialDocument d where d.companyId = :companyId and d.convertedToId in :ids")
+    List<UUID> findIdsConvertedTo(@Param("companyId") UUID companyId, @Param("ids") java.util.Collection<UUID> ids);
+
     @Query("select d.customerId as customerId, d.issueDate as issueDate from CommercialDocument d where d.companyId = :companyId " +
             "and d.type = com.peraerp.sales.document.DocumentType.DELIVERY_NOTE " +
             "and d.status = com.peraerp.sales.document.DocumentStatus.CONFIRMED")

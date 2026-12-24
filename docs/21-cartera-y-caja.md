@@ -14,13 +14,13 @@ La pantalla es `/cartera`, con las pestañas Recibos, Remesas y Caja. La ven pro
 
 Un recibo es el documento de cobro de un vencimiento de factura. Numeración `REC-AAAA-NNNNNN` por empresa y año.
 
-- **Emisión** (`POST /api/v1/receipts/issue`). Un recibo por cada vencimiento pendiente de la factura que aún no lo tenga. En `/finanzas`, generar los vencimientos emite también sus recibos.
+- **Emisión** (`POST /api/v1/receipts/issue`). Un recibo por cada vencimiento pendiente de la factura que aún no lo tenga. Al expedir la factura, o al generar sus vencimientos, se emiten también sus recibos.
 - **Cobro** (`POST /{id}/collect`). Fecha y forma de cobro. Un cobro en efectivo puede anotarse en una caja con sesión abierta.
 - **Devolución** (`POST /{id}/return`). Con fecha y motivo. El vencimiento vuelve a pendiente.
 - **Volver al cobro** (`POST /{id}/reopen`). Un recibo devuelto vuelve a pendiente, con nuevo vencimiento si se indica.
 - **Anulación** (`POST /{id}/cancel`). Libera el vencimiento para emitir otro recibo.
 
-Los recibos se cobran enteros. No hay cobros parciales de un recibo.
+Un recibo se puede cobrar por partes: cada parte queda como otro recibo ya cobrado ([docs/40](40-cobros-parciales-y-entregas-a-cuenta.md)).
 
 ### Efecto en la factura
 
@@ -56,7 +56,7 @@ Desde el 10 de octubre de 2026 la UI dice **Registrar presentación** y **Presen
 ## Límites conocidos
 
 1. **Sin fichero bancario** ni mandatos SEPA de cliente.
-2. **Sin cobros parciales** de un recibo ni agrupación de varios recibos en un cobro.
+2. **Sin saldo a favor del cliente**: no se admite cobrar más de lo pendiente.
 3. **Sin pagos a proveedores.** La cartera es solo de cobros; las facturas de proveedor del [bloque 1](20-compras-inventario.md) no generan vencimientos.
 4. **La caja no guarda moneda.** Los importes se muestran en euros.
 5. **Sin extracto de cliente.** La tabla `financial_movements` sigue sin uso.

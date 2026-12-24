@@ -22,7 +22,7 @@ export function PearLogo({ className = '' }: { className?: string }) {
   return (
     <span className={`pera-logo ${className}`}>
       <PearBrandMark />
-      <span className="pera-wordmark">pera</span>
+      <span className="pera-wordmark">PERA</span>
     </span>
   )
 }

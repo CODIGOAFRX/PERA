@@ -17,6 +17,7 @@ import { useTranslation } from '../i18n/I18nProvider'
 import { apiFetch, errorMessage } from '../lib/api'
 import { localIsoDate } from '../lib/date'
 import { formatCurrency, formatDate } from '../lib/format'
+import { prepareCollections } from '../lib/collections'
 import type { CommercialDocument, Customer, PageResponse } from '../types/api'
 
 type Grouping = 'CUSTOMER' | 'REFERENCE' | 'DOCUMENT'
@@ -116,7 +117,9 @@ function IssueTab() {
     // De una en una: conserva el orden de los números y, si una falla, las demás siguen.
     for (const group of batch) {
       try {
-        result.issued.push(await apiFetch<CommercialDocument>('/api/v1/billing/invoices', { method: 'POST', body: JSON.stringify({ documentIds: group.notes.map((note) => note.id), invoiceDate: form.invoiceDate, bankId: bankId || null }) }))
+        const invoice = await apiFetch<CommercialDocument>('/api/v1/billing/invoices', { method: 'POST', body: JSON.stringify({ documentIds: group.notes.map((note) => note.id), invoiceDate: form.invoiceDate, bankId: bankId || null }) })
+        result.issued.push(invoice)
+        await prepareCollections(invoice)
       } catch (cause) { result.failed.push({ group, message: errorMessage(cause) }) }
       setProgress(result.issued.length + result.failed.length)
     }

@@ -34,3 +34,5 @@ Desde agosto de 2026, el producto se dirige a pymes de distintos sectores. El ma
 [Facturación electrónica por empresa y serie](38-facturacion-proveedores.md) · V19 de ventas, AEAT directa, Verifacti y B2Brouter en pruebas, bancos y seguimiento. Pendiente de validación con cuentas externas.
 
 [Facturación automática](39-facturacion-automatica.md) · V21 de ventas, calendarios, agrupación de albaranes por cliente o referencia y expedición revisada.
+
+[Cobros por partes y entregas a cuenta](40-cobros-parciales-y-entregas-a-cuenta.md) · V8 de finanzas, pagos en varias formas, vencimientos editables y descuento de lo entregado al facturar.

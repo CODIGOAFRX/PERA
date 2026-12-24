@@ -91,10 +91,8 @@ class ReceiptServiceTest {
                 .filter(receipt -> receipt.getId().equals(invocation.getArgument(0))).findFirst());
         when(repository.findAllByCompanyIdAndDocumentIdOrderByInstallmentNumberAsc(companyId, documentId))
                 .thenAnswer(invocation -> List.copyOf(stored));
-        when(repository.existsByCompanyIdAndDueDateIdAndStatusNot(eq(companyId), any(), eq(ReceiptStatus.CANCELLED)))
-                .thenAnswer(invocation -> stored.stream().anyMatch(receipt ->
-                        invocation.getArgument(1).equals(receipt.getDueDateId())
-                                && receipt.getStatus() != ReceiptStatus.CANCELLED));
+        when(repository.findAllByCompanyIdAndIdIn(eq(companyId), any())).thenAnswer(invocation -> stored.stream()
+                .filter(receipt -> invocation.<java.util.Collection<UUID>>getArgument(1).contains(receipt.getId())).toList());
     }
 
     @Test
@@ -229,6 +227,72 @@ class ReceiptServiceTest {
             assertThat(receipt.receiptNumber()).endsWith("000003");
         });
         assertThatThrownBy(() -> service.cancel(issued.get(0).id())).isInstanceOf(BusinessRuleException.class);
+    }
+
+    @Test
+    void aPartIsCollectedInCashAndTheRestByCard() {
+        UUID id = service.issue(issueRequest()).getFirst().id();
+        UUID sessionId = UUID.randomUUID();
+
+        service.collect(id, new CollectReceiptRequest(TODAY, CollectionMethod.CASH, sessionId, null, new BigDecimal("25.50")));
+
+        Receipt main = stored.getFirst();
+        Receipt part = stored.getLast();
+        assertThat(part.getPartialOfId()).isEqualTo(id);
+        assertThat(part.getAmount()).isEqualByComparingTo("25.50");
+        assertThat(part.getStatus()).isEqualTo(ReceiptStatus.COLLECTED);
+        assertThat(main.getAmount()).isEqualByComparingTo("34.50");
+        assertThat(main.getStatus()).isEqualTo(ReceiptStatus.PENDING);
+        assertThat(first.getStatus()).isEqualTo(DueDateStatus.PARTIALLY_PAID);
+        assertThat(first.getPaidAmount()).isEqualByComparingTo("25.50");
+        verify(cashService).recordReceiptCollection(companyId, sessionId, part);
+
+        service.collect(id, new CollectReceiptRequest(TODAY, CollectionMethod.CARD, null, null));
+        assertThat(main.getCollectionMethod()).isEqualTo(CollectionMethod.CARD);
+        assertThat(first.getStatus()).isEqualTo(DueDateStatus.PAID);
+        assertThat(first.getPaidAmount()).isEqualByComparingTo("60.00");
+    }
+
+    @Test
+    void oneAmountIsSpreadOverSeveralReceiptsStartingWithTheOldest() {
+        List<ReceiptResponse> issued = service.issue(issueRequest());
+        List<UUID> ids = List.of(issued.get(1).id(), issued.get(0).id());
+
+        assertThatThrownBy(() -> service.collectSeveral(ids, payment("100.01")))
+                .isInstanceOf(BusinessRuleException.class).hasMessageContaining("100,00");
+        service.collectSeveral(ids, payment("75"));
+
+        assertThat(first.getStatus()).isEqualTo(DueDateStatus.PAID);
+        assertThat(second.getStatus()).isEqualTo(DueDateStatus.PARTIALLY_PAID);
+        assertThat(stored.get(1).getAmount()).isEqualByComparingTo("25");
+        verify(notifier).notify(documentId, InvoicePaymentStatus.PARTIALLY_PAID);
+    }
+
+    @Test
+    void cancellingAReturnedPartGivesItsAmountBackToTheReceipt() {
+        UUID id = service.issue(issueRequest()).getFirst().id();
+        service.collect(id, new CollectReceiptRequest(TODAY, CollectionMethod.CARD, null, null, new BigDecimal("20")));
+        Receipt part = stored.getLast();
+        service.returnReceipt(part.getId(), new ReturnReceiptRequest(TODAY, "Tarjeta rechazada"));
+        assertThat(first.getStatus()).isEqualTo(DueDateStatus.PENDING);
+
+        service.cancel(part.getId());
+
+        assertThat(stored.getFirst().getAmount()).isEqualByComparingTo("60.00");
+    }
+
+    @Test
+    void theNewReceiptAfterCancellingTheRestIsOnlyForWhatIsMissing() {
+        UUID id = service.issue(issueRequest()).getFirst().id();
+        service.collect(id, new CollectReceiptRequest(TODAY, CollectionMethod.CARD, null, null, new BigDecimal("20")));
+        service.cancel(id);
+
+        assertThat(service.issue(issueRequest())).singleElement()
+                .satisfies(receipt -> assertThat(receipt.amount()).isEqualByComparingTo("40.00"));
+    }
+
+    private static CollectionDtos.PaymentRequest payment(String amount) {
+        return new CollectionDtos.PaymentRequest(new BigDecimal(amount), TODAY, CollectionMethod.BANK_TRANSFER, null, null);
     }
 
     private IssueReceiptsRequest issueRequest() {

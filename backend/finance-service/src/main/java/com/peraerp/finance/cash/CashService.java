@@ -131,6 +131,14 @@ public class CashService {
                 "Cobro del recibo " + receipt.getReceiptNumber() + " · " + receipt.getCustomerNameSnapshot()));
     }
 
+    /** Entrega a cuenta en efectivo, cuando todavía no hay factura ni recibo. */
+    public void recordAdvance(UUID companyId, UUID sessionId, com.peraerp.finance.receivable.CustomerAdvance advance) {
+        CashSession session = requireOpenSession(sessionId, companyId);
+        movements.save(new CashMovement(companyId, session.getId(), Instant.now(), CashMovementType.SALE_COLLECTION,
+                advance.getAmount(), advance.getDocumentId(), null, "Entrega a cuenta " + advance.getReceiptNumber()
+                + " · " + advance.getDocumentNumber() + " · " + advance.getCustomerName()));
+    }
+
     @Transactional
     public CashSessionResponse closeSession(UUID sessionId, CloseCashSessionRequest request) {
         CashSession session = requireOpenSession(sessionId, companyProvider.requireCompanyId());

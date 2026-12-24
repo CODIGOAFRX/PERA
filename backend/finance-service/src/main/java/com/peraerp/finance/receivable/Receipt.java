@@ -13,7 +13,8 @@ import java.time.LocalDate;
 import java.util.UUID;
 
 /**
- * Recibo de cobro de un vencimiento de factura. Se cobra entero: no admite cobros parciales.
+ * Recibo de cobro de un vencimiento de factura. Si se cobra solo una parte, esa parte pasa a ser otro recibo ya
+ * cobrado y este se queda con el resto: así cada pago conserva su fecha, su forma y su posible devolución.
  */
 @Entity
 @Table(name = "receipts", uniqueConstraints = @UniqueConstraint(
@@ -36,8 +37,10 @@ public class Receipt extends CompanyScopedEntity {
     private UUID dueDateId;
     @Column(name = "installment_number", nullable = false, updatable = false)
     private int installmentNumber;
-    @Column(nullable = false, precision = 19, scale = 4, updatable = false)
+    @Column(nullable = false, precision = 19, scale = 4)
     private BigDecimal amount;
+    @Column(name = "partial_of_id", updatable = false)
+    private UUID partialOfId;
     @Column(name = "currency_code", nullable = false, length = 3, updatable = false)
     private String currencyCode;
     @Column(name = "due_date", nullable = false)
@@ -64,9 +67,20 @@ public class Receipt extends CompanyScopedEntity {
     protected Receipt() {
     }
 
+    private Receipt(UUID companyId) {
+        super(companyId);
+    }
+
     public Receipt(UUID companyId, String receiptNumber, DocumentDueDate dueDate, UUID customerId,
                    String customerCodeSnapshot, String customerNameSnapshot, String documentNumberSnapshot,
                    String currencyCode) {
+        this(companyId, receiptNumber, dueDate, customerId, customerCodeSnapshot, customerNameSnapshot,
+                documentNumberSnapshot, currencyCode, dueDate.getAmount());
+    }
+
+    public Receipt(UUID companyId, String receiptNumber, DocumentDueDate dueDate, UUID customerId,
+                   String customerCodeSnapshot, String customerNameSnapshot, String documentNumberSnapshot,
+                   String currencyCode, BigDecimal amount) {
         super(companyId);
         this.receiptNumber = receiptNumber;
         this.customerId = customerId;
@@ -76,19 +90,52 @@ public class Receipt extends CompanyScopedEntity {
         this.documentNumberSnapshot = documentNumberSnapshot;
         this.dueDateId = dueDate.getId();
         this.installmentNumber = dueDate.getInstallmentNumber();
-        this.amount = dueDate.getAmount();
+        this.amount = amount;
         this.currencyCode = currencyCode;
         this.dueDate = dueDate.getDueDate();
     }
 
-    /** Cobro directo en ventanilla, por transferencia, tarjeta... */
-    public void collect(LocalDate collectionDate, CollectionMethod method, String notes) {
+    /** Separa una parte para cobrarla por su cuenta. */
+    public Receipt split(String number, BigDecimal part) {
+        requireCollectable();
+        if (part.signum() <= 0 || part.compareTo(amount) >= 0) {
+            throw new IllegalStateException("La parte tiene que ser menor que el importe del recibo.");
+        }
+        Receipt piece = new Receipt(getCompanyId());
+        piece.receiptNumber = number;
+        piece.customerId = customerId;
+        piece.customerCodeSnapshot = customerCodeSnapshot;
+        piece.customerNameSnapshot = customerNameSnapshot;
+        piece.documentId = documentId;
+        piece.documentNumberSnapshot = documentNumberSnapshot;
+        piece.dueDateId = dueDateId;
+        piece.installmentNumber = installmentNumber;
+        piece.currencyCode = currencyCode;
+        piece.dueDate = dueDate;
+        piece.amount = part;
+        piece.partialOfId = partialOfId == null ? getId() : partialOfId;
+        this.amount = amount.subtract(part);
+        return piece;
+    }
+
+    /** Devuelve a este recibo el importe de una parte que se anula. */
+    public void absorb(Receipt piece) {
+        requireCollectable();
+        this.amount = amount.add(piece.amount);
+    }
+
+    private void requireCollectable() {
         if (status != ReceiptStatus.PENDING) {
             throw new IllegalStateException("Solo se puede cobrar un recibo pendiente.");
         }
         if (remittanceId != null) {
             throw new IllegalStateException("El recibo está en una remesa. Sácalo de la remesa antes de cobrarlo.");
         }
+    }
+
+    /** Cobro directo en ventanilla, por transferencia, tarjeta... */
+    public void collect(LocalDate collectionDate, CollectionMethod method, String notes) {
+        requireCollectable();
         markCollected(collectionDate, method);
         if (notes != null) {
             this.notes = notes;
@@ -179,6 +226,7 @@ public class Receipt extends CompanyScopedEntity {
     public String getDocumentNumberSnapshot() { return documentNumberSnapshot; }
     public UUID getDueDateId() { return dueDateId; }
     public int getInstallmentNumber() { return installmentNumber; }
+    public UUID getPartialOfId() { return partialOfId; }
     public BigDecimal getAmount() { return amount; }
     public String getCurrencyCode() { return currencyCode; }
     public LocalDate getDueDate() { return dueDate; }

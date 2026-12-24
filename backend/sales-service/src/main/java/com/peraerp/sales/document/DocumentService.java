@@ -316,6 +316,18 @@ public class DocumentService {
         return DocumentResponse.from(saved);
     }
 
+    /** Documentos de los que viene este, hasta el primero: factura, albaranes, presupuestos. */
+    @Transactional(readOnly = true)
+    public java.util.Set<UUID> origins(UUID id) {
+        CommercialDocument document = requireDocument(id);
+        java.util.Set<UUID> found = new java.util.LinkedHashSet<>();
+        java.util.Collection<UUID> level = List.of(id);
+        while (!level.isEmpty()) {
+            level = repository.findIdsConvertedTo(document.getCompanyId(), level).stream().filter(found::add).toList();
+        }
+        return found;
+    }
+
     @Transactional
     public DocumentResponse changeBillingReference(UUID id, String reference) {
         CommercialDocument document = requireDocument(id);

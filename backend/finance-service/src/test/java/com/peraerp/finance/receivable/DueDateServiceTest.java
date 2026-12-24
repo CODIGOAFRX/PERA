@@ -53,7 +53,7 @@ class DueDateServiceTest {
                 LocalDate.of(2026, 8, 7), new BigDecimal("101")));
 
         assertThat(result).extracting(DueDateResponse::amount)
-                .containsExactly(new BigDecimal("50.5000"), new BigDecimal("50.5000"));
+                .containsExactly(new BigDecimal("50.50"), new BigDecimal("50.50"));
         assertThat(result).extracting(DueDateResponse::dueDate)
                 .containsExactly(LocalDate.of(2026, 8, 7), LocalDate.of(2026, 9, 6));
     }

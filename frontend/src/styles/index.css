@@ -172,7 +172,7 @@ kbd { padding: 1px 6px; border: 1px solid var(--line); border-radius: 5px; backg
 .brand-mark-tile { fill: var(--ink); }
 .brand-mark-pear { fill: var(--surface); }
 .brand-mark-stem { fill: none; stroke: var(--surface); stroke-width: 1.15; stroke-linecap: round; }
-.pera-wordmark { color: var(--ink); font-size: 19px; font-weight: 600; line-height: 1; letter-spacing: -.035em; }
+.pera-wordmark { color: var(--ink); font-size: 19px; font-weight: 600; line-height: 1; letter-spacing: .01em; }
 .brand strong { font-size: 17px; font-weight: 600; letter-spacing: -.02em; }
 .brand small { color: var(--muted); font-size: 11px; font-weight: 500; }
 .sidebar-collapse { margin-left: auto; width: 30px; height: 30px; border-color: transparent; background: transparent; }
@@ -1263,3 +1263,22 @@ tr.document-row-converted td::after { content: ""; position: absolute; z-index: 
 .billing-page input[type="checkbox"]:not(.switch-row input), .billing-days input { flex: 0 0 18px; width: 18px; height: 18px; min-height: 0; margin: 0; padding: 0; }
 .billing-page .modal-action-strip { align-items: center; gap: 14px; margin: 0; padding: 12px 16px; }
 .billing-days legend { margin-bottom: 6px; padding: 0; font-size: 12.5px; font-weight: 500; }
+
+/* Cobros de un documento */
+.document-collections { margin: 14px 0; border: 1px solid var(--line); border-radius: 11px; overflow: hidden; }
+.collections-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 28px; padding: 12px 16px; }
+.collections-summary > span { display: flex; flex-direction: column; gap: 3px; }
+.collections-summary small { color: var(--muted); font-size: 11px; }
+.collections-summary strong { font-size: 15px; font-variant-numeric: tabular-nums; }
+.collections-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.document-collections .table-scroll { border-top: 1px solid var(--line); }
+.document-collections .billing-hint, .document-collections .billing-reference { margin: 0; padding: 0 16px 12px; }
+.payment-form, .schedule-form { padding: 14px 16px; border-top: 1px solid var(--line); }
+.schedule-row { display: flex; align-items: end; gap: 10px; margin-bottom: 10px; }
+.schedule-row label { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 5px; font-size: 12px; }
+.schedule-row input { width: 100%; min-width: 0; }
+.schedule-total { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; font-size: 12.5px; }
+.due-date-panel .document-collections { margin: 0; border: 0; border-radius: 0; }
+.receipt-selection { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; padding: 10px 16px; border-bottom: 1px solid var(--line); font-size: 12.5px; }
+.receipt-check { width: 36px; }
+.receipt-check input { width: 16px; min-height: 16px; height: 16px; margin: 0; }

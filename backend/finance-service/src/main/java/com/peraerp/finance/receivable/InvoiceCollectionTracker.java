@@ -2,6 +2,7 @@ package com.peraerp.finance.receivable;
 
 import org.springframework.stereotype.Component;
 
+import java.math.BigDecimal;
 import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.Set;
@@ -25,18 +26,16 @@ public class InvoiceCollectionTracker {
         this.notifier = notifier;
     }
 
-    /** Pone el vencimiento del recibo como pagado o pendiente según el estado actual del recibo. */
+    /** Actualiza lo cobrado del vencimiento sumando sus recibos cobrados, que pueden ser varias partes. */
     public void refreshDueDate(Receipt receipt) {
         if (receipt.getDueDateId() == null) {
             return;
         }
-        dueDates.findByIdAndCompanyId(receipt.getDueDateId(), receipt.getCompanyId()).ifPresent(dueDate -> {
-            if (receipt.getStatus() == ReceiptStatus.COLLECTED) {
-                dueDate.settle();
-            } else {
-                dueDate.reopen();
-            }
-        });
+        dueDates.findByIdAndCompanyId(receipt.getDueDateId(), receipt.getCompanyId()).ifPresent(dueDate ->
+                dueDate.applyPaid(receipts.findAllByCompanyIdAndDocumentIdOrderByInstallmentNumberAsc(
+                                receipt.getCompanyId(), receipt.getDocumentId()).stream()
+                        .filter(item -> receipt.getDueDateId().equals(item.getDueDateId()) && item.getStatus() == ReceiptStatus.COLLECTED)
+                        .map(Receipt::getAmount).reduce(BigDecimal.ZERO, BigDecimal::add)));
     }
 
     /**
@@ -49,10 +48,13 @@ public class InvoiceCollectionTracker {
         changed.forEach(receipt -> documentIds.add(receipt.getDocumentId()));
         boolean allUpdated = true;
         for (UUID documentId : documentIds) {
-            InvoicePaymentStatus status = InvoicePaymentStatus.of(
-                    receipts.findAllByCompanyIdAndDocumentIdOrderByInstallmentNumberAsc(companyId, documentId));
-            allUpdated &= notifier.notify(documentId, status);
+            allUpdated &= refreshDocument(companyId, documentId);
         }
         return allUpdated;
+    }
+
+    public boolean refreshDocument(UUID companyId, UUID documentId) {
+        return notifier.notify(documentId, InvoicePaymentStatus.of(
+                receipts.findAllByCompanyIdAndDocumentIdOrderByInstallmentNumberAsc(companyId, documentId)));
     }
 }

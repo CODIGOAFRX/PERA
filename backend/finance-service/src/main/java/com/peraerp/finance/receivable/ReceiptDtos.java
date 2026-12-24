@@ -1,5 +1,7 @@
 package com.peraerp.finance.receivable;
 
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
@@ -30,8 +32,13 @@ public final class ReceiptDtos {
             @NotNull LocalDate collectionDate,
             @NotNull CollectionMethod method,
             UUID cashSessionId,
-            @Size(max = 500) String notes
+            @Size(max = 500) String notes,
+            /* Vacío: se cobra entero. */
+            @DecimalMin(value = "0", inclusive = false) @Digits(integer = 13, fraction = 2) BigDecimal amount
     ) {
+        public CollectReceiptRequest(LocalDate collectionDate, CollectionMethod method, UUID cashSessionId, String notes) {
+            this(collectionDate, method, cashSessionId, notes, null);
+        }
     }
 
     public record ReturnReceiptRequest(@NotNull LocalDate returnDate, @NotBlank @Size(max = 300) String reason) {
@@ -44,14 +51,15 @@ public final class ReceiptDtos {
                                   String customerName, UUID documentId, String documentNumber, int installment,
                                   BigDecimal amount, String currencyCode, LocalDate dueDate, ReceiptStatus status,
                                   LocalDate collectionDate, CollectionMethod collectionMethod, LocalDate returnDate,
-                                  String returnReason, UUID remittanceId, String notes) {
+                                  String returnReason, UUID remittanceId, String notes, UUID partialOfId) {
         public static ReceiptResponse from(Receipt receipt) {
             return new ReceiptResponse(receipt.getId(), receipt.getReceiptNumber(), receipt.getCustomerId(),
                     receipt.getCustomerCodeSnapshot(), receipt.getCustomerNameSnapshot(), receipt.getDocumentId(),
                     receipt.getDocumentNumberSnapshot(), receipt.getInstallmentNumber(), receipt.getAmount(),
                     receipt.getCurrencyCode(), receipt.getDueDate(), receipt.getStatus(),
                     receipt.getCollectionDate(), receipt.getCollectionMethod(), receipt.getReturnDate(),
-                    receipt.getReturnReason(), receipt.getRemittanceId(), receipt.getNotes());
+                    receipt.getReturnReason(), receipt.getRemittanceId(), receipt.getNotes(),
+                    receipt.getPartialOfId());
         }
     }
 

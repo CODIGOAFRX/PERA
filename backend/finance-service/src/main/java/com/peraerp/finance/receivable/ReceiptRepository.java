@@ -22,8 +22,6 @@ public interface ReceiptRepository extends JpaRepository<Receipt, UUID> {
 
     List<Receipt> findAllByCompanyIdAndRemittanceIdOrderByDueDateAscReceiptNumberAsc(UUID companyId, UUID remittanceId);
 
-    boolean existsByCompanyIdAndDueDateIdAndStatusNot(UUID companyId, UUID dueDateId, ReceiptStatus status);
-
     /** {@code available} limita a los recibos pendientes que todavía no están en ninguna remesa. */
     @Query("select r from Receipt r where r.companyId = :companyId " +
             "and (:filterStatus = false or r.status = :status) " +
