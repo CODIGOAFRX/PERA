@@ -20,7 +20,7 @@ import java.util.*;
  */
 @Service
 public class TestIntegrationService {
-    public record Config(@NotBlank @Pattern(regexp="AEAT|B2B") String provider,
+    public record Config(@NotBlank @Pattern(regexp="AEAT|B2B|VERIFACTI") String provider,
             @NotNull @Pattern(regexp="[A-Za-z0-9_-]{0,80}") String account,
             @Size(max=3000000) String certificate,@Size(max=1000) String password,@Size(max=1000) String apiKey,boolean enabled) {}
     public record View(String provider,boolean configured,boolean encryptionReady,String account,boolean enabled,String environment,
@@ -34,6 +34,8 @@ public class TestIntegrationService {
     private final ObjectMapper mapper; private final AeatTestTransport aeat; private final B2bTestTransport b2b;
     private final VerifactuSettingsRepository settings; private final VerifactuRecordRepository records;
     private final CommercialDocumentRepository documents; private final TransactionTemplate tx;
+    @org.springframework.beans.factory.annotation.Autowired private ProviderTransport providerTransport;
+    @org.springframework.beans.factory.annotation.Autowired private InvoiceRouting routing;
     private final VerifactuRemissionService remission;
     public TestIntegrationService(JdbcTemplate jdbc,CurrentCompanyProvider company,MailSecretCipher cipher,ObjectMapper mapper,
             AeatTestTransport aeat,B2bTestTransport b2b,VerifactuSettingsRepository settings,VerifactuRecordRepository records,
@@ -42,7 +44,7 @@ public class TestIntegrationService {
         this.settings=settings;this.records=records;this.documents=documents;this.tx=new TransactionTemplate(transactions);
         this.remission=remission;
     }
-    private static void provider(String p) { if(!Set.of("AEAT","B2B").contains(p)) throw new BusinessRuleException("Proveedor desconocido"); }
+    private static void provider(String p) { if(!Set.of("AEAT","B2B","VERIFACTI").contains(p)) throw new BusinessRuleException("Proveedor desconocido"); }
     Connection connection(UUID id,String p) { return connection(id,p,false); }
     private Connection connection(UUID id,String p,boolean lock) {
         provider(p);
@@ -75,6 +77,13 @@ public class TestIntegrationService {
         return view(r.provider());
     }
     private void store(UUID id,Config r) {
+        if(routing!=null && r.enabled()) {
+            var route=routing.options(id,true,true);
+            if(!route.provider().equals(r.provider()))
+                throw new BusinessRuleException("Selecciona primero este proveedor en Configuración y guarda el circuito fiscal.");
+            if(!r.provider().equals("AEAT") && !"TEST".equals(route.environment()))
+                throw new BusinessRuleException("Los proveedores externos solo están disponibles en pruebas.");
+        }
         var old=connection(id,r.provider(),true);
         String secret;
         if(r.provider().equals("AEAT")) {
@@ -94,18 +103,23 @@ public class TestIntegrationService {
                 }
             }
         } else {
+            if(r.provider().equals("VERIFACTI") && !r.account().equals("VERIFACTI"))
+                throw new BusinessRuleException("Cuenta Verifacti no válida.");
             if(r.account().isBlank()) throw new BusinessRuleException("Indica el identificador de cuenta B2Brouter");
             if(r.apiKey()!=null && !r.apiKey().isBlank()) {
-                if(!r.apiKey().startsWith("test_")) throw new BusinessRuleException("Introduce una clave sandbox con prefijo test_");
-                secret=cipher.encrypt(id,mapper.writeValueAsString(Map.of("provider","B2B","apiKey",r.apiKey())));
+                if(r.provider().equals("B2B") && !r.apiKey().startsWith("test_")) throw new BusinessRuleException("Introduce una clave sandbox con prefijo test_");
+                secret=cipher.encrypt(id,mapper.writeValueAsString(Map.of("provider",r.provider(),"apiKey",r.apiKey())));
             } else secret=old==null?null:old.secret();
         }
         if(secret==null) throw new BusinessRuleException("Introduce las credenciales de pruebas");
         if(old!=null && !old.account().equals(r.account()) && jdbc.queryForObject("SELECT count(*) FROM fiscal_deliveries WHERE company_id=? AND provider=?",Integer.class,id,r.provider())>0)
             throw new BusinessRuleException("Hay envíos vinculados a esta cuenta. No se puede sustituir su identidad.");
+        if(old!=null && !old.account().equals(r.account()) && Boolean.TRUE.equals(jdbc.queryForObject(
+                "SELECT EXISTS(SELECT FROM invoice_routes WHERE company_id=? AND provider=?)",Boolean.class,id,r.provider())))
+            throw new BusinessRuleException("No puedes sustituir una cuenta con facturas vinculadas.");
         jdbc.update("INSERT INTO fiscal_connections(company_id,provider,account,secret_cipher,enabled) VALUES(?,?,?,?,?) ON CONFLICT(company_id,provider) DO UPDATE SET account=excluded.account,secret_cipher=excluded.secret_cipher,enabled=excluded.enabled",id,r.provider(),r.account(),secret,r.enabled());
     }
-    private tools.jackson.databind.JsonNode secret(UUID id,String p,Connection c) {
+    tools.jackson.databind.JsonNode secret(UUID id,String p,Connection c) {
         var node=mapper.readTree(cipher.decrypt(id,c.secret()));
         if(!p.equals(node.path("provider").asText())) throw new BusinessRuleException("Credencial de otro proveedor");
         return node;
@@ -124,6 +138,10 @@ public class TestIntegrationService {
         try {
             if(p.equals("AEAT")) { aeat.certificate(s.path("certificate").asText(),s.path("password").asText());
                 return Map.of("message","Certificado y clave privada válidos. La autorización ante la AEAT se comprobará al remitir un registro."); }
+            if(p.equals("VERIFACTI")) {
+                providerTransport.verify(p,s.path("apiKey").asText(),c.account(),settings(id).getIssuerTaxId());
+                return Map.of("message","Verifacti en pruebas. La clave está activa y coincide con el NIF.");
+            }
             b2b.verify(s.path("apiKey").asText(),c.account(),settings(id).getIssuerTaxId());
             return Map.of("message","Cuenta sandbox accesible, NIF correcto e informes fiscales automáticos desactivados.");
         } catch(BusinessRuleException e) { throw e; } catch(Exception e) { throw new BusinessRuleException("No se pudo verificar la conexión de pruebas. Revisa la cuenta, permisos y credenciales."); }
@@ -131,6 +149,7 @@ public class TestIntegrationService {
     public Delivery status(String p,UUID source) {
         UUID id=company.requireCompanyId(); provider(p);
         var c=connection(id,p); boolean active=c!=null && c.enabled();
+        if(p.equals("B2B") && routing!=null && routing.snapshot(id,source)!=null) active=false;
         if(p.equals("AEAT")) {
             // El estado de la remisión vive en el propio registro: lo escribe la remisión automática.
             var r=records.findByIdAndCompanyId(source,id).orElseThrow(()->new BusinessRuleException("Registro no encontrado"));
@@ -138,9 +157,10 @@ public class TestIntegrationService {
             String message=r.getAeatMessage()==null?"":(r.getAeatErrorCode()==null?"":r.getAeatErrorCode()+" · ")+r.getAeatMessage();
             return new Delivery(state,r.getAeatCsv(),message,r.getLastAttemptAt()==null?null:r.getLastAttemptAt().toString(),active);
         }
+        boolean deliveryActive=active;
         return jdbc.query("SELECT state,remote_id,message,updated_at FROM fiscal_deliveries WHERE company_id=? AND provider=? AND source_id=?",
-                (rs,n)->new Delivery(rs.getString(1),rs.getString(2),rs.getString(3),rs.getTimestamp(4).toInstant().toString(),active),id,p,source)
-                .stream().findFirst().orElse(new Delivery("NOT_SENT",null,"",null,active));
+                (rs,n)->new Delivery(rs.getString(1),rs.getString(2),rs.getString(3),rs.getTimestamp(4).toInstant().toString(),deliveryActive),id,p,source)
+                .stream().findFirst().orElse(new Delivery("NOT_SENT",null,"",null,deliveryActive));
     }
     /** Must run inside a transaction: locks the connection so the claimed account is the one being used. */
     private void claim(UUID id,String p,UUID source,Connection used) {
@@ -171,6 +191,8 @@ public class TestIntegrationService {
     public Delivery sendB2b(UUID source,long contact) {
         UUID id=company.requireCompanyId(); var c=ready(id,"B2B"); var s=secret(id,"B2B",c); String key=s.path("apiKey").asText();
         var d=tx.execute(ignored->{var doc=documents.findByIdAndCompanyId(source,id).orElseThrow(()->new BusinessRuleException("Factura no encontrada"));doc.getLines().size();return doc;});
+        if(routing!=null && routing.snapshot(id,source)!=null)
+            throw new BusinessRuleException("Esta factura ya tiene un circuito de remisión fiscal asignado.");
         var payload=B2bTestTransport.payload(d,contact);
         try { b2b.verify(key,c.account(),settings(id).getIssuerTaxId()); b2b.verifyContact(key,c.account(),contact,d); }
         catch(BusinessRuleException e) { throw e; } catch(Exception e) { throw new BusinessRuleException("No se pudo verificar la cuenta y el contacto sandbox. No se ha enviado la factura."); }

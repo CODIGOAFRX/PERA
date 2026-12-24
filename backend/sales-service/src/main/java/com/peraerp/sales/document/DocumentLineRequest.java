@@ -13,7 +13,7 @@ public record DocumentLineRequest(
         @Size(max = 60) String productCode,
         @NotBlank @Size(max = 300) String description,
         @NotNull @DecimalMin(value = "0", inclusive = false) BigDecimal quantity,
-        @NotNull @DecimalMin("0") BigDecimal unitPrice,
+        @NotNull BigDecimal unitPrice,
         @DecimalMin("0") @DecimalMax("100") BigDecimal discountPercentage,
         @DecimalMin("0") @DecimalMax("100") BigDecimal taxPercentage,
         boolean unitPriceOverridden,

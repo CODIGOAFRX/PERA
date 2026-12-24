@@ -29,6 +29,8 @@ import java.util.Optional;
 @Service
 public class VerifactuIssuanceService {
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.peraerp.sales.integration.InvoiceRouting routing;
     private final VerifactuSettingsRepository settings;
     private final VerifactuChainService chain;
     private final VerifactuInvoicePayloadFactory payloads;
@@ -55,6 +57,7 @@ public class VerifactuIssuanceService {
             return Optional.empty();
         }
         VerifactuSettings active = configuration.get();
+        if (routing != null && !routing.direct(document,active)) return Optional.empty();
         requireEuroAmounts(document);
         requireRecipient(document);
 

@@ -93,6 +93,10 @@ public class CommercialDocument extends CompanyScopedEntity {
     /** Serie con la que se hizo (numeración y comportamiento). Nula en los antiguos. */
     @Column(name = "numbering_scheme_id")
     private UUID numberingSchemeId;
+    @Column(name="collection_bank_id")
+    private UUID collectionBankId;
+    public UUID getCollectionBankId() { return collectionBankId; }
+    public void selectBank(UUID bank) { collectionBankId=bank; }
     @OneToMany(mappedBy = "document", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("lineOrder ASC")
     private List<DocumentLine> lines = new ArrayList<>();
@@ -223,6 +227,8 @@ public class CommercialDocument extends CompanyScopedEntity {
     }
 
     private void validateFiscalClassification() {
+        if (invoiceKind == InvoiceKind.F2 && (!"EUR".equals(baseCurrency) || baseTotalAmount.abs().compareTo(BigDecimal.valueOf(400))>0))
+            throw new com.peraerp.platform.domain.BusinessRuleException("La F2 de PERA admite el supuesto general hasta 400 € con IVA. Usa F1 para otros importes.");
         if (invoiceKind == null) {
             throw new com.peraerp.platform.domain.BusinessRuleException(
                     "Una factura debe indicar su tipo fiscal (F1, F2, F3 o R1 a R5) antes de expedirse.");
@@ -309,6 +315,8 @@ public class CommercialDocument extends CompanyScopedEntity {
     public DocumentStatus getStatus() { return status; }
     public InvoiceKind getInvoiceKind() { return invoiceKind; }
     public RectificationType getRectificationType() { return rectificationType; }
+    /** Rectificativa anterior a la clasificación fiscal: guardaba el abono en positivo y había que restarlo. */
+    public boolean isLegacyCreditNote() { return type == DocumentType.RECTIFYING_INVOICE && rectificationType == null; }
     public UUID getRectifiedDocumentId() { return rectifiedDocumentId; }
     public String getRectifiedNumberSnapshot() { return rectifiedNumberSnapshot; }
     public LocalDate getRectifiedIssueDateSnapshot() { return rectifiedIssueDateSnapshot; }

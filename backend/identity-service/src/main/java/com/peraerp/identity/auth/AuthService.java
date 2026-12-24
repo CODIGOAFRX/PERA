@@ -13,6 +13,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
@@ -83,6 +84,24 @@ public class AuthService {
         if (needsOtp) security.verify(user.getId(), request.otp(), true);
         String token = jwtService.issue(user, selected);
         return new LoginResponse(token, "Bearer", jwtProperties.ttl().toSeconds(), false,
+                List.of(new CompanyOption(company.getId(), company.getCode(), company.getName())));
+    }
+
+    /** Alarga la sesión de quien sigue trabajando, con los permisos que tenga ahora. */
+    @Transactional
+    public LoginResponse renew(UUID userId, UUID companyId, UUID session) {
+        Instant now = Instant.now();
+        Instant expires = security.extend(session, userId, companyId, now.plus(jwtProperties.ttl()))
+                .orElseThrow(() -> new AuthenticationFailedException("La sesión ha terminado. Vuelve a entrar."));
+        AppUser user = userRepository.findById(userId).filter(AppUser::isActive)
+                .orElseThrow(() -> new AuthenticationFailedException("El usuario no está activo."));
+        UserCompany membership = membershipRepository.findAllByUserIdAndActiveTrue(userId).stream()
+                .filter(item -> item.getCompanyId().equals(companyId)).findFirst()
+                .orElseThrow(() -> new AuthenticationFailedException("El usuario no puede acceder a la empresa indicada."));
+        Company company = companyRepository.findById(companyId).filter(Company::isActive)
+                .orElseThrow(() -> new AuthenticationFailedException("La empresa seleccionada no está activa."));
+        return new LoginResponse(jwtService.renew(user, membership, session, expires), "Bearer",
+                java.time.Duration.between(now, expires).toSeconds(), false,
                 List.of(new CompanyOption(company.getId(), company.getCode(), company.getName())));
     }
 

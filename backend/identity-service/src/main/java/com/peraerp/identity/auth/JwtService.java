@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
 import java.time.Instant;
 import java.util.LinkedHashSet;
 import java.util.Set;
+import java.util.UUID;
 
 @Service
 public class JwtService {
@@ -36,6 +37,16 @@ public class JwtService {
     /** Con {@code demo} el token lleva la marca de visitante de la demo pública (ver DemoAccessService). */
     public String issue(AppUser user, UserCompany membership, boolean demo) {
         Instant now = Instant.now();
+        Instant expires = now.plus(properties.ttl());
+        return token(user, membership, demo, security.open(user.getId(), membership.getCompanyId(), expires), now, expires);
+    }
+
+    /** Token nuevo para una sesión que ya estaba abierta: conserva su identificador, así que cerrarla lo anula igual. */
+    String renew(AppUser user, UserCompany membership, UUID session, Instant expires) {
+        return token(user, membership, false, session, Instant.now(), expires);
+    }
+
+    private String token(AppUser user, UserCompany membership, boolean demo, UUID session, Instant now, Instant expires) {
         Set<String> roles = new LinkedHashSet<>();
         Set<String> permissions = new LinkedHashSet<>();
         for (Role role : membership.getRoles()) {
@@ -44,11 +55,11 @@ public class JwtService {
         }
 
         JwtClaimsSet.Builder builder = JwtClaimsSet.builder()
-                .id(security.open(user.getId(),membership.getCompanyId(),now.plus(properties.ttl())).toString())
+                .id(session.toString())
                 .issuer(properties.issuer())
                 .audience(java.util.List.of("pera-api"))
                 .issuedAt(now)
-                .expiresAt(now.plus(properties.ttl()))
+                .expiresAt(expires)
                 .subject(user.getId().toString())
                 .claim("username", user.getUsername())
                 .claim("display_name", user.getDisplayName())

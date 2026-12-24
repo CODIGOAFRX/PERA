@@ -97,7 +97,7 @@ export function WarehouseScannerPage() {
     <label className="wh-warehouse"><WarehouseIcon size={16} /><span className="sr-only">{c('Almacén', 'Warehouse')}</span>
       <select value={warehouseId} onChange={(event) => setWarehouseId(event.target.value)} aria-label={c('Almacén en el que trabajas', 'Warehouse you work in')}>{(warehouses ?? []).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select>
     </label>
-    <SecurityButton />
+    <SecurityButton compact className="wh-icon" />
     <button type="button" className="wh-icon" onClick={logout} aria-label={c('Cerrar sesión', 'Sign out')}><LogOut size={20} /></button>
   </header>
 

@@ -30,6 +30,17 @@ function writeParked(registerId: string, parked: ParkedTicket[]) {
   try { localStorage.setItem(parkedKey(registerId), JSON.stringify(parked)) } catch { /* sin almacenamiento local */ }
 }
 
+interface CurrentTicket { sessionId: string; lines: CartLine[]; discountPercent: number; clientReference: string }
+const currentKey = (registerId: string) => `pera.pos.current.${registerId}`
+
+/** Ticket que se quedó a medias al recargar o al caducar la sesión; el de un turno ya cerrado no vale. */
+function readCurrent(registerId: string, sessionId: string): CurrentTicket | null {
+  try {
+    const saved = JSON.parse(localStorage.getItem(currentKey(registerId)) ?? 'null') as CurrentTicket | null
+    return saved?.sessionId === sessionId && Array.isArray(saved.lines) && saved.lines.length > 0 ? saved : null
+  } catch { return null }
+}
+
 /** Pantalla de venta de una caja abierta. */
 export function PosTerminal({ register, initialSummary, company, language, locale, onExit, onClosed }: {
   register: PosRegister
@@ -53,9 +64,10 @@ export function PosTerminal({ register, initialSummary, company, language, local
   const [query, setQuery] = useState('')
   const [remote, setRemote] = useState<PosProduct[] | null>(null)
   const [loadingProducts, setLoadingProducts] = useState(true)
-  const [lines, setLines] = useState<CartLine[]>([])
-  const [selectedKey, setSelectedKey] = useState<string | null>(null)
-  const [ticketDiscount, setTicketDiscount] = useState(0)
+  const [restored] = useState(() => readCurrent(register.id, initialSummary.sessionId))
+  const [lines, setLines] = useState<CartLine[]>(restored?.lines ?? [])
+  const [selectedKey, setSelectedKey] = useState<string | null>(restored?.lines.at(-1)?.key ?? null)
+  const [ticketDiscount, setTicketDiscount] = useState(restored?.discountPercent ?? 0)
   const [parked, setParked] = useState<ParkedTicket[]>(() => readParked(register.id))
   const [mobileView, setMobileView] = useState<'products' | 'ticket'>('products')
   const [now, setNow] = useState(() => new Date())
@@ -70,7 +82,8 @@ export function PosTerminal({ register, initialSummary, company, language, local
   const [closedSummary, setClosedSummary] = useState<PosSessionSummary | null>(null)
   const [camera, setCamera] = useState(false)
   const [autoPrint, setAutoPrint] = useState(() => { try { return localStorage.getItem(AUTO_PRINT_KEY) === '1' } catch { return false } })
-  const clientReference = useRef(newClientReference())
+  // Conserva la referencia: si el cobro llegó a guardarse antes del corte, el servidor no lo repite.
+  const clientReference = useRef(restored?.clientReference ?? newClientReference())
   const searchRef = useRef<HTMLInputElement>(null)
   const sessionId = summary.sessionId
 
@@ -96,6 +109,12 @@ export function PosTerminal({ register, initialSummary, company, language, local
   }, [notify, refreshSummary])
 
   useEffect(() => writeParked(register.id, parked), [register.id, parked])
+  useEffect(() => {
+    try {
+      if (lines.length === 0) localStorage.removeItem(currentKey(register.id))
+      else localStorage.setItem(currentKey(register.id), JSON.stringify({ sessionId, lines, discountPercent: ticketDiscount, clientReference: clientReference.current }))
+    } catch { /* sin almacenamiento local */ }
+  }, [register.id, sessionId, lines, ticketDiscount])
 
   const usedGroups = useMemo(() => groups.filter((group) => products.some((product) => product.productGroupId === group.id)), [groups, products])
   const normalizedQuery = query.trim().toLowerCase()
@@ -277,7 +296,7 @@ export function PosTerminal({ register, initialSummary, company, language, local
         <button type="button" onClick={() => setDialog('movements')} title="F8"><ArrowLeftRight size={18} /><span>{c('Caja', 'Cash')}</span></button>
         <button type="button" onClick={() => setDialog('close')}><Wallet size={18} /><span>{c('Cerrar caja', 'Close till')}</span></button>
         <span className="pos-user" title={greeting}><CircleUserRound size={18} /><span>{greeting}</span></span>
-        <SecurityButton />
+        <SecurityButton compact />
         <button type="button" onClick={logout} aria-label={c('Cerrar sesión', 'Sign out')} title={c('Cerrar sesión', 'Sign out')}><LogOut size={18} /></button>
       </div>
     </header>

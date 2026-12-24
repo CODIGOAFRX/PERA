@@ -1,4 +1,4 @@
-import { FiscalConnection } from '../components/FiscalConnections'
+import { InvoiceSettings } from '../components/InvoiceSettings'
 import { Building2, Coins, FileKey2, Hash, Pencil, Plus, Settings, ShieldCheck, Trash2, Upload } from 'lucide-react'
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { EmptyState, LoadingState } from '../components/DataState'
@@ -109,7 +109,7 @@ function SettingsIntro({ tab }: { tab: SettingsTab }) {
   const intros: Record<SettingsTab, [ReactNode, string, string]> = {
     company: [<CompanyArt key="a" />, c('Datos de tu empresa', 'Your company details'), c('Lo que sale impreso en facturas, tickets y correos: razón social, NIF, contacto y dirección. Cámbialo aquí y se usa en todos los documentos nuevos.', 'What appears on invoices, receipts and emails: legal name, tax ID, contact and address. Change it here and every new document uses it.')],
     numbering: [<SeriesArt key="a" />, c('Cómo se numeran tus documentos', 'How your documents are numbered'), c('Cada serie lleva su propio contador y sus reglas: a qué pasa, si se imprime valorada, cuántas copias… Una serie por tipo de documento suele bastar.', 'Each series has its own counter and rules: what it converts to, whether it prints with prices, how many copies… One series per document type is usually enough.')],
-    verifactu: [<VerifactuArt key="a" />, c('Facturas verificables ante Hacienda', 'Invoices the tax agency can verify'), c('Cada factura expedida lleva su huella y su QR, y se remite sola a la AEAT. Aquí eliges el entorno (pruebas o real) y el obligado tributario.', 'Every issued invoice carries its fingerprint and QR and is sent to the tax agency automatically. Choose the environment (test or live) and the taxpayer here.')],
+    verifactu: [<VerifactuArt key="a" />, c('Facturas verificables ante Hacienda', 'Invoices the tax agency can verify'), c('Cada factura expedida lleva su huella y su QR, y se remite a la AEAT, sola o cuando tú lo mandes. Aquí eliges el entorno (pruebas o real) y el obligado tributario.', 'Every issued invoice carries its fingerprint and QR and is sent to the tax agency, automatically or when you say so. Choose the environment (test or live) and the taxpayer here.')],
     currencies: [<CurrenciesArt key="a" />, c('Monedas y cambio', 'Currencies and exchange'), c('Las monedas con las que trabajas y su cambio frente a la moneda base. El conversor sirve para comprobar un importe antes de facturar.', 'The currencies you work with and their rate against the base currency. Use the converter to check an amount before invoicing.')],
     licenses: [<LicensesArt key="a" />, c('Licencias de PERA', 'PERA licences'), c('Las licencias emitidas para cada instalación, con su estado y caducidad.', 'The licences issued for each installation, with their status and expiry.')],
   }
@@ -316,6 +316,7 @@ interface VerifactuSettingsValue {
   softwareId: string
   softwareVersion: string
   developerTaxId: string
+  testIssuerAsProducer?: boolean
 }
 
 function VerifactuPanel() {
@@ -323,6 +324,7 @@ function VerifactuPanel() {
   const { language } = useTranslation(); const c = (es: string, en: string) => language === 'es' ? es : en
   const [form, setForm] = useState<VerifactuSettingsValue | null>(null)
   const [configured, setConfigured] = useState(false)
+  const [savedProducerMode, setSavedProducerMode] = useState(false)
   const [company, setCompany] = useState<{ legalName: string | null; taxId: string | null } | null>(null)
   const [loading, setLoading] = useState(true); const [saving, setSaving] = useState(false); const [error, setError] = useState(''); const formErrors = useFormErrors()
   const { notify } = useToast()
@@ -341,13 +343,13 @@ function VerifactuPanel() {
         issuerTaxId: response.issuerTaxId || companySettings.taxId || '',
         issuerLegalName: response.issuerLegalName || companySettings.legalName || '',
       } : response)
-      setConfigured(response.configured); setError('')
+      setSavedProducerMode(!!response.testIssuerAsProducer); setConfigured(response.configured); setError('')
     } catch (cause) { setError(errorMessage(cause)) } finally { setLoading(false) }
   }, [])
   useEffect(() => { void load() }, [load])
 
   const change = <K extends keyof VerifactuSettingsValue>(key: K, next: VerifactuSettingsValue[K]) =>
-    setForm((current) => current ? { ...current, [key]: next } : current)
+    setForm((current) => current ? { ...current, ...(['issuerTaxId', 'issuerLegalName', 'environment'].includes(key) ? { testIssuerAsProducer: false } : {}), [key]: next } : current)
 
   const save = async (event: FormEvent) => {
     event.preventDefault()
@@ -359,12 +361,13 @@ function VerifactuPanel() {
         body: JSON.stringify({
           enabled: form.enabled, mode: form.mode, environment: form.environment,
           issuerTaxId: form.issuerTaxId, issuerLegalName: form.issuerLegalName,
+          testIssuerAsProducer: form.environment === 'TEST' && !!form.testIssuerAsProducer,
           defaultRegimeKey: form.defaultRegimeKey,
           defaultOperationQualification: form.defaultOperationQualification,
           timeZone: form.timeZone,
         }),
       })
-      setForm(updated); setConfigured(true)
+      setSavedProducerMode(!!updated.testIssuerAsProducer); setForm(updated); setConfigured(true)
       refreshConnection(n => n + 1)
       notify(c('Configuración de Veri*Factu guardada.', 'Veri*Factu settings saved.'))
     } catch (cause) { setError(formErrors.capture(cause)) } finally { setSaving(false) }
@@ -381,7 +384,7 @@ function VerifactuPanel() {
         <div className="settings-logo-preview"><ShieldCheck size={28} /></div>
         <div>
           <strong>{c('Sistema informático de facturación', 'Invoicing software system')}</strong>
-          <p>{c('Registros de facturación encadenados y remitidos a la AEAT. Obligatorio desde el 1 de enero de 2027 para sociedades y el 1 de julio de 2027 para autónomos.', 'Chained invoicing records reported to the Spanish tax agency. Mandatory from 1 January 2027 for companies and 1 July 2027 for the self-employed.')}</p>
+          <p>{c('Guarda los datos del emisor para elegir proveedor y configurar su conexión más abajo.', 'Save issuer details before selecting and connecting a provider below.')}</p>
           <div className="row-actions">
             <StatusBadge tone={form.enabled ? 'success' : 'neutral'}>{form.enabled ? c('Activado', 'Enabled') : c('Desactivado', 'Disabled')}</StatusBadge>
             <StatusBadge tone={production ? 'success' : 'warning'}>{production ? c('Producción', 'Production') : c('Pruebas', 'Test')}</StatusBadge>
@@ -429,15 +432,19 @@ function VerifactuPanel() {
           <label className="switch-row">
             <input id="vf-enabled" type="checkbox" checked={form.enabled}
               onChange={(event) => change('enabled', event.target.checked)} />
-            <span>{c('Generar y remitir registros de facturación', 'Generate and report invoicing records')}</span>
+            <span>{c('Facturación electrónica · Generar y remitir registros de facturación', 'Generate and report invoicing records')}</span>
           </label>
         </Field>
       </div>
 
       <div className="form-grid settings-form-grid">
+        {form.environment === 'TEST' && <label className="switch-row" style={{ gridColumn: '1 / -1' }}>
+          <input type="checkbox" checked={!!form.testIssuerAsProducer} onChange={event => change('testIssuerAsProducer', event.target.checked)} />
+          <span>{c('Usar los datos del emisor como productor solo en pruebas', 'Use issuer as producer in testing only')}</span>
+        </label>}
         <Field label={c('Productor del software', 'Software producer')} htmlFor="vf-software" wide
-          hint={c('Identifica a PERA ante la AEAT. Se configura en el despliegue, no aquí.', 'Identifies PERA to the tax agency. Configured at deployment, not here.')}>
-          <input id="vf-software" readOnly value={`${form.softwareName} ${form.softwareVersion} · ${form.softwareId} · ${form.developerTaxId || c('Sin NIF de productor', 'No producer tax ID')}`} />
+          hint={form.testIssuerAsProducer && form.environment === 'TEST' ? form.issuerLegalName : c('Al guardar se aplicará el productor del despliegue.', 'Saving applies the deployment producer.')}>
+          <input id="vf-software" readOnly value={`${form.softwareName} ${form.softwareVersion} · ${form.softwareId} · ${form.testIssuerAsProducer && form.environment === 'TEST' ? form.issuerTaxId : savedProducerMode ? c('Productor del despliegue al guardar', 'Deployment producer on save') : form.developerTaxId || c('Sin NIF de productor', 'No producer tax ID')}`} />
         </Field>
         <Field label={c('Servicio de cotejo del QR', 'QR verification service')} htmlFor="vf-qr" wide>
           <input id="vf-qr" readOnly value={form.qrValidationUrl} />
@@ -452,6 +459,6 @@ function VerifactuPanel() {
       </div>
     </FormErrors></form>
   </section>
-  <FiscalConnection key={environmentRevision} provider="AEAT" />
+  <InvoiceSettings key={environmentRevision} />
   </>
 }

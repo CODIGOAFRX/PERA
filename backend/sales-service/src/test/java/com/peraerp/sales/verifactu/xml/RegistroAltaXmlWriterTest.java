@@ -224,14 +224,21 @@ class RegistroAltaXmlWriterTest {
     @Test
     void aRectifyingInvoiceReportsItsCriterionAndTheInvoiceItCorrects() {
         List<RectifiedInvoice> rectified = List.of(
-                new RectifiedInvoice("89890001K", "FAC-2026-000001", ISSUE_DATE));
+                new RectifiedInvoice("89890001K", "FAC-2026-000001", ISSUE_DATE, new BigDecimal("100"), new BigDecimal("21")));
 
         String xml = writer.write(content(resident(), generalRate(), "42.00", "242.00", null,
                 RectificationType.SUBSTITUTION, rectified, InvoiceKind.R1));
 
         assertWellFormed(xml);
         assertThat(xml).contains("<sf:TipoRectificativa>S</sf:TipoRectificativa>");
-        assertThat(xml).contains("<sf:IDFacturaRectificada>");
+        assertThat(xml).contains("<sf:IDFacturaRectificada>", "<sf:BaseRectificada>100.00", "<sf:CuotaRectificada>21.00");
+    }
+
+    @Test
+    void simplifiedInvoiceNeverIncludesRecipient() {
+        String xml = writer.write(content(resident(), generalRate(), "42.00", "242.00", null,
+                null, List.of(), InvoiceKind.F2));
+        assertThat(xml).contains("<sf:TipoFactura>F2").doesNotContain("Destinatarios");
     }
 
     // --- escapado ---
@@ -269,7 +276,7 @@ class RegistroAltaXmlWriterTest {
     @Test
     void aRectifyingInvoiceWithoutACriterionIsRejected() {
         List<RectifiedInvoice> rectified = List.of(
-                new RectifiedInvoice("89890001K", "FAC-2026-000001", ISSUE_DATE));
+                new RectifiedInvoice("89890001K", "FAC-2026-000001", ISSUE_DATE, new BigDecimal("100"), new BigDecimal("21")));
 
         assertThatThrownBy(() -> writer.write(content(resident(), generalRate(), "42.00", "242.00",
                 null, null, rectified, InvoiceKind.R1)))

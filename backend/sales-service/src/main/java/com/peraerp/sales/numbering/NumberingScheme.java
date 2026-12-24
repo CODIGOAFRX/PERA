@@ -45,6 +45,7 @@ public class NumberingScheme extends CompanyScopedEntity {
     @Column(name = "default_scheme", nullable = false)
     private boolean defaultScheme;
 
+    @Column(name="electronic_invoice", nullable=false) private boolean electronicInvoice=true;
     // Comportamiento de la serie (ver SeriesOptions).
     @Column(name = "display_order", nullable = false) private int displayOrder;
     @Column(length = 16) private String color;
@@ -107,13 +108,14 @@ public class NumberingScheme extends CompanyScopedEntity {
         this.internal = options.internal();
         this.zeroAmounts = options.zeroAmounts();
         this.countsForRisk = options.countsForRisk();
+        this.electronicInvoice = !Boolean.FALSE.equals(options.electronicInvoice());
         this.remindAfterDays = options.remindAfterDays();
     }
 
     public SeriesOptions options() {
         return new SeriesOptions(displayOrder, color, listingGroup, nextSchemeId, sameNumberAsSource, sameDateAsSource,
                 asksNumber, carriesNotes, footerText, printCopies, priced, internal, zeroAmounts, countsForRisk,
-                remindAfterDays);
+                remindAfterDays, electronicInvoice);
     }
 
     private static String blankToNull(String value) {

@@ -36,7 +36,7 @@ public record RegistroAltaContent(
         String fingerprint) {
 
     /** Factura rectificada, para el bloque {@code FacturasRectificadas}. */
-    public record RectifiedInvoice(String issuerTaxId, String invoiceNumber, LocalDate issueDate) {
+    public record RectifiedInvoice(String issuerTaxId, String invoiceNumber, LocalDate issueDate, BigDecimal base, BigDecimal tax) {
     }
 
     /**

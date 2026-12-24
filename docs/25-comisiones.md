@@ -24,7 +24,7 @@ Todo vive en `sales-service`, paquete `commission`, con la migración `V15`. El 
 3. El tramo se compara con el neto de la línea en valor absoluto, para que un abono caiga en el mismo tramo que la venta.
 4. Si ninguna encaja, la comisión por defecto del comercial (su ficha); si no tiene, cero.
 
-La base es el neto de la línea sin IVA, en moneda base. Las rectificativas restan.
+La base es el neto de la línea sin IVA, en moneda base. Una rectificativa por diferencias lleva su propio signo: un abono (negativo) resta y una corrección al alza suma. Una por sustitución trae los importes completos, así que en su detalle se descuentan también las líneas de la factura sustituida. Las rectificativas anteriores a la clasificación fiscal, guardadas en positivo, siguen restando.
 
 **Cálculo** (`POST /api/v1/commissions/calculate`): facturas y rectificativas expedidas del periodo (como mucho un año), de un comercial o de todos. Guarda por factura la base, la comisión y el detalle por línea con la regla aplicada. Las liquidadas no se tocan.
 
@@ -42,5 +42,4 @@ La base es el neto de la línea sin IVA, en moneda base. Las rectificativas rest
 ## Límites
 
 - No hay reglas por tarifa: en PERA las tarifas no clasifican artículos por precio.
-- Una rectificativa por sustitución resta su importe entero; no se compensa con la factura que sustituye.
 - Sin cobradores ni comisiones de cobro.

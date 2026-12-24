@@ -47,6 +47,26 @@ public class VerifactuSettings extends CompanyScopedEntity {
     private String softwareVersion;
     @Column(name = "developer_tax_id", nullable = false, length = 20)
     private String developerTaxId;
+    @Column(name="test_issuer_as_producer", nullable=false)
+    private boolean testIssuerAsProducer;
+
+    public boolean usesTestIssuer() {
+        return environment == VerifactuEnvironment.TEST && testIssuerAsProducer;
+    }
+
+    public void useTestIssuer(boolean selected) {
+        if (selected && environment != VerifactuEnvironment.TEST)
+            throw new com.peraerp.platform.domain.BusinessRuleException("El productor de prueba solo se admite en preproducción.");
+        testIssuerAsProducer = selected;
+    }
+
+    public String producerName(String configured) {
+        return usesTestIssuer() ? issuerLegalName : configured;
+    }
+
+    public String producerTaxId(String configured) {
+        return usesTestIssuer() ? issuerTaxId : configured;
+    }
 
     protected VerifactuSettings() {}
 
@@ -65,6 +85,8 @@ public class VerifactuSettings extends CompanyScopedEntity {
     public void configure(boolean enabled, VerifactuMode mode, VerifactuEnvironment environment,
                           String issuerTaxId, String issuerLegalName, String defaultRegimeKey,
                           String defaultOperationQualification, String timeZone) {
+        if (environment != VerifactuEnvironment.TEST || !java.util.Objects.equals(this.issuerTaxId,issuerTaxId)
+                || !java.util.Objects.equals(this.issuerLegalName,issuerLegalName)) testIssuerAsProducer=false;
         this.enabled = enabled;
         this.mode = mode == null ? VerifactuMode.VERIFACTU : mode;
         this.environment = environment == null ? VerifactuEnvironment.TEST : environment;

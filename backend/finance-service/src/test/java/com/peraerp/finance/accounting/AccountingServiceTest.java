@@ -5,6 +5,8 @@ import com.peraerp.platform.domain.BusinessRuleException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.util.ReflectionTestUtils;
@@ -106,6 +108,35 @@ class AccountingServiceTest {
         assertThatThrownBy(() -> service.postInboxItem(itemId, request))
                 .isInstanceOf(BusinessRuleException.class)
                 .hasMessageContaining("borrador");
+    }
+
+    @ParameterizedTest
+    @CsvSource({"-100, -21, -121, 121, 100, 21", "50, 10.50, 60.50, 60.50, 50, 10.50"})
+    void proposesAPostableEntryForRectifications(BigDecimal net, BigDecimal tax, BigDecimal total,
+                                                BigDecimal customerAmount, BigDecimal salesAmount, BigDecimal taxAmount) {
+        AccountingInboxItem item = new AccountingInboxItem(companyId, new SalesInvoiceSnapshot(UUID.randomUUID(),
+                "REC-1", "RECTIFYING_INVOICE", "CONFIRMED", LocalDate.of(2026, 12, 24), "C001", "Cliente Demo", "EUR",
+                net, tax, total));
+        when(inbox.findAllByCompanyIdAndInboxStatusOrderBySourceDateDescCreatedAtDesc(companyId,
+                AccountingInboxStatus.PENDING)).thenReturn(List.of(item));
+        when(accounts.findAllByCompanyIdAndActiveTrueOrderByCode(companyId)).thenReturn(List.of(
+                account("430000", "Clientes", AccountKind.ASSET), account("700000", "Ventas", AccountKind.INCOME),
+                account("477000", "IVA repercutido", AccountKind.LIABILITY)));
+
+        var lines = service.findPending().getFirst().suggestedLines();
+
+        boolean credit = total.signum() < 0;
+        assertThat(lines).allSatisfy(line -> {
+            assertThat(line.debit()).isNotNegative();
+            assertThat(line.credit()).isNotNegative();
+        });
+        assertThat(lines.stream().map(line -> line.debit()).reduce(BigDecimal.ZERO, BigDecimal::add))
+                .isEqualByComparingTo(customerAmount);
+        assertThat(lines.stream().map(line -> line.credit()).reduce(BigDecimal.ZERO, BigDecimal::add))
+                .isEqualByComparingTo(customerAmount);
+        assertThat(credit ? lines.get(0).credit() : lines.get(0).debit()).isEqualByComparingTo(customerAmount);
+        assertThat(credit ? lines.get(1).debit() : lines.get(1).credit()).isEqualByComparingTo(salesAmount);
+        assertThat(credit ? lines.get(2).debit() : lines.get(2).credit()).isEqualByComparingTo(taxAmount);
     }
 
     private AccountingAccount account(String code, String name, AccountKind kind) {

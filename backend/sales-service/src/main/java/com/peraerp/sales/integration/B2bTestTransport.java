@@ -26,7 +26,7 @@ public class B2bTestTransport {
                 .header("X-B2B-API-Key",key).header("X-B2B-API-Version","2026-06-26").header("Accept","application/json");
         if(body!=null) builder.header("Content-Type","application/json");
         var res=client.send(builder.method(method,body==null?HttpRequest.BodyPublishers.noBody():HttpRequest.BodyPublishers.ofString(mapper.writeValueAsString(body))).build(),HttpResponse.BodyHandlers.ofString());
-        if(res.statusCode()<200 || res.statusCode()>299) throw new IOException("B2Brouter HTTP "+res.statusCode()+". Consulta la cuenta sandbox para el detalle.");
+        if(res.statusCode()<200 || res.statusCode()>299) throw new ProviderHttpException(res.statusCode(),res.body());
         if(res.body().length()>2_000_000) throw new IOException("Respuesta demasiado grande");
         return res.body().isBlank()?mapper.createObjectNode():mapper.readTree(res.body());
     }

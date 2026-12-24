@@ -25,7 +25,8 @@ beforeEach(() => {
   api.mockImplementation((path: string, init?: RequestInit) => {
     if (path === '/api/v1/company-settings/current') return Promise.resolve(init?.method ? { ...company, ...JSON.parse(String(init.body)) } : company)
     if (path === '/api/v1/verifactu-settings/current') return Promise.resolve(verifactu)
-    if (path === '/api/v1/connections/fiscal/AEAT') return Promise.resolve({ configured: false, encryptionReady: true, account: '', enabled: false, environment: 'TEST' })
+    if (path === '/api/v1/connections/issuance') return Promise.resolve({ provider: 'AEAT', automatic: true, vies: false, banks: [], environment: 'TEST', ...(init?.body ? JSON.parse(String(init.body)) : {}) })
+    if (path.startsWith('/api/v1/connections/fiscal/')) return Promise.resolve({ configured: false, encryptionReady: true, account: '', enabled: false, environment: 'TEST' })
     return Promise.resolve([])
   })
 })
@@ -54,4 +55,17 @@ it('proposes the company as Veri*Factu issuer and warns when the tax IDs differ'
   expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   fireEvent.change(nif, { target: { value: 'B75777847' } })
   expect(await screen.findByRole('alert')).toHaveTextContent('no coincide con el de la empresa')
+})
+
+it('only prompts for the selected provider credentials after saving the policy', async () => {
+  view()
+  fireEvent.click(await screen.findByRole('button', { name: 'Veri*Factu' }))
+  expect(await screen.findByLabelText(/Certificado P12/)).toBeInTheDocument()
+  fireEvent.change(screen.getByLabelText(/Proveedor fiscal/), { target: { value: 'VERIFACTI' } })
+  expect(screen.queryByLabelText(/Certificado P12/)).not.toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: /Guardar proveedor y opciones/ }))
+  expect(await screen.findByLabelText(/Clave API sandbox/)).toBeInTheDocument()
+  expect(screen.queryByLabelText(/Identificador de la cuenta/)).not.toBeInTheDocument()
+  expect(calls('PUT', '/api/v1/connections/issuance')).toHaveLength(1)
+  expect(calls('PUT', '/api/v1/connections/fiscal')).toHaveLength(0)
 })

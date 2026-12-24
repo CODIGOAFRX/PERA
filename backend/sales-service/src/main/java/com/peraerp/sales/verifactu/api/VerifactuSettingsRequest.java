@@ -25,5 +25,9 @@ public record VerifactuSettingsRequest(
         @Pattern(regexp = "\\d{2}") String defaultRegimeKey,
         @Schema(description = "CalificacionOperacion por defecto. S1 es operación sujeta y no exenta.")
         @Pattern(regexp = "[SN][1-9]") String defaultOperationQualification,
-        @NotBlank @Size(max = 64) String timeZone) {
+        @NotBlank @Size(max = 64) String timeZone, Boolean testIssuerAsProducer) {
+    public VerifactuSettingsRequest(boolean enabled, VerifactuMode mode, VerifactuEnvironment environment,
+                                    String taxId, String name, String regime, String qualification, String zone) {
+        this(enabled,mode,environment,taxId,name,regime,qualification,zone,null);
+    }
 }

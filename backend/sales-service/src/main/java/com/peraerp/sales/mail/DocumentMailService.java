@@ -37,6 +37,10 @@ public class DocumentMailService {
         if (d==null || !d.getType().isInvoice() || !d.isIssued()) return;
         var connection=connections.find(d.getCompanyId());
         if (connection==null || !connection.enabled() || !connection.autoInvoices()) return;
+        // External sandbox invoices require explicit sharing after provider acceptance.
+        if (Boolean.TRUE.equals(jdbc.queryForObject("""
+                SELECT EXISTS(SELECT FROM invoice_routes WHERE company_id=? AND document_id=? AND provider<>'AEAT')
+                """, Boolean.class, d.getCompanyId(), d.getId()))) return;
         enqueue(d, false);
     }
     @Transactional(readOnly=true)

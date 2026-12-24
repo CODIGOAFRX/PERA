@@ -25,6 +25,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/v1/connections/**").hasAnyRole("OWNER", "ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/v1/commissions/**", "/api/v1/commission-rules/**").hasAuthority("commissions:read")
                         .requestMatchers("/api/v1/commissions/**", "/api/v1/commission-rules/**").hasAuthority("commissions:write")
+                        .requestMatchers(HttpMethod.POST, "/api/v1/documents/*/fiscal-route", "/api/v1/documents/*/fiscal-route/resolution").hasAuthority("verifactu:write")
                         .requestMatchers(HttpMethod.GET, "/api/v1/documents/**").hasAuthority("documents:read")
                         .requestMatchers("/api/v1/documents/**").hasAuthority("documents:write")
                         .requestMatchers(HttpMethod.GET, "/api/v1/quotes/**").hasAuthority("quotes:read")

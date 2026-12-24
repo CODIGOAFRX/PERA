@@ -28,6 +28,8 @@ public class VerifactuInvoicePayloadFactory {
     private static final String DEFAULT_DESCRIPTION = "Venta de bienes o servicios";
     private static final int MAX_DESCRIPTION = 500;
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.peraerp.sales.document.CommercialDocumentRepository documents;
     private final TaxBreakdownAggregator breakdownAggregator;
     private final RegistroAltaXmlWriter xmlWriter;
     private final VerifactuSettingsRepository settingsRepository;
@@ -111,8 +113,11 @@ public class VerifactuInvoicePayloadFactory {
         if (invoice.getRectifiedDocumentId() == null || invoice.getRectifiedNumberSnapshot() == null) {
             return List.of();
         }
+        var original = invoice.getRectificationType()==com.peraerp.sales.verifactu.domain.RectificationType.SUBSTITUTION
+                ? documents.findByIdAndCompanyId(invoice.getRectifiedDocumentId(),invoice.getCompanyId()).orElseThrow() : null;
         return List.of(new RegistroAltaContent.RectifiedInvoice(settings.getIssuerTaxId(),
-                invoice.getRectifiedNumberSnapshot(), invoice.getRectifiedIssueDateSnapshot()));
+                invoice.getRectifiedNumberSnapshot(), invoice.getRectifiedIssueDateSnapshot(),
+                original==null?null:original.getBaseNetAmount(), original==null?null:original.getBaseTaxAmount()));
     }
 
     /**
@@ -141,8 +146,8 @@ public class VerifactuInvoicePayloadFactory {
      * caer al nombre del programa producía un registro que parecía completo y no lo estaba.</p>
      */
     private RegistroAltaContent.SoftwareSystem software(VerifactuSettings settings) {
-        return new RegistroAltaContent.SoftwareSystem(developerLegalName,
-                settings.getDeveloperTaxId(), settings.getSoftwareName(), settings.getSoftwareId(),
+        return new RegistroAltaContent.SoftwareSystem(settings.producerName(developerLegalName),
+                settings.producerTaxId(settings.getDeveloperTaxId()), settings.getSoftwareName(), settings.getSoftwareId(),
                 settings.getSoftwareVersion(), installationNumber,
                 settingsRepository.countByEnabledTrue() > 1);
     }

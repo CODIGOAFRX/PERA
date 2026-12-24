@@ -24,7 +24,7 @@ public record DocumentResponse(UUID id, String number, DocumentType type, Docume
                                boolean issued,
                                String customerTaxId, TaxIdentificationType customerTaxIdentificationType,
                                String customerTaxCountry, UUID salespersonId, String salespersonName,
-                               UUID numberingSchemeId) {
+                               UUID numberingSchemeId, UUID collectionBankId) {
     public static DocumentResponse from(CommercialDocument document) {
         return new DocumentResponse(document.getId(), document.getDocumentNumber(), document.getType(),
                 document.getStatus(), document.getCustomerId(), document.getCustomerCodeSnapshot(),
@@ -42,6 +42,6 @@ public record DocumentResponse(UUID id, String number, DocumentType type, Docume
                 document.isIssued(),
                 document.getCustomerTaxIdSnapshot(), document.getCustomerTaxIdentificationTypeSnapshot(),
                 document.getCustomerTaxCountrySnapshot(), document.getSalespersonId(), document.getSalespersonName(),
-                document.getNumberingSchemeId());
+                document.getNumberingSchemeId(), document.getCollectionBankId());
     }
 }

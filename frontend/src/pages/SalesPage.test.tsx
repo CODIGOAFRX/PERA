@@ -9,7 +9,7 @@ import { SalesPage } from './SalesPage'
 
 const { api } = vi.hoisted(() => ({ api: vi.fn() }))
 vi.mock('../lib/api', async (original) => ({ ...(await original<typeof import('../lib/api')>()), apiFetch: api, apiDownload: vi.fn() }))
-vi.mock('../auth/AuthContext', () => ({ useAuth: () => ({ hasRole: () => false }) }))
+vi.mock('../auth/AuthContext', () => ({ useAuth: () => ({ hasRole: () => false, hasPermission: () => true }) }))
 // Fiscal and e-mail blocks have their own tests; here they would only add unrelated requests.
 vi.mock('../components/VerifactuBlock', () => ({ VerifactuBlock: () => null }))
 vi.mock('../components/FiscalDelivery', () => ({ FiscalDelivery: () => null }))
@@ -27,6 +27,8 @@ const customer = { id: 'c1', code: 'C001', legalName: 'Cliente Demo', active: tr
 function mockApi(overrides: Record<string, (init?: RequestInit) => unknown> = {}) {
   api.mockImplementation((path: string, init?: RequestInit) => {
     for (const [prefix, handler] of Object.entries(overrides)) if (path.startsWith(prefix)) return Promise.resolve().then(() => handler(init))
+    if (path === '/api/v1/documents/issuance-options') return Promise.resolve({ enabled: false, banks: [] })
+    if (path.endsWith('/fiscal-route')) return Promise.resolve({ provider: 'NONE' })
     if (path.startsWith('/api/v1/documents/credit-risk')) return Promise.resolve({ level: 'OK', policy: 'WARN', creditLimit: 0, warningThreshold: 0, outstanding: 0, documentAmount: 0, projected: 0, canOverride: false })
     if (path.startsWith('/api/v1/documents?')) return Promise.resolve(page([albaran]))
     if (path.startsWith('/api/v1/customers')) return Promise.resolve(page([customer as never]))
@@ -125,6 +127,7 @@ async function fillNewDocument() {
   fireEvent.change(screen.getByLabelText(/^Cliente/), { target: { value: 'c1' } })
   fireEvent.change(screen.getByLabelText('Descripción'), { target: { value: 'Instalación' } })
   fireEvent.change(screen.getByLabelText('Precio'), { target: { value: '400' } })
+  await screen.findByRole('button', { name: 'Crear documento' })
 }
 
 it('warns about the customer credit before saving', async () => {
@@ -179,4 +182,44 @@ it('issues a draft invoice after warning that it becomes final', async () => {
   fireEvent.click(within(dialog).getByRole('button', { name: 'Confirmar' }))
   expect(await screen.findByText('Documento confirmado correctamente.')).toBeInTheDocument()
   expect(calls('POST', '/api/v1/documents/inv-1/confirm')).toHaveLength(1)
+})
+
+it('uses the selected company bank when converting a delivery note', async () => {
+  mockApi({ '/api/v1/documents/issuance-options': () => ({
+    enabled: true, provider: 'VERIFACTI', environment: 'TEST',
+    banks: [{ id: 'a', label: 'Principal', iban: '…1111', main: true }, { id: 'b', label: 'Cobros', iban: '…2222' }],
+  }) })
+  view()
+  fireEvent.click(await screen.findByText('ALB-2026-000002'))
+  const bank = await screen.findByLabelText(/Banco de cobro/)
+  expect(bank).toHaveValue('a')
+  fireEvent.change(bank, { target: { value: 'b' } })
+  fireEvent.click(screen.getByRole('button', { name: /Convertir al siguiente documento/ }))
+  fireEvent.click(within(await screen.findByRole('dialog', { name: 'Confirmar acción' })).getByRole('button', { name: 'Confirmar' }))
+  await waitFor(() => expect(calls('POST', '/api/v1/documents/doc-1/convert?bankId=b')).toHaveLength(1))
+})
+
+it('saves an F2 draft without sending a fiscal record', async () => {
+  view()
+  await fillNewDocument()
+  fireEvent.change(screen.getByLabelText(/Tipo de factura fiscal/), { target: { value: 'F2' } })
+  fireEvent.change(screen.getByLabelText('Precio'), { target: { value: '100' } })
+  fireEvent.click(screen.getByLabelText(/Confirmar al guardar/))
+  fireEvent.click(screen.getByRole('button', { name: 'Crear documento' }))
+  await screen.findByText('Documento creado correctamente.')
+  expect(JSON.parse(String(calls('POST', '/api/v1/documents')[0][1].body))).toMatchObject({ invoiceKind: 'F2', confirm: false })
+  expect(api.mock.calls.filter(([, init]) => init?.method === 'POST')).toHaveLength(1)
+})
+
+it('changes F1 to F2 without confirming the draft', async () => {
+  const draft = { ...albaran, type: 'INVOICE', invoiceKind: 'F1', status: 'DRAFT' } as CommercialDocument
+  mockApi({ '/api/v1/documents?': () => page([draft]), '/api/v1/documents/doc-1/fiscal': () => ({ ...draft, invoiceKind: 'F2' }) })
+  view()
+  fireEvent.click(await screen.findByText(draft.number))
+  fireEvent.click(await screen.findByText('Editar datos fiscales'))
+  fireEvent.change(screen.getByLabelText(/Tipo de factura fiscal/), { target: { value: 'F2' } })
+  fireEvent.click(screen.getByText('Guardar datos fiscales'))
+  expect(await screen.findByText(/Tipo fiscal · F2/)).toBeInTheDocument()
+  expect(calls('PUT', '/api/v1/documents/doc-1/fiscal')).toHaveLength(1)
+  expect(calls('POST', '/api/v1/documents/doc-1/confirm')).toHaveLength(0)
 })

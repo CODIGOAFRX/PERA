@@ -560,15 +560,18 @@ td > strong { color: var(--ink); font-size: 13px; font-weight: 500; }
 .form-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .field-wide { grid-column: 1 / -1; }
 .form-field > label, .line-editor-row label { color: var(--ink-2); font-size: 12.5px; font-weight: 500; }
-.form-field > label span { color: var(--danger); }
+.form-field > label:not(.switch-row) span { color: var(--danger); }
 .form-field > small { color: var(--muted); font-size: 12px; }
 .switch-row { min-height: 41px; display: flex !important; flex-direction: row !important; align-items: center; gap: 9px; padding: 0 2px; cursor: pointer; }
-.switch-row input { width: 36px; height: 20px; min-height: 0; appearance: none; padding: 0; border: 0; border-radius: 999px; background: var(--surface-3); position: relative; cursor: pointer; }
+.switch-row { color: var(--ink-2); font-size: 12.5px; font-weight: 500; }
+.switch-row small { display: block; color: var(--muted); font-size: 12px; font-weight: 400; }
+.switch-row input { flex: 0 0 36px; width: 36px; height: 20px; min-height: 0; appearance: none; padding: 0; border: 0; border-radius: 999px; background: var(--surface-3); position: relative; cursor: pointer; }
 .switch-row input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: var(--surface); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16); transition: transform 120ms ease; }
 .switch-row input:checked { background: var(--pear-600); }
 .switch-row input:checked::after { transform: translateX(16px); }
 .form-error { margin-top: 16px; }
-.form-actions { margin: 21px calc(var(--modal-padding) * -1) calc(var(--modal-padding) * -1); padding: 14px var(--modal-padding); background: var(--surface); border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+/* Fuera de una ventana no existe --modal-padding: sin el 0px se anulaba todo el margen y los botones se pegaban al campo. */
+.form-actions { margin: 21px calc(var(--modal-padding, 0px) * -1) calc(var(--modal-padding, 0px) * -1); padding: 14px var(--modal-padding, 0px); background: var(--surface); border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
 
 /* Sales */
 .document-header-form { padding-bottom: 20px; border-bottom: 1px solid var(--line); }
@@ -1000,6 +1003,21 @@ tr.document-row-converted td::after { content: ""; position: absolute; z-index: 
 }
 
 .connection-panel { padding: 28px; }
+.invoice-settings h3 { margin: 0 0 14px; font-size: 18px; font-weight: 600; }
+.invoice-settings > p { margin: 0 0 16px; color: var(--muted); font-size: 14px; }
+.invoice-settings > p[role] { margin: 14px 0 0; color: var(--accent-text); }
+.invoice-settings > p[role="alert"] { color: var(--danger); }
+.invoice-settings .invoice-banks-title { border-top: 1px solid var(--line); margin-top: 22px; padding-top: 22px; }
+.invoice-settings .switch-row { padding: 0; font-size: 12.5px; font-weight: 500; line-height: 1.4; }
+.invoice-settings .switch-row input { flex: 0 0 36px; margin: 0; }
+.invoice-settings .switch-row small { display: block; color: var(--muted); font-size: 12px; font-weight: 400; margin-top: 2px; }
+.invoice-settings .invoice-save { justify-self: end; align-self: center; width: auto; max-width: 100%; }
+.invoice-settings .button-primary { grid-column: 1 / -1; }
+.invoice-settings .modal-action-strip { flex-wrap: wrap; margin-bottom: 14px; }
+.invoice-settings .modal-action-strip strong { margin-right: auto; overflow-wrap: anywhere; }
+@media (max-width: 760px) {
+  .invoice-settings .form-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+}
 .connection-heading { display: flex; align-items: center; gap: 15px; }
 .connection-heading h2 { margin: 0 0 4px; font-size: 18px; font-weight: 600; letter-spacing: -.015em; }
 .connection-heading p, .connection-step p { max-width: 75ch; color: var(--muted); font-size: 14px; line-height: 1.6; }
@@ -1208,3 +1226,20 @@ tr.document-row-converted td::after { content: ""; position: absolute; z-index: 
   .section-intro-aside { justify-content: flex-start; }
 }
 .document-print-center td:first-child { white-space: nowrap; }
+
+.invoice-environment, .fiscal-summary {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  font-size: 13px;
+}
+.invoice-environment { border-left: 4px solid currentColor; }
+.invoice-environment.test { color: var(--accent-text); }
+.invoice-environment.live { color: var(--danger); }
+.fiscal-actions { grid-column: 1 / -1; flex-wrap: wrap; }

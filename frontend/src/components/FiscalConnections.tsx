@@ -7,7 +7,7 @@ import { Field } from './Form'
 import { StatusBadge } from './StatusBadge'
 import { TaxOfficeArt } from './Illustrations'
 
-type Provider = 'AEAT' | 'B2B'
+type Provider = 'AEAT' | 'B2B' | 'VERIFACTI'
 type CertificateInfo = { holder: string; personalTaxId: string | null; entityTaxId: string | null; issuer: string; validUntil: string; expired: boolean }
 type View = { provider: string; configured: boolean; encryptionReady: boolean; account: string; enabled: boolean; environment: string; certificate?: CertificateInfo | null; issuerMatches?: boolean | null }
 
@@ -97,7 +97,7 @@ export function FiscalConnection({ provider }: { provider: Provider }) {
     }
     setBusy(true); setError(''); setNotice('')
     try {
-      setView(await apiFetch<View>('/api/v1/connections/fiscal', { method: 'PUT', body: JSON.stringify({ provider, account: provider === 'AEAT' ? view.account : view.account.trim(), enabled: certificate ? false : view.enabled, certificate: certificate || null, password, apiKey: apiKey || null }) }))
+      setView(await apiFetch<View>('/api/v1/connections/fiscal', { method: 'PUT', body: JSON.stringify({ provider, account: provider === 'VERIFACTI' ? 'VERIFACTI' : view.account.trim(), enabled: certificate ? false : view.enabled, certificate: certificate || null, password, apiKey: apiKey || null }) }))
       setCertificate(''); setPassword(''); setApiKey(''); setDirty(false)
       if (fileInput.current) fileInput.current.value = ''
       setNotice(certificate
@@ -114,6 +114,7 @@ export function FiscalConnection({ provider }: { provider: Provider }) {
     } catch (cause) { setError(errorMessage(cause)) } finally { setBusy(false) }
   }
 
+  const verifacti = provider === 'VERIFACTI'
   const aeat = provider === 'AEAT'
   const production = aeat && view?.environment === 'PRODUCTION'
   const Icon = aeat ? FileKey : Network
@@ -121,22 +122,23 @@ export function FiscalConnection({ provider }: { provider: Provider }) {
     <div className="connection-heading">
       {aeat ? <TaxOfficeArt /> : <Icon size={23} aria-hidden="true" />}
       <div>
-        <h2>{aeat ? (production ? c('VeriFactu · AEAT', 'VeriFactu · AEAT') : c('VeriFactu · AEAT de pruebas', 'VeriFactu · AEAT test environment')) : 'B2Brouter · Sandbox'}</h2>
-        <p>{aeat ? (production ? c('Remisión automática a la AEAT, en producción', 'Automatic submission to AEAT, in production') : c('Remisión automática a la preproducción de la AEAT', 'Automatic submission to AEAT pre-production')) : c('Factura electrónica en el entorno de pruebas', 'E-invoicing in the test environment')}</p>
+        <h2>{aeat ? (production ? c('VeriFactu · AEAT', 'VeriFactu · AEAT') : c('VeriFactu · AEAT de pruebas', 'VeriFactu · AEAT test environment')) : verifacti ? 'Verifacti · Pruebas' : 'B2Brouter · Sandbox'}</h2>
+        <p>{aeat ? (production ? c('Remisión automática a la AEAT, en producción', 'Automatic submission to AEAT, in production') : c('Remisión a la AEAT de pruebas', 'Submission to AEAT pre-production')) : c('Factura electrónica en el entorno de pruebas', 'E-invoicing in the test environment')}</p>
       </div>
       <StatusBadge tone={view?.configured ? (view.enabled ? 'success' : 'info') : 'neutral'}>
         {!view?.configured ? c('Sin configurar', 'Not configured') : view.enabled ? c('Envíos activos', 'Sending enabled') : c('Guardada, envíos desactivados', 'Saved, sending disabled')}
       </StatusBadge>
     </div>
     <p className="fiscal-connection-intro">{aeat
-      ? c('Con los envíos activos, PERA remite solo a la AEAT el registro de cada factura expedida, en lotes y respetando el tiempo de espera que fija la AEAT. El entorno (pruebas o producción) se elige en Configuración › Veri*Factu. El certificado se guarda cifrado. La comprobación del certificado es local: no confirma que la AEAT acepte tu representación ni tus registros.', 'With sending enabled, PERA automatically submits the record of every issued invoice to AEAT, in batches and respecting the waiting time AEAT sets. The environment (test or production) is chosen in Settings › Veri*Factu. The certificate is stored encrypted. The certificate check is local: it does not confirm that AEAT accepts your representation or records.')
-      : c('Envía facturas electrónicas ordinarias F1 al sandbox. VeriFactu sigue conectado directamente con la AEAT; B2Brouter no lo sustituye.', 'Send ordinary F1 e-invoices to the sandbox. VeriFactu stays directly connected to AEAT; B2Brouter does not replace it.')}</p>
-    {!aeat && <p className="fiscal-connection-intro">{c('Crea una cuenta en ', 'Create an account at ')}<a href="https://app.b2brouter.net" target="_blank" rel="noopener noreferrer">B2Brouter</a>{c(', activa el modo sandbox y genera una clave ', ', enable sandbox mode and generate a ')}<code>test_</code>{c('. Configura el contacto de pruebas y desactiva los informes fiscales automáticos. ', ' key. Set up the test contact and disable automatic tax reports. ')}<a href="https://docs.b2brouter.net/en/developers/testing/sandbox/" target="_blank" rel="noopener noreferrer">{c('Guía del sandbox', 'Sandbox guide')}</a>.</p>}
+      ? c('Elige el entorno y la remisión manual o automática en Configuración › Veri*Factu. PERA cifra el certificado y lo valida localmente. La AEAT comprueba la representación al recibir los registros.', 'Choose the environment and submission mode in Settings › Veri*Factu. PERA encrypts and checks the certificate locally. AEAT checks representation on submission.')
+      : verifacti ? c('Solo claves de pruebas de Verifacti. Antes de cada envío se comprueban el NIF y el entorno de la clave.', 'Only Verifacti test keys for this issuer are allowed.')
+        : c('Elige B2Brouter en Configuración para remitir los registros de prueba desde PERA. Desactiva los informes automáticos del proveedor para evitar duplicados.', 'Select B2Brouter in Settings and disable automatic reports at the provider.')}</p>
+    {!aeat && !verifacti && <p className="fiscal-connection-intro">{c('Crea una cuenta en ', 'Create an account at ')}<a href="https://app.b2brouter.net" target="_blank" rel="noopener noreferrer">B2Brouter</a>{c(', activa el modo sandbox y genera una clave ', ', enable sandbox mode and generate a ')}<code>test_</code>{c('. Configura el contacto de pruebas y desactiva los informes fiscales automáticos. ', ' key. Set up the test contact and disable automatic tax reports. ')}<a href="https://docs.b2brouter.net/en/developers/testing/sandbox/" target="_blank" rel="noopener noreferrer">{c('Guía del sandbox', 'Sandbox guide')}</a>.</p>}
     {error && <p className="inline-error" role="alert">{error}</p>}
     {!view && !error && <p className="fiscal-connection-intro">{c('Cargando la configuración…', 'Loading configuration…')}</p>}
     {aeat && view?.certificate && <CertificateSummary info={view.certificate} issuerMatches={view.issuerMatches ?? null} c={c} locale={language === 'es' ? 'es-ES' : 'en-GB'} />}
     {view && <fieldset className="fiscal-connection-fields" disabled={busy || reading}>
-      <legend className="sr-only">{aeat ? c('Credenciales de la AEAT', 'AEAT credentials') : c('Credenciales de B2Brouter', 'B2Brouter credentials')}</legend>
+      <legend className="sr-only">{aeat ? c('Credenciales de la AEAT', 'AEAT credentials') : verifacti ? 'Verifacti' : c('Credenciales de B2Brouter', 'B2Brouter credentials')}</legend>
       {!view.encryptionReady && <p className="inline-error" role="alert">{c('El servidor necesita configurar su clave de cifrado antes de guardar credenciales.', 'The server needs its encryption key configured before credentials can be saved.')}</p>}
       <div className="form-grid">
         {aeat ? <>
@@ -153,16 +155,16 @@ export function FiscalConnection({ provider }: { provider: Provider }) {
             <input id={`${id}-password`} type="password" disabled={!certificate} autoComplete="new-password" value={password} onChange={(event) => { setPassword(event.target.value); setDirty(true); setNotice('') }} />
           </Field>
         </> : <>
-          <Field label={c('Identificador de la cuenta', 'Account ID')} htmlFor={`${id}-account`} required>
+          {!verifacti && <Field label={c('Identificador de la cuenta', 'Account ID')} htmlFor={`${id}-account`} required>
             <input id={`${id}-account`} required value={view.account} maxLength={80} pattern="[A-Za-z0-9_-]+" onChange={(event) => edit({ account: event.target.value })} />
-          </Field>
-          <Field label={c('Clave API sandbox', 'Sandbox API key')} htmlFor={`${id}-key`} required={!view.configured} hint={view.configured ? c('Guardada de forma cifrada. Déjala vacía para conservarla.', 'Stored encrypted. Leave blank to keep it.') : c('Solo se aceptan claves de pruebas que empiezan por test_.', 'Only test keys starting with test_ are accepted.')}>
-            <input id={`${id}-key`} type="password" autoComplete="new-password" value={apiKey} placeholder="test_…" onChange={(event) => { setApiKey(event.target.value); setDirty(true); setNotice('') }} />
+          </Field>}
+          <Field label={c('Clave API sandbox', 'Sandbox API key')} htmlFor={`${id}-key`} required={!view.configured} hint={view.configured ? c('Guardada de forma cifrada. Déjala vacía para conservarla.', 'Stored encrypted. Leave blank to keep it.') : verifacti ? 'Verifacti · API key de pruebas del NIF emisor' : c('Solo se aceptan claves de pruebas que empiezan por test_.', 'Only test keys starting with test_ are accepted.')}>
+            <input id={`${id}-key`} type="password" autoComplete="new-password" value={apiKey} placeholder={verifacti ? "API key" : "test_…"} onChange={(event) => { setApiKey(event.target.value); setDirty(true); setNotice('') }} />
           </Field>
         </>}
       </div>
       {certificate && <p>{c('Al guardar se sustituye el certificado anterior y se pausan los envíos. Revisa el titular y el entorno antes de activarlos.', 'Saving replaces the previous certificate and pauses submissions. Check the holder and environment before enabling them.')}</p>}
-      <label className="switch-row"><input type="checkbox" disabled={aeat && (!view.configured || Boolean(certificate))} checked={!certificate && view.enabled} onChange={(event) => edit({ enabled: event.target.checked })} /><span>{aeat ? (production ? c('Activar envíos a la AEAT en producción, incluidos los registros pendientes', 'Enable live AEAT submissions, including pending records') : c('Remitir las facturas a la AEAT de pruebas', 'Submit invoices to the AEAT test environment')) : c('Permitir envíos manuales de pruebas', 'Allow manual test submissions')}</span></label>
+      <label className="switch-row"><input type="checkbox" disabled={aeat && (!view.configured || Boolean(certificate))} checked={!certificate && view.enabled} onChange={(event) => edit({ enabled: event.target.checked })} /><span>{aeat ? (production ? c('Activar envíos a la AEAT en producción, incluidos los registros pendientes', 'Enable live AEAT submissions, including pending records') : c('Remitir las facturas a la AEAT de pruebas', 'Submit invoices to the AEAT test environment')) : c('Autorizar envíos de pruebas según la configuración de la empresa', 'Allow test submissions according to company settings')}</span></label>
       <div className="form-actions">
         <button className="button button-primary" disabled={!view.encryptionReady || reading || !dirty} type="submit">{busy ? c('Guardando…', 'Saving…') : certificate ? c('Validar y guardar certificado', 'Validate and save certificate') : c('Guardar conexión', 'Save connection')}</button>
         <button className="button button-ghost" type="button" disabled={!view.configured || dirty} title={dirty ? c('Guarda los cambios antes de comprobar.', 'Save your changes before checking.') : undefined} onClick={() => void check()}>{aeat ? c('Comprobar certificado', 'Check certificate') : c('Comprobar cuenta', 'Check account')}</button>

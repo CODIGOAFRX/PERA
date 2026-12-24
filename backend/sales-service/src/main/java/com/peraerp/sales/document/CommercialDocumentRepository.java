@@ -20,6 +20,10 @@ public interface CommercialDocumentRepository extends JpaRepository<CommercialDo
             "and d.type in (com.peraerp.sales.document.DocumentType.INVOICE, com.peraerp.sales.document.DocumentType.RECTIFYING_INVOICE) " +
             "and d.status = com.peraerp.sales.document.DocumentStatus.CONFIRMED " +
             "and d.paymentStatus in (com.peraerp.sales.document.PaymentStatus.PENDING, com.peraerp.sales.document.PaymentStatus.PARTIALLY_PAID) " +
+            // Una factura sustituida ya no se debe: cuenta la rectificativa, que lleva el importe completo.
+            "and not exists (select r.id from CommercialDocument r where r.companyId = d.companyId and r.rectifiedDocumentId = d.id " +
+            "and r.rectificationType = com.peraerp.sales.verifactu.domain.RectificationType.SUBSTITUTION " +
+            "and r.status = com.peraerp.sales.document.DocumentStatus.CONFIRMED) " +
             // Las series que no generan riesgo no cuentan.
             "and (d.numberingSchemeId is null or d.numberingSchemeId not in " +
             "(select s.id from NumberingScheme s where s.companyId = :companyId and s.countsForRisk = false))")
@@ -32,7 +36,9 @@ public interface CommercialDocumentRepository extends JpaRepository<CommercialDo
     /** Albaranes y facturas sin albarán previo que entregan mercancía, del más antiguo al más reciente. */
     @Query("select d from CommercialDocument d where d.companyId = :companyId " +
             "and (d.type = com.peraerp.sales.document.DocumentType.DELIVERY_NOTE " +
-            "or (d.type = com.peraerp.sales.document.DocumentType.INVOICE and d.sourceDocumentId is null)) " +
+            "or (d.type = com.peraerp.sales.document.DocumentType.INVOICE and (d.sourceDocumentId is null " +
+            "or exists (select src.id from CommercialDocument src where src.id=d.sourceDocumentId " +
+            "and src.companyId=d.companyId and src.type=com.peraerp.sales.document.DocumentType.SALES_ORDER)))) " +
             "and d.status <> com.peraerp.sales.document.DocumentStatus.DRAFT " +
             "and d.updatedAt >= :updatedSince order by d.updatedAt asc, d.id asc")
     List<CommercialDocument> findDeliveriesUpdatedSince(@Param("companyId") UUID companyId,

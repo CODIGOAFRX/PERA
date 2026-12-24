@@ -59,8 +59,19 @@ public class RegistroAltaXmlWriter {
                 text(xml, "TipoRectificativa", content.rectificationType().code());
             }
             writeRectifiedInvoices(xml, content);
+            if (content.rectificationType()==com.peraerp.sales.verifactu.domain.RectificationType.SUBSTITUTION) {
+                var original=content.rectifiedInvoices().getFirst();
+                if (original.base()==null || original.tax()==null)
+                    throw new BusinessRuleException("Faltan los importes originales de la sustitución.");
+                xml.writeStartElement(NAMESPACE, "ImporteRectificacion");
+                text(xml, "BaseRectificada", VerifactuFieldFormat.amount(original.base()));
+                text(xml, "CuotaRectificada", VerifactuFieldFormat.amount(original.tax()));
+                xml.writeEndElement();
+            }
             text(xml, "DescripcionOperacion", content.operationDescription());
-            writeRecipient(xml, content);
+            if (content.invoiceKind()!=com.peraerp.sales.verifactu.domain.InvoiceKind.F2
+                    && content.invoiceKind()!=com.peraerp.sales.verifactu.domain.InvoiceKind.R5)
+                writeRecipient(xml, content);
             writeBreakdown(xml, content);
             text(xml, "CuotaTotal", VerifactuFieldFormat.amount(content.totalTaxAmount()));
             text(xml, "ImporteTotal", VerifactuFieldFormat.amount(content.totalAmount()));

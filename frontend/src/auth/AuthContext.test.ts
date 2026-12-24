@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { decodeAccessToken } from './AuthContext'
+import { decodeAccessToken, shouldRenew } from './AuthContext'
 
 function token(payload: Record<string, unknown>) {
   // Como un JWT real: JSON en UTF-8 y después base64url.
@@ -25,5 +25,19 @@ describe('decodeAccessToken', () => {
   it('does not restore an expired or malformed session', () => {
     expect(decodeAccessToken(token({ sub: 'user-1', username: 'admin', exp: 1 }))).toBeNull()
     expect(decodeAccessToken('not-a-jwt')).toBeNull()
+  })
+})
+
+describe('shouldRenew', () => {
+  const minute = 60_000
+  const start = 1_800_000_000_000
+  const session = token({ iat: start / 1000, exp: (start + 60 * minute) / 1000 })
+
+  it('renews past half of the session only while someone is working', () => {
+    expect(shouldRenew(session, start + 9 * minute, start + 10 * minute)).toBe(false)
+    expect(shouldRenew(session, start + 34 * minute, start + 35 * minute)).toBe(true)
+    expect(shouldRenew(session, start + 5 * minute, start + 35 * minute)).toBe(false)
+    expect(shouldRenew(session, start + 61 * minute, start + 61 * minute)).toBe(false)
+    expect(shouldRenew(null, start, start)).toBe(false)
   })
 })

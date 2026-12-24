@@ -15,9 +15,11 @@ import java.util.*;
 @RequestMapping("/api/v1/auth")
 public class SecurityController {
     private final AccountSecurity security;
+    private final AuthService auth;
 
-    SecurityController(AccountSecurity security) {
+    SecurityController(AccountSecurity security, AuthService auth) {
         this.security=security;
+        this.auth=auth;
     }
 
     private UUID user(Jwt jwt) {
@@ -28,6 +30,14 @@ public class SecurityController {
     @GetMapping("/session")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void check() {}
+
+    /** Los tokens limitados (visitante de la demo, activación del doble factor) no se renuevan: el nuevo saldría sin su límite. */
+    @PostMapping("/renew")
+    LoginResponse renew(@AuthenticationPrincipal Jwt jwt) {
+        if (Boolean.TRUE.equals(jwt.getClaimAsBoolean("demo")) || Boolean.TRUE.equals(jwt.getClaimAsBoolean("enroll_only")))
+            throw new org.springframework.security.access.AccessDeniedException("Esta sesión no se puede renovar.");
+        return auth.renew(user(jwt),UUID.fromString(jwt.getClaimAsString("company_id")),UUID.fromString(jwt.getId()));
+    }
 
     @GetMapping("/security")
     AccountSecurity.Status status(@AuthenticationPrincipal Jwt jwt) {

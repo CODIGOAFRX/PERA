@@ -9,6 +9,8 @@ import { PageHeader } from '../components/PageHeader'
 import { Pagination } from '../components/Pagination'
 import { StatusBadge, type BadgeTone } from '../components/StatusBadge'
 import { TableToolbar } from '../components/TableToolbar'
+import { DraftFiscal, fiscalDefaults, InvoiceFiscal } from '../components/InvoiceFiscal'
+import { InvoiceStatus, issueQuery, useBank } from '../components/InvoiceWorkflow'
 import { VerifactuBlock } from '../components/VerifactuBlock'
 import { FiscalDelivery } from '../components/FiscalDelivery'
 import { useAuth } from '../auth/AuthContext'
@@ -76,7 +78,7 @@ export function SalesPage() {
   }, [page, debouncedQuery, type, status, fromDate, toDate, refresh])
 
   const [acting, setActing] = useState(false)
-  const runAction = async (action: DocumentAction, document: CommercialDocument) => {
+  const runAction = async (action: DocumentAction, document: CommercialDocument, bankId?: string) => {
     // Convertir o emitir puede expedir una factura: es irreversible y un doble clic no debe repetirla.
     const question = action === 'convert' ? 'sales.confirmConvert' : action === 'paid' ? 'sales.confirmPaid'
       : document.type === 'INVOICE' || document.type === 'RECTIFYING_INVOICE' ? 'sales.confirmIssue' : 'sales.confirmDraft'
@@ -85,10 +87,10 @@ export function SalesPage() {
     try {
       if (action === 'convert') {
         // Converting a quote can exceed the customer's credit: the server asks for a decision.
-        const converted = await withCreditRiskConfirmation((acknowledged) => apiFetch(`/api/v1/documents/${document.id}/convert${acknowledged ? '?riskAcknowledged=true' : ''}`, { method: 'POST' }), confirm, locale, language)
+        const converted = await withCreditRiskConfirmation((acknowledged) => apiFetch(`/api/v1/documents/${document.id}/convert${issueQuery(acknowledged, bankId)}`, { method: 'POST' }), confirm, locale, language)
         if (converted === null) return
       } else if (action === 'confirm') {
-        const confirmed = await withCreditRiskConfirmation((acknowledged) => apiFetch(`/api/v1/documents/${document.id}/confirm${acknowledged ? '?riskAcknowledged=true' : ''}`, { method: 'POST' }), confirm, locale, language)
+        const confirmed = await withCreditRiskConfirmation((acknowledged) => apiFetch(`/api/v1/documents/${document.id}/confirm${issueQuery(acknowledged, bankId)}`, { method: 'POST' }), confirm, locale, language)
         if (confirmed === null) return
       } else await apiFetch(`/api/v1/documents/${document.id}/payment-status`, { method: 'PATCH', body: JSON.stringify({ status: 'PAID' }) })
       notify(action === 'convert' ? t('sales.converted') : action === 'paid' ? t('sales.markedPaid') : t('sales.confirmed'))
@@ -120,7 +122,7 @@ export function SalesPage() {
     </section>
 
     <Modal open={creating} title={t('sales.newDocument')} description={t('sales.newDescription')} onClose={() => setCreating(false)} size="large"><CreateDocumentForm onCancel={() => setCreating(false)} onSaved={() => { setCreating(false); setRefresh((value) => value + 1); notify(t('sales.created')) }} /></Modal>
-    <Modal open={selected !== null} title={selected?.number || t('sales.document')} description={selected ? `${t(documentTypeKey[selected.type])} · ${selected.customerName}` : ''} onClose={() => setSelected(null)} size="large">{selected && <DocumentDetail document={selected} onAction={runAction} onDownload={downloadInvoice} />}</Modal>
+    <Modal open={selected !== null} title={selected?.number || t('sales.document')} description={selected ? `${t(documentTypeKey[selected.type])} · ${selected.customerName}` : ''} onClose={() => setSelected(null)} size="large">{selected && <DocumentDetail onUpdated={doc => { setSelected(doc); setRefresh(value => value + 1) }} key={selected.id} series={series} document={selected} onAction={runAction} onDownload={downloadInvoice} />}</Modal>
   </div>
 }
 
@@ -137,10 +139,12 @@ function CreateDocumentForm({ onCancel, onSaved }: { onCancel: () => void; onSav
   const [error, setError] = useState('')
   const formErrors = useFormErrors()
   const [form, setForm] = useState({ type: 'QUOTE' as DocumentType, customerId: '', issueDate: localIsoDate(), dueDate: '', currency: 'EUR', paymentMethodId: '', salespersonId: '', notes: '', confirm: true, numberingSchemeId: '', documentNumber: '' })
+  const [fiscal, setFiscal] = useState(fiscalDefaults('INVOICE'))
   const allSeries = useDocumentSeries()
   const typeSeries = allSeries.filter((item) => item.active && item.documentType === form.type)
     .sort((a, b) => (a.options?.displayOrder ?? 0) - (b.options?.displayOrder ?? 0) || a.code.localeCompare(b.code))
   const chosenSeries = typeSeries.find((item) => item.id === form.numberingSchemeId) ?? typeSeries.find((item) => item.defaultScheme)
+  const { bankId, control, waiting } = useBank((form.type === 'INVOICE' || form.type === 'RECTIFYING_INVOICE') && chosenSeries?.options?.electronicInvoice !== false, form.issueDate)
   const [lines, setLines] = useState([{ productId: '', productCode: '', description: '', quantity: '1', unitPrice: '0', discountPercentage: '0', taxPercentage: '21', unitPriceOverridden: false, taxPercentageOverridden: false }])
 
   useEffect(() => {
@@ -190,11 +194,17 @@ function CreateDocumentForm({ onCancel, onSaved }: { onCancel: () => void; onSav
   }, [riskQuery])
 
   const submit = async (event: FormEvent) => {
-    event.preventDefault(); setSaving(true); setError('')
+    event.preventDefault()
+    if (waiting || saving) return
+    setSaving(true); setError('')
     const customer = customers.find((item) => item.id === form.customerId)
     if (!customer) { setError(t('sales.selectCustomer')); setSaving(false); return }
     if (lines.some((line) => !line.description.trim() || Number(line.quantity) <= 0)) { setError(t('sales.reviewLines')); setSaving(false); return }
+    if (form.type === 'RECTIFYING_INVOICE' && !fiscal.rectifiedDocumentId) {
+      setError(c('Selecciona la factura original.', 'Select the original invoice.')); setSaving(false); return
+    }
     const payload: CreateDocumentInput = {
+      ...((form.type === 'INVOICE' || form.type === 'RECTIFYING_INVOICE') ? fiscal : {}),
       type: form.type, customerId: customer.id, customerCode: customer.code, customerName: customer.legalName,
       issueDate: form.issueDate, dueDate: form.dueDate || null, currency: form.currency, paymentMethodId: form.paymentMethodId || null,
       salespersonId: form.salespersonId || null,
@@ -204,7 +214,7 @@ function CreateDocumentForm({ onCancel, onSaved }: { onCancel: () => void; onSav
       lines: lines.map((line) => ({ productId: line.productId || null, productCode: line.productCode || null, description: line.description.trim(), quantity: Number(line.quantity), unitPrice: Number(line.unitPrice), discountPercentage: Number(line.discountPercentage), taxPercentage: Number(line.taxPercentage), unitPriceOverridden: line.unitPriceOverridden, taxPercentageOverridden: line.taxPercentageOverridden })),
     }
     try {
-      const created = await withCreditRiskConfirmation((acknowledged) => apiFetch<CommercialDocument>(`/api/v1/documents${acknowledged ? '?riskAcknowledged=true' : ''}`, { method: 'POST', body: JSON.stringify(payload) }), confirm, locale, language)
+      const created = await withCreditRiskConfirmation((acknowledged) => apiFetch<CommercialDocument>(`/api/v1/documents${issueQuery(acknowledged, bankId)}`, { method: 'POST', body: JSON.stringify(payload) }), confirm, locale, language)
       if (created !== null) onSaved()
     }
     catch (cause) { setError(formErrors.capture(cause)) } finally { setSaving(false) }
@@ -213,13 +223,28 @@ function CreateDocumentForm({ onCancel, onSaved }: { onCancel: () => void; onSav
   if (loadingOptions) return <LoadingState label={t('sales.loadingOptions')} />
   return <form onSubmit={submit}><FormErrors value={formErrors.context}>
     <div className="form-grid document-header-form">
-      <Field label={t('sales.type')} htmlFor="document-type" name="type" required><select id="document-type" value={form.type} onChange={(event) => setForm({ ...form, type: event.target.value as DocumentType, numberingSchemeId: '', documentNumber: '' })}>{documentTypes.map((item) => <option key={item} value={item}>{t(documentTypeKey[item])}</option>)}</select></Field>
+      <Field label={t('sales.type')} htmlFor="document-type" name="type" required><select id="document-type" value={form.type} onChange={(event) => {
+        const type = event.target.value as DocumentType
+        setFiscal(fiscalDefaults(type))
+        setForm({ ...form, type, numberingSchemeId: '', documentNumber: '' })
+      }}>{documentTypes.map((item) => <option key={item} value={item}>{t(documentTypeKey[item])}</option>)}</select></Field>
       {typeSeries.length > 0 && <Field label={language === 'es' ? 'Serie' : 'Series'} htmlFor="document-series" name="numberingSchemeId"><select id="document-series" value={chosenSeries?.id ?? ''} onChange={(event) => setForm({ ...form, numberingSchemeId: event.target.value, documentNumber: '' })}>{typeSeries.map((item) => <option key={item.id} value={item.id}>{item.code} · {item.name}</option>)}</select></Field>}
+      <Field label={t('sales.customer')} htmlFor="document-customer" name="customerId" required><select id="document-customer" value={form.customerId} onChange={(event) => {
+        if (form.type === 'RECTIFYING_INVOICE') setFiscal(fiscalDefaults(form.type))
+        setForm({ ...form, customerId: event.target.value })
+      }} required><option value="">{t('sales.selectCustomer')}</option>{customers.map((customer) => <option key={customer.id} value={customer.id}>{customer.code} · {customer.legalName}</option>)}</select></Field>
+      <InvoiceFiscal type={form.type} customerId={form.customerId} currency={form.currency} date={form.issueDate} value={fiscal} change={setFiscal} />
+      {control}
       {chosenSeries?.options?.asksNumber && <Field label={language === 'es' ? 'Número del documento' : 'Document number'} htmlFor="document-number" name="documentNumber" required hint={language === 'es' ? 'Esta serie pide el número a mano; no cambia el contador.' : 'This series asks for the number; the counter is not changed.'}><input id="document-number" value={form.documentNumber} maxLength={60} onChange={(event) => setForm({ ...form, documentNumber: event.target.value })} required /></Field>}
-      <Field label={t('sales.customer')} htmlFor="document-customer" name="customerId" required><select id="document-customer" value={form.customerId} onChange={(event) => setForm({ ...form, customerId: event.target.value })} required><option value="">{t('sales.selectCustomer')}</option>{customers.map((customer) => <option key={customer.id} value={customer.id}>{customer.code} · {customer.legalName}</option>)}</select></Field>
-      <Field label={t('sales.issueDate')} htmlFor="document-date" name="issueDate" required><input id="document-date" type="date" value={form.issueDate} onChange={(event) => setForm({ ...form, issueDate: event.target.value })} required /></Field>
+      <Field label={t('sales.issueDate')} htmlFor="document-date" name="issueDate" required><input id="document-date" type="date" value={form.issueDate} onChange={(event) => {
+        if (form.type === 'RECTIFYING_INVOICE') setFiscal(fiscalDefaults(form.type))
+        setForm({ ...form, issueDate: event.target.value })
+      }} required /></Field>
       <Field label={t('sales.dueDate')} htmlFor="document-due" name="dueDate"><input id="document-due" type="date" value={form.dueDate} onChange={(event) => setForm({ ...form, dueDate: event.target.value })} /></Field>
-      <Field label={c('Moneda', 'Currency')} htmlFor="document-currency" name="currency" required><select id="document-currency" value={form.currency} onChange={(event) => setForm({ ...form, currency: event.target.value })}>{currencies.length ? currencies.map((currency) => <option key={currency.code} value={currency.code}>{currency.code} · {currency.name}</option>) : <option value="EUR">EUR</option>}</select></Field>
+      <Field label={c('Moneda', 'Currency')} htmlFor="document-currency" name="currency" required><select id="document-currency" value={form.currency} onChange={(event) => {
+        if (form.type === 'RECTIFYING_INVOICE') setFiscal(fiscalDefaults(form.type))
+        setForm({ ...form, currency: event.target.value })
+      }}>{currencies.length ? currencies.map((currency) => <option key={currency.code} value={currency.code}>{currency.code} · {currency.name}</option>) : <option value="EUR">EUR</option>}</select></Field>
       <Field label={t('sales.paymentMethod')} htmlFor="document-payment" name="paymentMethodId"><select id="document-payment" value={form.paymentMethodId} onChange={(event) => setForm({ ...form, paymentMethodId: event.target.value })}><option value="">{t('sales.noPaymentMethod')}</option>{paymentMethods.map((method) => <option key={method.id} value={method.id}>{method.code} · {method.name}</option>)}</select></Field>
       {salespeople.length > 0 && <Field label={language === 'es' ? 'Comercial' : 'Salesperson'} htmlFor="document-salesperson" name="salespersonId"><select id="document-salesperson" value={form.salespersonId} onChange={(event) => setForm({ ...form, salespersonId: event.target.value })}><option value="">{language === 'es' ? 'El de la ficha del cliente' : "The customer's one"}</option>{salespeople.map((person) => <option key={person.id} value={person.id}>{person.code} · {person.name}</option>)}</select></Field>}
       <Field label={t('sales.initialStatus')} htmlFor="document-confirm" name="confirm"><label className="switch-row" htmlFor="document-confirm"><input id="document-confirm" type="checkbox" checked={form.confirm} onChange={(event) => setForm({ ...form, confirm: event.target.checked })} /><span>{t('sales.confirmOnSave')}</span></label></Field>
@@ -229,26 +254,27 @@ function CreateDocumentForm({ onCancel, onSaved }: { onCancel: () => void; onSav
       <div className="line-product"><label htmlFor={`line-product-${index}`}>{t('sales.product')}</label><FieldControl htmlFor={`line-product-${index}`} name={`lines[${index}].productId`}><select id={`line-product-${index}`} value={line.productId} onChange={(event) => chooseProduct(index, event.target.value)}><option value="">{t('sales.freeLine')}</option>{products.map((product) => <option key={product.id} value={product.id}>{product.code} · {product.name}</option>)}</select></FieldControl></div>
       <div className="line-description"><label htmlFor={`line-description-${index}`}>{t('sales.lineDescription')}</label><FieldControl htmlFor={`line-description-${index}`} name={`lines[${index}].description`}><input id={`line-description-${index}`} value={line.description} onChange={(event) => updateLine(index, 'description', event.target.value)} required /></FieldControl></div>
       <div><label htmlFor={`line-quantity-${index}`}>{t('sales.quantity')}</label><FieldControl htmlFor={`line-quantity-${index}`} name={`lines[${index}].quantity`}><input id={`line-quantity-${index}`} type="number" min="0.000001" step="0.000001" value={line.quantity} onChange={(event) => updateLine(index, 'quantity', event.target.value)} required /></FieldControl></div>
-      <div><label htmlFor={`line-price-${index}`}>{t('sales.price')}</label><FieldControl htmlFor={`line-price-${index}`} name={`lines[${index}].unitPrice`}><input id={`line-price-${index}`} type="number" min="0" step="0.0001" value={line.unitPrice} onChange={(event) => updateLine(index, 'unitPrice', event.target.value)} required /></FieldControl></div>
+      <div><label htmlFor={`line-price-${index}`}>{t('sales.price')}</label><FieldControl htmlFor={`line-price-${index}`} name={`lines[${index}].unitPrice`}><input id={`line-price-${index}`} type="number" min={form.type === 'RECTIFYING_INVOICE' && fiscal.rectificationType === 'DIFFERENCES' && !line.productId ? undefined : '0'} step="0.0001" value={line.unitPrice} onChange={(event) => updateLine(index, 'unitPrice', event.target.value)} required /></FieldControl></div>
       <div><label htmlFor={`line-discount-${index}`}>{t('sales.discount')}</label><FieldControl htmlFor={`line-discount-${index}`} name={`lines[${index}].discountPercentage`}><input id={`line-discount-${index}`} type="number" min="0" max="100" step="0.01" value={line.discountPercentage} onChange={(event) => updateLine(index, 'discountPercentage', event.target.value)} /></FieldControl></div>
       <div><label htmlFor={`line-tax-${index}`}>{t('sales.tax')}</label><FieldControl htmlFor={`line-tax-${index}`} name={`lines[${index}].taxPercentage`}><input id={`line-tax-${index}`} type="number" min="0" max="100" step="0.01" value={line.taxPercentage} onChange={(event) => updateLine(index, 'taxPercentage', event.target.value)} /></FieldControl></div>
       <button className="icon-button line-remove" type="button" disabled={lines.length === 1} onClick={() => setLines((current) => current.filter((_, lineIndex) => lineIndex !== index))} aria-label={t('sales.deleteLine', { number: index + 1 })}><Trash2 size={16} /></button>
     </div>)}</div>
     <div className="document-footer-form"><Field label={t('sales.notes')} htmlFor="document-notes" name="notes"><textarea id="document-notes" rows={3} value={form.notes} onChange={(event) => setForm({ ...form, notes: event.target.value })} /></Field><div className="totals-card"><span><small>{t('sales.net')}</small><strong>{formatCurrency(totals.net, form.currency, locale)}</strong></span><span><small>{t('catalog.tax')}</small><strong>{formatCurrency(totals.tax, form.currency, locale)}</strong></span><span className="grand-total"><small>{t('sales.total')}</small><strong>{formatCurrency(totals.total, form.currency, locale)}</strong></span></div></div>
     {risk && risk.level !== 'OK' && <CreditRiskNotice risk={risk} />}
-    {error && <div className="form-error" role="alert">{error}</div>}<FormActions onCancel={onCancel} saving={saving} submitLabel={t('sales.createDocument')} />
+    {error && <div className="form-error" role="alert">{error}</div>}<FormActions onCancel={onCancel} saving={saving || !!waiting} submitLabel={t('sales.createDocument')} />
   </FormErrors></form>
 }
 
 type DocumentAction = 'convert' | 'paid' | 'confirm'
 
-function DocumentDetail({ document, onAction, onDownload }: { document: CommercialDocument; onAction: (action: DocumentAction, document: CommercialDocument) => void; onDownload: (document: CommercialDocument) => void }) {
+function DocumentDetail({ series, document, onAction, onDownload, onUpdated }: { onUpdated: (doc: CommercialDocument) => void; series: DocumentSeries[]; document: CommercialDocument; onAction: (action: DocumentAction, document: CommercialDocument, bankId?: string) => void; onDownload: (document: CommercialDocument) => void }) {
   const { language, locale, t } = useTranslation()
   const c = (es: string, en: string) => (language === 'es' ? es : en)
-  const { hasRole } = useAuth()
+  const { hasRole, hasPermission } = useAuth()
+  const [editingFiscal, setEditingFiscal] = useState(false)
   // Only owners and administrators can open Conexiones to enable a provider.
   const configureLink = hasRole('OWNER') || hasRole('ADMIN') ? <Link to="/conexiones">{c('Configurar en Conexiones', 'Set up in Connections')}</Link> : undefined
-  const convertible = document.status === 'CONFIRMED' && (document.type === 'QUOTE' || document.type === 'DELIVERY_NOTE')
+  const convertible = document.status === 'CONFIRMED' && (document.type === 'QUOTE' || document.type === 'DELIVERY_NOTE' || document.type === 'SALES_ORDER')
   const payable = document.type === 'INVOICE' && document.paymentStatus !== 'PAID'
   // Solo se imprime lo que es una factura. Un presupuesto o un albarán tienen su propio formato y
   // no llevan ni QR ni leyenda; imprimirlos con esta hoja sería llamarlos factura.
@@ -257,14 +283,27 @@ function DocumentDetail({ document, onAction, onDownload }: { document: Commerci
   const downloadable = printable || document.type === 'DELIVERY_NOTE' || document.type === 'SALES_ORDER'
   // A draft saved without "confirm on save" is confirmed (or, for an invoice, issued) from here.
   const confirmable = document.status === 'DRAFT' && document.type !== 'QUOTE'
+  const source = seriesOf(series, document)
+  const invoices = series.filter(item => item.active && item.documentType === 'INVOICE')
+  const target = printable ? source : invoices.find(item => item.id === source?.options?.nextSchemeId) ?? invoices.find(item => item.defaultScheme)
+  const { bankId, control, waiting } = useBank(
+    ((confirmable && printable) || (convertible && document.type !== 'QUOTE')) && target?.options?.electronicInvoice !== false,
+    printable || target?.options?.sameDateAsSource ? document.issueDate : localIsoDate(), document.collectionBankId)
   return <div className="document-detail">
     <div className="detail-summary"><div><small>{t('sales.customer')}</small><strong>{document.customerName}</strong><span>{document.customerCode}{document.salespersonName ? ` · ${language === 'es' ? 'Comercial' : 'Salesperson'}: ${document.salespersonName}` : ''}</span></div><div><small>{t('sales.issue')}</small><strong>{formatDate(document.issueDate, locale)}</strong><span>{t('sales.due', { date: formatDate(document.dueDate, locale) })}</span></div><div><small>{t('sales.status')}</small><StatusBadge tone={statusTone(document.status)}>{t(documentStatusKey[document.status])}</StatusBadge><span>{t(paymentStatusKey[document.paymentStatus])}</span></div><div><small>{t('sales.total')}</small><strong className="detail-total">{formatCurrency(document.totalAmount, document.currency, locale)}</strong><span>{document.currency}</span></div></div>
     <div className="table-scroll detail-lines"><table><TableCaption es="Líneas del documento" en="Document lines" /><thead><tr><th>#</th><th>{t('sales.lineDescription')}</th><th className="align-right">{t('sales.quantity')}</th><th className="align-right">{t('sales.price')}</th><th className="align-right">{t('sales.discount')}</th><th className="align-right">{t('sales.total')}</th></tr></thead><tbody>{document.lines.map((line) => <tr key={line.id || line.order}><td>{line.order}</td><td><strong>{line.description}</strong>{line.productCode && <small>{line.productCode}</small>}</td><td className="align-right">{formatNumber(line.quantity, locale, 6)}</td><td className="align-right">{formatCurrency(line.unitPrice, document.currency, locale)}</td><td className="align-right">{formatNumber(line.discountPercentage, locale, 4)} %</td><td className="align-right"><strong>{formatCurrency(line.totalAmount, document.currency, locale)}</strong></td></tr>)}</tbody></table></div>
     <div className="detail-totals"><span>{t('sales.net')} <strong>{formatCurrency(document.netAmount, document.currency, locale)}</strong></span><span>{t('catalog.tax')} <strong>{formatCurrency(document.taxAmount, document.currency, locale)}</strong></span><span>{t('sales.total')} <strong>{formatCurrency(document.totalAmount, document.currency, locale)}</strong></span></div>
     {printable && <DocumentEmail id={document.id} disabled={document.status === 'DRAFT'} />}
-    {document.type === 'INVOICE' || document.type === 'RECTIFYING_INVOICE' ? <VerifactuBlock documentId={document.id} configureLink={configureLink} /> : null}
-    {document.type === 'INVOICE' && document.status !== 'DRAFT' && <FiscalDelivery sourceId={document.id} provider="B2B" configureLink={configureLink} />}
-    {(confirmable || convertible || payable || downloadable) && <div className="modal-action-strip">{confirmable && <button type="button" className="button button-primary" onClick={() => onAction('confirm', document)}><CheckCircle2 size={17} />{t(printable ? 'sales.issueInvoice' : 'sales.confirmDocument')}</button>}{convertible && <button type="button" className="button button-primary" onClick={() => onAction('convert', document)}>{t('sales.convertNext')} <ArrowRight size={17} /></button>}{payable && <button type="button" className="button button-secondary" onClick={() => onAction('paid', document)}><CheckCircle2 size={17} />{t('sales.markPaid')}</button>}{downloadable && <button type="button" className="button button-ghost" onClick={() => onDownload(document)}><Download size={17} />{printable ? c('Descargar la factura', 'Download the invoice') : c('Descargar el PDF', 'Download the PDF')}</button>}</div>}
+    {printable && <div className="fiscal-summary">
+      <strong>{c('Tipo fiscal', 'Fiscal type')} · {document.invoiceKind ?? 'F1'} {document.rectifiedNumber && ' · Original ' + document.rectifiedNumber}</strong>
+      {confirmable && !editingFiscal && hasPermission?.('documents:write') && <button type="button" className="button button-secondary" onClick={() => setEditingFiscal(true)}>{c('Editar datos fiscales', 'Edit fiscal data')}</button>}
+    </div>}
+    {editingFiscal && <DraftFiscal document={document} cancel={() => setEditingFiscal(false)} saved={doc => { setEditingFiscal(false); onUpdated(doc) }} />}
+    {control}
+    {printable && !confirmable && <InvoiceStatus id={document.id} legacy={document.type === 'INVOICE' && <FiscalDelivery sourceId={document.id} provider="B2B" configureLink={configureLink} />}>
+      <VerifactuBlock documentId={document.id} configureLink={configureLink} />
+    </InvoiceStatus>}
+    {!editingFiscal && (confirmable || convertible || payable || downloadable) && <div className="modal-action-strip">{confirmable && <button type="button" className="button button-primary" disabled={waiting} onClick={() => onAction('confirm', document, bankId)}><CheckCircle2 size={17} />{t(printable ? 'sales.issueInvoice' : 'sales.confirmDocument')}</button>}{convertible && <button type="button" className="button button-primary" disabled={waiting} onClick={() => onAction('convert', document, bankId)}>{t('sales.convertNext')} <ArrowRight size={17} /></button>}{payable && <button type="button" className="button button-secondary" onClick={() => onAction('paid', document)}><CheckCircle2 size={17} />{t('sales.markPaid')}</button>}{downloadable && <button type="button" className="button button-ghost" onClick={() => onDownload(document)}><Download size={17} />{printable ? c('Descargar la factura', 'Download the invoice') : c('Descargar el PDF', 'Download the PDF')}</button>}</div>}
   </div>
 }
 
@@ -322,7 +361,7 @@ function seriesOf(series: DocumentSeries[], document: CommercialDocument) {
  */
 function overdueDays(series: DocumentSeries[], document: CommercialDocument) {
   const limit = seriesOf(series, document)?.options?.remindAfterDays ?? 0
-  if (limit <= 0 || document.status !== 'CONFIRMED' || !(document.type === 'QUOTE' || document.type === 'DELIVERY_NOTE')) return 0
+  if (limit <= 0 || document.status !== 'CONFIRMED' || !(document.type === 'QUOTE' || document.type === 'DELIVERY_NOTE' || document.type === 'SALES_ORDER')) return 0
   const days = Math.floor((Date.now() - new Date(`${document.issueDate}T00:00:00`).getTime()) / 86_400_000)
   return days > limit ? days : 0
 }

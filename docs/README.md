@@ -30,3 +30,5 @@ Handoff completo para asistentes: [AGENTS — estado del 10-10-2026](AGENTS-HAND
 La carpeta `reference/` contiene material de descubrimiento. Ese material ayuda a entender el ERP legado, pero no sustituye requisitos validados con usuarios ni constituye una orden de copiar código, datos o estructuras privadas.
 
 Desde agosto de 2026, el producto se dirige a pymes de distintos sectores. El material legado se usa solo como contexto histórico y no define el núcleo funcional.
+
+[Facturación electrónica por empresa y serie](38-facturacion-proveedores.md) · V19 de ventas, AEAT directa, Verifacti y B2Brouter en pruebas, bancos y seguimiento. Pendiente de validación con cuentas externas.

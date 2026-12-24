@@ -59,8 +59,16 @@ class MandatoryEnrollmentTest {
                 .contentType(MediaType.APPLICATION_JSON).body(Map.of("password",password,"code",codes.get(1)))
                 .retrieve().toBodilessEntity()).isInstanceOfSatisfying(HttpClientErrorException.class,
                         ex -> assertThat(ex.getStatusCode().value()).isEqualTo(422));
+        assertThatThrownBy(() -> client.post().uri("/auth/renew").headers(h->h.setBearerAuth(token))
+                .retrieve().toBodilessEntity()).isInstanceOf(HttpClientErrorException.class);
+        String renewed=client.post().uri("/auth/renew").headers(h->h.setBearerAuth(full))
+                .retrieve().body(LoginResponse.class).accessToken();
+        assertThat(client.get().uri("/users").headers(h->h.setBearerAuth(renewed))
+                .retrieve().toBodilessEntity().getStatusCode().value()).isEqualTo(200);
         client.post().uri("/auth/logout").headers(h->h.setBearerAuth(full)).retrieve().toBodilessEntity();
         assertThatThrownBy(() -> client.get().uri("/users").headers(h->h.setBearerAuth(full))
+                .retrieve().toBodilessEntity()).isInstanceOf(HttpClientErrorException.Unauthorized.class);
+        assertThatThrownBy(() -> client.get().uri("/users").headers(h->h.setBearerAuth(renewed))
                 .retrieve().toBodilessEntity()).isInstanceOf(HttpClientErrorException.Unauthorized.class);
     }
 }

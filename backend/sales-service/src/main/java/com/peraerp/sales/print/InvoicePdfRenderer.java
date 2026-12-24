@@ -403,7 +403,7 @@ public class InvoicePdfRenderer {
         }
         // La huella va también en texto, no solo dentro del QR: si el código se borra o se fotocopia
         // mal, el cotejo sigue siendo posible a mano.
-        canvas.text(bold, 7f, LEFT, FOOTER_TOP - 10f, "Huella del registro Veri*Factu");
+        canvas.text(bold, 7f, LEFT, FOOTER_TOP - 10f, content.verifactu().fingerprint().matches("[A-Fa-f0-9]{64}") ? "Huella del registro Veri*Factu" : "Referencia del proveedor fiscal");
         canvas.text(regular, 6.5f, LEFT, FOOTER_TOP - 19f, content.verifactu().fingerprint());
         canvas.text(regular, 6.5f, LEFT, FOOTER_TOP - 28f,
                 "Cotejo en " + content.verifactu().validationUrl());

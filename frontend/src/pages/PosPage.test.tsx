@@ -69,3 +69,24 @@ it('lists the tills, opens the selling screen and charges a scanned ticket in ca
   expect(body.lines).toEqual([{ productId: 'p1', quantity: 2, unitPrice: null, discountPercent: null }, { productId: 'p2', quantity: 1, unitPrice: null, discountPercent: null }])
   expect(body.clientReference).toEqual(expect.any(String))
 })
+
+it('brings back the unfinished ticket after a reload or a new sign-in, but not one from a closed shift', async () => {
+  const first = view()
+  fireEvent.click(await screen.findByText('Entrar a vender'))
+  fireEvent.click(await screen.findByText('Barra de pan'))
+  await waitFor(() => expect(localStorage.getItem('pera.pos.current.r1')).toContain('PAN-BAR'))
+  const reference = JSON.parse(localStorage.getItem('pera.pos.current.r1')!).clientReference
+  first.unmount()
+
+  const second = view()
+  fireEvent.click(await screen.findByText('Entrar a vender'))
+  const ticket = await screen.findByRole('region', { name: 'Ticket actual' })
+  expect(within(ticket).getByText('Barra de pan')).toBeInTheDocument()
+  expect(JSON.parse(localStorage.getItem('pera.pos.current.r1')!).clientReference).toBe(reference)
+  second.unmount()
+
+  localStorage.setItem('pera.pos.current.r1', JSON.stringify({ ...JSON.parse(localStorage.getItem('pera.pos.current.r1')!), sessionId: 'old' }))
+  view()
+  fireEvent.click(await screen.findByText('Entrar a vender'))
+  expect(within(await screen.findByRole('region', { name: 'Ticket actual' })).queryByText('Barra de pan')).not.toBeInTheDocument()
+})

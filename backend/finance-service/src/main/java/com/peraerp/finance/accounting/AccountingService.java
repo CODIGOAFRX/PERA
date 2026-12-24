@@ -157,26 +157,25 @@ public class AccountingService {
     }
 
     private AccountingInboxResponse toInboxResponse(AccountingInboxItem item, Map<String, AccountingAccount> defaults) {
-        boolean creditNote = "RECTIFYING_INVOICE".equals(item.getSourceType());
         AccountingAccount customer = requiredDefault(defaults, "430000");
         AccountingAccount salesAccount = requiredDefault(defaults, "700000");
         AccountingAccount taxAccount = requiredDefault(defaults, "477000");
         List<AccountingInboxResponse.SuggestedLine> lines = new ArrayList<>();
-        lines.add(suggestion(creditNote ? salesAccount : customer,
-                creditNote ? item.getNetAmount() : item.getTotalAmount(), BigDecimal.ZERO));
-        if (creditNote && item.getTaxAmount().signum() != 0) {
-            lines.add(suggestion(taxAccount, item.getTaxAmount(), BigDecimal.ZERO));
-        }
-        if (creditNote) {
-            lines.add(suggestion(customer, BigDecimal.ZERO, item.getTotalAmount()));
-        } else {
-            lines.add(suggestion(salesAccount, BigDecimal.ZERO, item.getNetAmount()));
-            if (item.getTaxAmount().signum() != 0) lines.add(suggestion(taxAccount, BigDecimal.ZERO, item.getTaxAmount()));
-        }
+        // El lado lo decide el signo, no el tipo: un abono llega en negativo y una rectificativa al alza, en positivo.
+        // Un importe negativo pasa al otro lado, porque el Debe y el Haber no admiten negativos.
+        lines.add(onDebit(customer, item.getTotalAmount()));
+        lines.add(onDebit(salesAccount, item.getNetAmount().negate()));
+        if (item.getTaxAmount().signum() != 0) lines.add(onDebit(taxAccount, item.getTaxAmount().negate()));
         return new AccountingInboxResponse(item.getId(), item.getSourceType(), item.getSourceId(),
                 item.getSourceNumber(), item.getSourceDate(), item.getSourceStatus(), item.isIssued(),
                 item.getCounterpartyCode(), item.getCounterpartyName(), item.getCurrency(), item.getNetAmount(),
                 item.getTaxAmount(), item.getTotalAmount(), List.copyOf(lines));
+    }
+
+    /** Al Debe si es positivo; al Haber, sin signo, si es negativo. */
+    private static AccountingInboxResponse.SuggestedLine onDebit(AccountingAccount account, BigDecimal amount) {
+        return amount.signum() < 0 ? suggestion(account, BigDecimal.ZERO, amount.negate())
+                : suggestion(account, amount, BigDecimal.ZERO);
     }
 
     private static AccountingInboxResponse.SuggestedLine suggestion(AccountingAccount account,

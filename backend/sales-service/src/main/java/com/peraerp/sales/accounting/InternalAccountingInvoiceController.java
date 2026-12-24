@@ -1,8 +1,10 @@
 package com.peraerp.sales.accounting;
 
+import com.peraerp.sales.document.CommercialDocument;
 import com.peraerp.sales.document.CommercialDocumentRepository;
 import com.peraerp.sales.document.DocumentStatus;
 import com.peraerp.sales.document.DocumentType;
+import com.peraerp.sales.verifactu.domain.RectificationType;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.transaction.annotation.Transactional;
@@ -42,6 +44,11 @@ public class InternalAccountingInvoiceController {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Clave interna no válida.");
         }
         return documents.findAllByCompanyIdAndTypeInAndStatusInOrderByIssueDateDesc(companyId, INVOICE_TYPES,
-                VISIBLE_STATUSES).stream().map(AccountingInvoiceSnapshot::from).toList();
+                VISIBLE_STATUSES).stream().map(document -> AccountingInvoiceSnapshot.from(document, replacedBy(document))).toList();
+    }
+
+    private CommercialDocument replacedBy(CommercialDocument document) {
+        return document.getRectificationType() != RectificationType.SUBSTITUTION ? null
+                : documents.findByIdAndCompanyId(document.getRectifiedDocumentId(), document.getCompanyId()).orElse(null);
     }
 }

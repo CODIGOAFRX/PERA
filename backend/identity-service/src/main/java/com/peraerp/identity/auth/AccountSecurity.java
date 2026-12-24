@@ -22,9 +22,12 @@ public class AccountSecurity {
     private final LoginAttemptLimiter limiter;
     private final HttpServletRequest request;
     private final boolean required;
+    private final java.time.Duration maximum;
 
     AccountSecurity(JdbcTemplate db, FactorKeys keys, PasswordEncoder encoder, LoginAttemptLimiter limiter,
-                    HttpServletRequest request, @Value("${PERA_MFA_REQUIRED:false}") boolean required) {
+                    HttpServletRequest request, @Value("${PERA_MFA_REQUIRED:false}") boolean required,
+                    @Value("${PERA_SESSION_MAX:PT12H}") java.time.Duration maximum) {
+        this.maximum=maximum;
         this.db=db;
         this.keys=keys;
         this.encoder=encoder;
@@ -65,6 +68,18 @@ public class AccountSecurity {
         db.update("INSERT INTO login_sessions(id,user_id,company_id,device,expires_at) VALUES(?,?,?,?,?)",
                 id,user,company,browser+" · "+os,Timestamp.from(expires));
         return id;
+    }
+
+    /**
+     * Alarga una sesión abierta sin pasar del máximo desde que se entró: llegado ahí deja de crecer y hay que volver
+     * a identificarse. Devuelve la caducidad que queda, o vacío si la sesión ya no existe.
+     */
+    Optional<Instant> extend(UUID session, UUID user, UUID company, Instant expires) {
+        return db.query("""
+            UPDATE login_sessions SET expires_at=GREATEST(expires_at,LEAST(?,created_at+make_interval(secs=>?))),last_seen=now()
+            WHERE id=? AND user_id=? AND company_id=? AND expires_at>now()
+            RETURNING expires_at
+            """,(r,n)->r.getTimestamp(1).toInstant(),Timestamp.from(expires),(double)maximum.toSeconds(),session,user,company).stream().findFirst();
     }
 
     public boolean valid(Jwt jwt) {

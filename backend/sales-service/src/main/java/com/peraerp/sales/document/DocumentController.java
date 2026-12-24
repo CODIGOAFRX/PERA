@@ -34,13 +34,17 @@ public class DocumentController {
         return service.previewCreditRisk(customerId, amount, currency, date);
     }
     @PostMapping @ResponseStatus(HttpStatus.CREATED) DocumentResponse create(@Valid @RequestBody CreateDocumentRequest request,
-                                                                              @RequestParam(defaultValue = "false") boolean riskAcknowledged) { return service.create(request, riskAcknowledged); }
+                                                                              @RequestParam(defaultValue = "false") boolean riskAcknowledged, @RequestParam(required=false) UUID bankId) { return service.create(request, riskAcknowledged, bankId); }
     @PostMapping("/{id}/convert") @ResponseStatus(HttpStatus.CREATED) DocumentResponse convert(@PathVariable UUID id,
-                                                                                            @RequestParam(defaultValue = "false") boolean riskAcknowledged) { return service.convert(id, riskAcknowledged); }
+                                                                                            @RequestParam(defaultValue = "false") boolean riskAcknowledged, @RequestParam(required=false) UUID bankId) { return service.convert(id, riskAcknowledged, bankId); }
     @PostMapping("/{id}/confirm") DocumentResponse confirm(@PathVariable UUID id,
-                                                           @RequestParam(defaultValue = "false") boolean riskAcknowledged) { return service.confirmDraft(id, riskAcknowledged); }
+                                                           @RequestParam(defaultValue = "false") boolean riskAcknowledged, @RequestParam(required=false) UUID bankId) { return service.confirmDraft(id, riskAcknowledged, bankId); }
     /** Comercial del documento; {@code salespersonId} nulo lo quita. */
     public record SalespersonRequest(UUID salespersonId) {}
+    @PutMapping("/{id}/fiscal")
+    DocumentResponse fiscal(@PathVariable UUID id, @Valid @RequestBody InvoiceFiscalRequest request) {
+        return service.updateFiscal(id, request);
+    }
     @PutMapping("/{id}/salesperson") DocumentResponse salesperson(@PathVariable UUID id, @RequestBody SalespersonRequest request) {
         commissions.requireNotSettled(id);
         return service.changeSalesperson(id, request.salespersonId());

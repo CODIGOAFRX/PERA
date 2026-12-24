@@ -13,11 +13,11 @@ import com.peraerp.sales.config.CurrentCompanyProvider;
 import com.peraerp.sales.document.CommercialDocument;
 import com.peraerp.sales.document.CommercialDocumentRepository;
 import com.peraerp.sales.document.DocumentLine;
-import com.peraerp.sales.document.DocumentType;
 import com.peraerp.sales.document.MonetaryRounding;
 import com.peraerp.sales.document.PaymentStatus;
 import com.peraerp.sales.masterdata.SalesMasterDataService;
 import com.peraerp.sales.masterdata.SalespersonSnapshot;
+import com.peraerp.sales.verifactu.domain.RectificationType;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.TypedQuery;
@@ -123,7 +123,7 @@ public class CommissionService {
 
     /**
      * Recalcula las comisiones de las facturas del periodo, de un comercial o de todos. Las rectificativas
-     * restan. Las ya liquidadas no se tocan.
+     * suman o restan solo lo que cambian. Las ya liquidadas no se tocan.
      */
     @Transactional
     public CalculateResponse calculate(CalculateRequest request) {
@@ -156,12 +156,13 @@ public class CommissionService {
                     id -> rules.findAllByCompanyIdAndSalespersonIdAndActiveTrue(companyId, id));
             BigDecimal defaultPercentage = defaults.computeIfAbsent(salespersonId, this::defaultPercentage);
             List<SalesCommissionLine> lines = new ArrayList<>();
-            for (DocumentLine line : invoice.getLines()) {
-                UUID group = line.getProductId() == null ? null
-                        : groups.computeIfAbsent(line.getProductId(), masterData::productGroupOf);
-                lines.add(CommissionCalculator.calculate(new CommissionCalculator.Line(line.getLineOrder(),
-                        line.getDescription(), baseAmount(invoice, line), line.getProductId(), group),
-                        applicable, defaultPercentage));
+            CommercialDocument replaced = invoice.getRectificationType() != RectificationType.SUBSTITUTION ? null
+                    : documents.findByIdAndCompanyId(invoice.getRectifiedDocumentId(), companyId).orElse(null);
+            for (BaseLine line : baseLines(invoice, replaced)) {
+                UUID group = line.productId() == null ? null
+                        : groups.computeIfAbsent(line.productId(), masterData::productGroupOf);
+                lines.add(CommissionCalculator.calculate(new CommissionCalculator.Line(line.order(),
+                        line.description(), line.amount(), line.productId(), group), applicable, defaultPercentage));
             }
             commission.recalculate(salespersonId, invoice.getSalespersonName(), lines, now);
             commissions.save(commission);
@@ -177,11 +178,34 @@ public class CommissionService {
         return salesperson.commissionPercentage();
     }
 
-    /** Neto de la línea en moneda base; las rectificativas, en negativo porque corrigen una venta. */
+    record BaseLine(int order, String description, BigDecimal amount, UUID productId) {}
+
+    /**
+     * Líneas que comisionan. Una rectificativa por diferencias ya trae el signo de la variación: un abono viene
+     * en negativo. Una por sustitución trae los importes completos, así que se descuentan los de la factura que
+     * sustituye; si no, la venta comisionaría dos veces.
+     */
+    static List<BaseLine> baseLines(CommercialDocument invoice, CommercialDocument replaced) {
+        List<BaseLine> result = new ArrayList<>();
+        for (DocumentLine line : invoice.getLines()) {
+            result.add(new BaseLine(line.getLineOrder(), line.getDescription(), baseAmount(invoice, line), line.getProductId()));
+        }
+        if (replaced != null) {
+            int offset = invoice.getLines().size();
+            for (DocumentLine line : replaced.getLines()) {
+                result.add(new BaseLine(offset + line.getLineOrder(),
+                        "Sustituida en " + replaced.getDocumentNumber() + " · " + line.getDescription(),
+                        baseAmount(replaced, line).negate(), line.getProductId()));
+            }
+        }
+        return result;
+    }
+
+    /** Neto de la línea en moneda base, con el signo del documento. */
     private static BigDecimal baseAmount(CommercialDocument invoice, DocumentLine line) {
         BigDecimal rate = invoice.getExchangeRate() == null ? BigDecimal.ONE : invoice.getExchangeRate();
         BigDecimal amount = MonetaryRounding.round(line.getNetAmount().multiply(rate));
-        return invoice.getType() == DocumentType.RECTIFYING_INVOICE ? amount.negate() : amount;
+        return invoice.isLegacyCreditNote() ? amount.negate() : amount;
     }
 
     // --- consulta y liquidación

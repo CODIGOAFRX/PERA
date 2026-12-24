@@ -28,6 +28,8 @@ import java.util.UUID;
 @Service
 public class VerifactuSettingsService {
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.peraerp.sales.integration.InvoiceRouting routing;
     private final VerifactuSettingsRepository repository;
     private final CurrentCompanyProvider companyProvider;
     private final String softwareName;
@@ -69,13 +71,23 @@ public class VerifactuSettingsService {
         UUID companyId = companyProvider.requireCompanyId();
         validate(request);
 
+        var policy = routing == null ? null : routing.options(companyId,true,true);
         VerifactuSettings settings = repository.findByCompanyId(companyId)
                 .orElseGet(() -> new VerifactuSettings(companyId, request.issuerTaxId(),
                         request.issuerLegalName(), softwareName, softwareId, softwareVersion, developerTaxId));
 
+        if(policy!=null) {
+            if(request.environment()==VerifactuEnvironment.PRODUCTION && (!policy.provider().equals("AEAT") || !policy.automatic()))
+                throw new BusinessRuleException("Antes de activar producción selecciona AEAT directa y remisión automática.");
+            if(settings.getEnvironment()!=request.environment() || !request.issuerTaxId().trim().equalsIgnoreCase(settings.getIssuerTaxId()))
+                routing.requireSettled(companyId);
+        }
         settings.configure(request.enabled(), request.mode(), request.environment(),
                 request.issuerTaxId().trim().toUpperCase(Locale.ROOT), request.issuerLegalName().trim(),
                 request.defaultRegimeKey(), request.defaultOperationQualification(), request.timeZone());
+        if (Boolean.TRUE.equals(request.testIssuerAsProducer()) && request.environment()!=VerifactuEnvironment.TEST)
+            throw new BusinessRuleException("No puedes trasladar la identidad de pruebas a producción.");
+        if (request.testIssuerAsProducer()!=null) settings.useTestIssuer(request.testIssuerAsProducer());
         settings.syncSoftwareIdentity(softwareName, softwareId, softwareVersion, developerTaxId);
 
         return VerifactuSettingsResponse.from(repository.save(settings), softwareName, softwareId,
@@ -119,6 +131,6 @@ public class VerifactuSettingsService {
         return new VerifactuSettingsResponse(false, false, VerifactuMode.VERIFACTU,
                 VerifactuEnvironment.TEST, "", "", "01", "S1", "Europe/Madrid",
                 VerifactuEnvironment.TEST.qrValidationUrl(),
-                softwareName, softwareId, softwareVersion, developerTaxId);
+                softwareName, softwareId, softwareVersion, developerTaxId, false);
     }
 }

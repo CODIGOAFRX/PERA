@@ -11,7 +11,8 @@ import java.util.Map;
  *
  * @param enabled             Veri*Factu activado en la empresa
  * @param connectionConfigured hay certificado guardado
- * @param connectionActive    la conexión está activada y, por tanto, se remite automáticamente
+ * @param connectionActive    la conexión está activada
+ * @param automatic           habilita la remisión automática
  * @param nextSendAt          a partir de cuándo se puede remitir (tiempo de espera de la AEAT o reintento)
  * @param failures            envíos fallidos seguidos; con cada uno se espacia más el siguiente intento
  * @param lastError           motivo del último envío fallido
@@ -22,6 +23,7 @@ public record VerifactuRemissionSummary(
         VerifactuEnvironment environment,
         boolean connectionConfigured,
         boolean connectionActive,
+        boolean automatic,
         Instant nextSendAt,
         Instant lastSentAt,
         int failures,

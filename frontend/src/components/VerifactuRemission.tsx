@@ -74,6 +74,9 @@ export function VerifactuRemission({ record, configureLink, onChanged }: { recor
     if (record.state === 'ACCEPTED_WITH_ERRORS') return c('La AEAT lo ha admitido, pero señala un defecto que conviene corregir con una subsanación.', 'AEAT admitted it but flags a defect that should be corrected.')
     if (record.state === 'REJECTED') return c('La AEAT no lo ha admitido. Hay que corregir el motivo y subsanar el registro; PERA no lo reenvía tal cual.', 'AEAT did not admit it. The cause must be fixed and the record corrected; PERA does not resend it unchanged.')
     if (summary && !summary.connectionActive) return <>{c('La remisión a la AEAT no está activada: el registro espera hasta que se active.', 'AEAT submission is not enabled: the record waits until it is.')} {configureLink}</>
+    if (summary?.automatic === false) return record.state === 'SENT'
+      ? c('Envío manual sin confirmar. Comprueba el estado antes de reintentar.', 'Unconfirmed manual submission. Check the status before retrying.')
+      : c('Envío manual. El QR ya está generado, pero el registro sigue pendiente de remisión.', 'Manual submission. The QR is ready but the record is still pending.')
     if (record.state === 'SENT') return c('Remitido sin respuesta confirmada. PERA lo vuelve a remitir en unos minutos y la AEAT contesta con el estado que tenga, sin duplicarlo.', 'Submitted without a confirmed answer. PERA resubmits it in a few minutes and AEAT answers with its current state, without duplicating it.')
     return summary?.nextSendAt && new Date(summary.nextSendAt) > new Date()
       ? c(`Se remitirá automáticamente a partir de ${formatDateTime(summary.nextSendAt, locale)}, cuando termine el tiempo de espera de la AEAT.`, `It will be submitted automatically from ${formatDateTime(summary.nextSendAt, locale)}, once the AEAT waiting time ends.`)

@@ -307,6 +307,7 @@ export interface VerifactuRecord {
 
 /** Situación de la remisión automática a la AEAT de la empresa. */
 export interface VerifactuRemissionSummary {
+  automatic?: boolean
   enabled: boolean
   environment: 'TEST' | 'PRODUCTION'
   connectionConfigured: boolean
@@ -352,6 +353,7 @@ export interface DocumentLine {
 }
 
 export interface CommercialDocument {
+  collectionBankId?: string | null
   id: string
   number: string
   type: DocumentType
@@ -392,6 +394,9 @@ export interface CommercialDocument {
 }
 
 export interface CreateDocumentInput {
+  invoiceKind?: InvoiceKind
+  rectificationType?: RectificationType | null
+  rectifiedDocumentId?: string | null
   /** Si se omite, el comercial de la ficha del cliente. */
   salespersonId?: string | null
   /** Serie del documento; si se omite, la principal del tipo. */

@@ -67,6 +67,22 @@ export function decodeAccessToken(token: string | null): AuthIdentity | null {
   }
 }
 
+/** Margen de inactividad tras el que la sesión deja de renovarse sola y caduca a su hora. */
+const IDLE_LIMIT = 15 * 60_000
+
+function tokenTimes(token: string | null) {
+  try {
+    const payload = JSON.parse(atob(token!.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))) as { iat?: number; exp?: number }
+    return typeof payload.iat === 'number' && typeof payload.exp === 'number' ? { iat: payload.iat * 1000, exp: payload.exp * 1000 } : null
+  } catch { return null }
+}
+
+/** Toca renovar cuando ha pasado la mitad de la vida del token y alguien sigue trabajando. */
+export function shouldRenew(token: string | null, lastActivity: number, now = Date.now()) {
+  const times = tokenTimes(token)
+  return times !== null && now < times.exp && now > (times.iat + times.exp) / 2 && now - lastActivity < IDLE_LIMIT
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [identity, setIdentity] = useState<AuthIdentity | null>(() => decodeAccessToken(getStoredToken()))
   const [company, setCompany] = useState<CompanyOption | null>(readCompany)
@@ -96,10 +112,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!identity) return
-    const check = () => { void apiFetch('/api/v1/auth/session').catch(() => {}) }
-    check()
-    const timer = window.setInterval(check, 60000)
-    return () => window.clearInterval(timer)
+    let lastActivity = Date.now()
+    const active = () => { lastActivity = Date.now() }
+    const check = async () => {
+      const token = getStoredToken()
+      try {
+        if (DEMO_MODE || identity.enrollOnly || !shouldRenew(token, lastActivity)) { await apiFetch('/api/v1/auth/session'); return }
+        // Quien está cobrando o escribiendo una factura no debe quedarse fuera a mitad de faena.
+        const renewed = (await apiFetch<LoginResponse>('/api/v1/auth/renew', { method: 'POST' })).accessToken
+        const next = decodeAccessToken(renewed ?? null)
+        if (!renewed || !next || getStoredToken() !== token) return
+        storeToken(renewed)
+        if (JSON.stringify(next) !== JSON.stringify(identity)) setIdentity(next)
+      } catch { /* sin red se reintenta; una sesión cerrada la trata apiFetch */ }
+    }
+    void check()
+    const timer = window.setInterval(() => void check(), 60000)
+    window.addEventListener('pointerdown', active)
+    window.addEventListener('keydown', active)
+    return () => {
+      window.clearInterval(timer)
+      window.removeEventListener('pointerdown', active)
+      window.removeEventListener('keydown', active)
+    }
   }, [identity])
 
   useEffect(() => {

@@ -26,10 +26,11 @@ public record SeriesOptions(
         @Schema(description = "Documento interno: no se envía al cliente (interno).") boolean internal,
         @Schema(description = "Reposición: todos los importes a cero (es_reposicion).") boolean zeroAmounts,
         @Schema(description = "Cuenta en el riesgo del cliente (es_riesgo).") boolean countsForRisk,
-        @Schema(description = "Avisa si pasados estos días no se ha pasado a otro documento; 0 sin aviso (dias_aviso).") @Min(0) @Max(999) int remindAfterDays
+        @Schema(description = "Avisa si pasados estos días no se ha pasado a otro documento; 0 sin aviso (dias_aviso).") @Min(0) @Max(999) int remindAfterDays,
+        Boolean electronicInvoice
 ) {
     /** Lo que tenía una numeración antes de que existieran estas opciones: el comportamiento de siempre. */
     public static SeriesOptions defaults() {
-        return new SeriesOptions(0, null, null, null, false, false, false, true, null, 0, true, false, false, true, 0);
+        return new SeriesOptions(0, null, null, null, false, false, false, true, null, 0, true, false, false, true, 0, true);
     }
 }

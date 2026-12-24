@@ -7,7 +7,7 @@ Trabaja en una carpeta nueva. Cambiar de rama en el repositorio que usa el servi
 Desde una consola PowerShell limpia, sin variables de producción, usa Docker Compose 2.24.4 o posterior y Node 22 o posterior. Comprueba con docker compose ls y docker volume ls que los nombres de laboratorio estén libres. Los siguientes comandos se ejecutan en la nueva copia. Cada laboratorio usa volúmenes independientes. El rendimiento se verá afectado si se ejecutan varios entornos a la vez.
 
 ```powershell
-git clone --branch raul https://github.com/CODIGOAFRX/PERA.git PERA-ensayo
+git clone https://github.com/CODIGOAFRX/PERA.git PERA-ensayo
 Set-Location PERA-ensayo
 ./scripts/init-deployment.ps1
 $lab = @('--env-file','infra/.env','-f','infra/docker-compose.yml','-f','infra/compose.lab.yml')

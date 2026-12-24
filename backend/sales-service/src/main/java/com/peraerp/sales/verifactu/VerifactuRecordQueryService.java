@@ -57,9 +57,11 @@ public class VerifactuRecordQueryService {
         VerifactuEnvironment environment = environment(companyId);
         List<VerifactuState> wanted = states == null || states.isEmpty() ? List.of(VerifactuState.values()) : states;
         Pageable page = PageRequest.of(pageable.getPageNumber(), Math.min(pageable.getPageSize(), 100));
-        return records.findByCompanyIdAndRecordTypeAndStateInOrderBySequenceNumberDesc(companyId,
-                        VerifactuRecordType.ALTA, wanted, page)
-                .map(record -> VerifactuRecordResponse.from(record, qrPayload(record, environment)));
+        var result = records.findByCompanyIdAndRecordTypeAndStateInOrderBySequenceNumberDesc(companyId,
+                        VerifactuRecordType.ALTA, wanted, page);
+        var routes = environments(companyId, result.getContent().stream().map(VerifactuRecord::getDocumentId).toList());
+        return result.map(record -> VerifactuRecordResponse.from(record,
+                qrPayload(record, routes.getOrDefault(record.getDocumentId(), environment))));
     }
 
     /** Situación de la remisión a la AEAT: configuración, conexión, esperas y recuento por estado. */
@@ -75,15 +77,18 @@ public class VerifactuRecordQueryService {
             counts.put((VerifactuState) row[0], (Long) row[1]);
         }
         var connection = jdbc.query("""
-                SELECT enabled, next_send_at, last_sent_at, failures, last_error FROM fiscal_connections
+                SELECT enabled, next_send_at, last_sent_at, failures, last_error,
+                    (SELECT fiscal_auto FROM verifactu_settings s WHERE s.company_id=fiscal_connections.company_id)
+                FROM fiscal_connections
                 WHERE company_id = ? AND provider = 'AEAT'
                 """, (rs, n) -> new Object[]{rs.getBoolean(1), instant(rs.getTimestamp(2)), instant(rs.getTimestamp(3)),
-                rs.getInt(4), rs.getString(5)}, companyId).stream().findFirst().orElse(null);
+                rs.getInt(4), rs.getString(5), rs.getBoolean(6)}, companyId).stream().findFirst().orElse(null);
         return new VerifactuRemissionSummary(
                 configuration.map(VerifactuSettings::isEnabled).orElse(false),
                 configuration.map(VerifactuSettings::getEnvironment).orElse(VerifactuEnvironment.TEST),
                 connection != null,
                 connection != null && (Boolean) connection[0],
+                connection != null && (Boolean) connection[5],
                 connection == null ? null : (Instant) connection[1],
                 connection == null ? null : (Instant) connection[2],
                 connection == null ? 0 : (Integer) connection[3],
@@ -95,6 +100,19 @@ public class VerifactuRecordQueryService {
         return timestamp == null ? null : timestamp.toInstant();
     }
 
+    private Map<UUID,VerifactuEnvironment> environments(UUID companyId, List<UUID> ids) {
+        Map<UUID,VerifactuEnvironment> result = new java.util.HashMap<>();
+        if (!ids.isEmpty()) {
+            var params = new java.util.ArrayList<>(ids);
+            params.add(companyId);
+            jdbc.query("SELECT document_id,environment FROM invoice_routes WHERE document_id IN ("
+                    + String.join(",",java.util.Collections.nCopies(ids.size(),"?")) + ") AND company_id=?",
+                    rs -> { result.put(rs.getObject(1,UUID.class),VerifactuEnvironment.valueOf(rs.getString(2))); },
+                    params.toArray());
+        }
+        return result;
+    }
+
     private VerifactuEnvironment environment(UUID companyId) {
         return settings.findByCompanyId(companyId).map(VerifactuSettings::getEnvironment)
                 .orElse(VerifactuEnvironment.TEST);
@@ -103,9 +121,7 @@ public class VerifactuRecordQueryService {
     @Transactional(readOnly = true)
     public List<VerifactuRecordResponse> findByDocument(UUID documentId) {
         UUID companyId = companyProvider.requireCompanyId();
-        VerifactuEnvironment environment = settings.findByCompanyId(companyId)
-                .map(VerifactuSettings::getEnvironment)
-                .orElse(VerifactuEnvironment.TEST);
+        var environment = environments(companyId,List.of(documentId)).getOrDefault(documentId,environment(companyId));
         return records.findByCompanyIdAndDocumentIdOrderBySequenceNumberAsc(companyId, documentId).stream()
                 .map(record -> VerifactuRecordResponse.from(record, qrPayload(record, environment)))
                 .toList();

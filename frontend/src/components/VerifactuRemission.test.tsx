@@ -60,3 +60,10 @@ it('explains in plain words why AEAT rejected a record and what to do', async ()
   expect(note).toHaveTextContent('el cliente no tenía NIF')
   expect(note).toHaveTextContent('Pon el NIF en la ficha del cliente')
 })
+
+it('identifies manual submission without promising acceptance', async () => {
+  api.mockResolvedValueOnce(summary({ automatic: false, environment: 'TEST' }))
+  view(record())
+  expect(await screen.findByText(/Envío manual/)).toBeInTheDocument()
+  expect(screen.getByText('Enviar ahora')).toBeInTheDocument()
+})

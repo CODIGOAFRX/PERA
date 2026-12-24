@@ -71,6 +71,17 @@ Para probar de verdad: `scripts/start-local.ps1` arranca todo (PostgreSQL en el 
 
 ## Registro de entregas
 
+### v20261224.Raul — facturación electrónica por proveedor y correcciones
+
+- **Facturación electrónica por empresa y serie** ([docs/38](docs/38-facturacion-proveedores.md)): AEAT directa, Verifacti o B2Brouter (estos dos, solo en pruebas), envío automático o manual, facturas F1 y F2, rectificativas por diferencias o sustitución y bancos de cobro. Migraciones `V19` y `V20` de ventas. Falta validarla con cuentas reales de los proveedores.
+- Incluye las entregas del 22 de diciembre: seguridad de cuentas, sesiones revocables y despliegue con Docker ([docs/36](docs/36-seguridad-despliegue.md)). Con una instalación Docker anterior, ensayar antes la migración en otra carpeta ([docs/37](docs/37-pruebas-docker-y-carga.md)).
+
+- **Arreglo:** un abono sumaba comisión en lugar de restarla, y su asiento propuesto salía en negativo y no se podía contabilizar. El lado del asiento lo decide ahora el signo del importe.
+- **Arreglo:** una rectificativa por sustitución contaba la venta entera otra vez en contabilidad, y el riesgo del cliente sumaba también la factura sustituida. En contabilidad y comisiones entra solo la diferencia ([docs/25](docs/25-comisiones.md)).
+- **Arreglo:** un rechazo claro del proveedor fiscal dejaba la factura «sin confirmar» para siempre y bloqueaba cambiar de proveedor, NIF o entorno. Se distingue el rechazo de la duda y hay «Resolver a mano» ([docs/38](docs/38-facturacion-proveedores.md)).
+- **Arreglo:** la sesión caducaba a la hora aunque se estuviera trabajando y se perdía el ticket del TPV. Se renueva con la actividad, hasta 12 horas (`PERA_SESSION_MAX`), y el ticket a medias se recupera ([docs/36](docs/36-seguridad-despliegue.md)).
+- Textos en inglés de facturación electrónica, datos fiscales y seguridad; el cliente se elige antes que la factura original; botón de seguridad legible en TPV y almacén móvil; interruptores sin letra roja y botones separados del último campo.
+
 ### v20261208.Pedro.2 — fuera las referencias al programa anterior
 
 - Quitadas del código, la configuración, la documentación y la interfaz. Borrados los docs 19 y 26 y la herramienta de inventario. Quedan solo en el comentario de cuatro migraciones ya aplicadas (activity `V3`, `V4`; ventas `V15`, `V16`), que no se pueden editar.
@@ -210,3 +221,5 @@ Rama de trabajo subida a GitHub por primera vez (sin PR, sin tocar `main` ni `ra
 | 5. Reclamaciones y agenda | Hecho |
 | 6. Plantillas de documento y etiquetas | Etiquetas hechas; plantillas pendientes |
 | 7. Extensión de vidrio | Pendiente |
+
+[Facturación electrónica por empresa y serie](docs/38-facturacion-proveedores.md) · V19 de ventas, AEAT directa, Verifacti y B2Brouter en pruebas, bancos y seguimiento. Pendiente de validación con cuentas externas.

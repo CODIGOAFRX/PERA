@@ -5,7 +5,7 @@ import { Field } from '../components/Form'
 import { LoadingState } from '../components/DataState'
 import { useTranslation } from '../i18n/I18nProvider'
 import { apiFetch, errorMessage } from '../lib/api'
-import { FiscalConnections } from '../components/FiscalConnections'
+import { InvoiceSettings } from '../components/InvoiceSettings'
 import { useConfirm } from '../components/ConfirmDialog'
 import { MailArt } from '../components/Illustrations'
 
@@ -98,6 +98,6 @@ export function ConnectionsPage() {
       {notice && <p role="status" className="connection-success">{notice}</p>}
       {form.configured && <button type="button" className="button button-ghost" disabled={busy} onClick={async () => { if (await confirm({ message: c('Se eliminará la contraseña guardada y dejarán de enviarse correos desde PERA. ¿Desconectar?', 'The stored password will be removed and PERA will stop sending email. Disconnect?'), confirmLabel: c('Desconectar', 'Disconnect'), danger: true })) void action('disconnect') }}><Unplug size={16} />{c('Desconectar correo', 'Disconnect email')}</button>}
     </form>}
-    <FiscalConnections />
+    <InvoiceSettings />
   </div>
 }

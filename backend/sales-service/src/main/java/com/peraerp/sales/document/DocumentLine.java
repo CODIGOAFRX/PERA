@@ -108,6 +108,13 @@ public class DocumentLine extends AuditableEntity {
     }
     void attachTo(CommercialDocument document, int order) { this.document=document; this.lineOrder=order; }
     void recalculate(DocumentAmountsCalculator calculator) {
+        if (unitPrice.signum()<0 && document.getType()==DocumentType.RECTIFYING_INVOICE && productId==null && pricingResolvedAmount==null) {
+            var credit=calculator.calculate(quantity,unitPrice.negate(),discountPercentage,taxPercentage);
+            netAmount=credit.net().negate();
+            taxAmount=credit.tax().negate();
+            totalAmount=credit.total().negate();
+            return;
+        }
         LineAmounts amounts = pricingResolvedAmount == null
                 ? calculator.calculate(quantity, unitPrice, discountPercentage, taxPercentage)
                 : calculator.calculate(BigDecimal.ONE, pricingResolvedAmount, discountPercentage, taxPercentage);

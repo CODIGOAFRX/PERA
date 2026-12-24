@@ -40,6 +40,8 @@ public class InvoicePdfService {
     private static final String ADDRESS_NOTICE =
             "Domicilio pendiente: el documento no contiene una dirección del cliente.";
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.peraerp.sales.integration.InvoiceRouting routing;
     private final CommercialDocumentRepository documents;
     private final VerifactuRecordRepository records;
     private final VerifactuSettingsRepository settings;
@@ -78,10 +80,14 @@ public class InvoicePdfService {
 
         Optional<VerifactuSettings> configuration = settings.findByCompanyId(companyId);
         CompanyProfile company = companyProfile.profile();
+        var route=routing==null?null:routing.snapshot(companyId,invoice.getId());
+        String notes=invoice.getNotes();
+        if(route!=null && route.iban()!=null)
+            notes="Banco de cobro: "+route.bank()+" · "+route.iban()+(notes==null?"":" · "+notes);
         InvoicePdfContent content = new InvoicePdfContent(
-                issuer(company, configuration.orElse(null)),
+                issuer(company, configuration.orElse(null), route==null?null:route.issuer()),
                 recipient(invoice),
-                title(invoice.getType()),
+                invoice.getInvoiceKind()==com.peraerp.sales.verifactu.domain.InvoiceKind.F2 ? "Factura simplificada" : title(invoice.getType()),
                 invoice.getDocumentNumber(),
                 invoice.getIssueDate(),
                 invoice.getType() == com.peraerp.sales.document.DocumentType.QUOTE ? invoice.getQuoteValidUntil() : invoice.getDueDate(),
@@ -95,8 +101,8 @@ public class InvoicePdfService {
                 invoice.getTaxAmount(),
                 invoice.getTotalAmount(),
                 paymentMethods.nameOf(invoice.getPaymentMethodId()),
-                invoice.getNotes(),
-                invoice.getType().isInvoice() ? verifactu(invoice, companyId, configuration.orElse(null)) : null,
+                notes,
+                invoice.getType().isInvoice() ? verifactu(invoice, companyId, configuration.orElse(null),route) : null,
                 companyProfile.logo(),
                 // Una factura siempre va valorada: sin importes no sería una factura.
                 series.priced() || invoice.getType().isInvoice(),
@@ -137,16 +143,19 @@ public class InvoicePdfService {
      * factura. Si no está configurada se cae al nombre visible de la empresa, que al menos permite
      * emitir.
      */
-    private InvoicePdfContent.Issuer issuer(CompanyProfile company, VerifactuSettings configuration) {
+    private InvoicePdfContent.Issuer issuer(CompanyProfile company, VerifactuSettings configuration, String originalTaxId) {
         String legalName = configuration == null || isBlank(configuration.getIssuerLegalName())
                 ? company.displayName() : configuration.getIssuerLegalName();
-        String taxId = configuration == null ? null : configuration.getIssuerTaxId();
+        String taxId = originalTaxId != null ? originalTaxId : configuration == null ? null : configuration.getIssuerTaxId();
         return new InvoicePdfContent.Issuer(legalName, taxId, company.addressLine1(), company.addressLine2(),
                 company.postalCode(), company.city(), company.region(), company.phone(),
                 company.preferredEmail(), company.website());
     }
 
     private InvoicePdfContent.Recipient recipient(CommercialDocument invoice) {
+        if (invoice.getInvoiceKind()==com.peraerp.sales.verifactu.domain.InvoiceKind.F2
+                || invoice.getInvoiceKind()==com.peraerp.sales.verifactu.domain.InvoiceKind.R5)
+            return new InvoicePdfContent.Recipient("Consumidor final",null,null,null);
         return new InvoicePdfContent.Recipient(invoice.getCustomerNameSnapshot(),
                 invoice.getCustomerTaxIdSnapshot(), invoice.getCustomerCodeSnapshot(), isBlank(invoice.getCustomerAddressSnapshot()) ? ADDRESS_NOTICE : invoice.getCustomerAddressSnapshot());
     }
@@ -195,8 +204,15 @@ public class InvoicePdfService {
      * en una factura que no lo generó sería afirmar algo que no ha pasado.
      */
     private InvoicePdfContent.Verifactu verifactu(CommercialDocument invoice, UUID companyId,
-                                                  VerifactuSettings configuration) {
-        if (configuration == null || !configuration.isEnabled()) {
+                                                  VerifactuSettings configuration,com.peraerp.sales.integration.InvoiceRouting.Snapshot route) {
+        if(route!=null && !route.provider().equals("AEAT")) {
+            if(!"ACCEPTED".equals(route.state()))
+                throw new BusinessRuleException("Comprueba la aceptación del proveedor antes de imprimir o enviar la factura.");
+            var env=VerifactuEnvironment.valueOf(route.environment());
+            return new InvoicePdfContent.Verifactu(VerifactuQrPayload.of(env,route.issuer(),invoice.getDocumentNumber(),
+                    invoice.getIssueDate(),invoice.getTotalAmount()),route.provider()+" "+route.remote(),env.qrValidationUrl());
+        }
+        if (route==null && (configuration == null || !configuration.isEnabled())) {
             return null;
         }
         VerifactuRecord record = records
@@ -207,7 +223,7 @@ public class InvoicePdfService {
         if (record == null) {
             return null;
         }
-        VerifactuEnvironment environment = configuration.getEnvironment();
+        VerifactuEnvironment environment = route==null?configuration.getEnvironment():VerifactuEnvironment.valueOf(route.environment());
         String payload = VerifactuQrPayload.of(environment, record.getIssuerTaxId(),
                 record.getInvoiceNumber(), record.getInvoiceDate(), record.getTotalAmount());
         return new InvoicePdfContent.Verifactu(payload, record.getFingerprint(),

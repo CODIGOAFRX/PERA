@@ -22,6 +22,7 @@ export interface SeriesOptions {
   internal: boolean
   zeroAmounts: boolean
   countsForRisk: boolean
+  electronicInvoice?: boolean
   remindAfterDays: number
 }
 
@@ -42,11 +43,11 @@ export interface DocumentSeries {
 export const defaultSeriesOptions: SeriesOptions = {
   displayOrder: 0, color: null, listingGroup: null, nextSchemeId: null, sameNumberAsSource: false, sameDateAsSource: false,
   asksNumber: false, carriesNotes: true, footerText: null, printCopies: 0, priced: true, internal: false, zeroAmounts: false,
-  countsForRisk: true, remindAfterDays: 0,
+  electronicInvoice: true, countsForRisk: true, remindAfterDays: 0,
 }
 
 /** A qué tipo pasa cada uno al convertir: presupuesto a albarán y albarán a factura. */
-const conversionTarget: Partial<Record<DocumentType, DocumentType>> = { QUOTE: 'DELIVERY_NOTE', DELIVERY_NOTE: 'INVOICE' }
+const conversionTarget: Partial<Record<DocumentType, DocumentType>> = { QUOTE: 'DELIVERY_NOTE', DELIVERY_NOTE: 'INVOICE', SALES_ORDER: 'INVOICE' }
 
 /**
  * Cómo queda un número con el formato de la serie; igual que NumberingPatternFormatter del servidor.
@@ -178,6 +179,7 @@ export function SeriesForm({ value, all, typeLabel, resetLabel, onCancel, onSave
 
     <h3 className="series-section">{c('Comportamiento', 'Behaviour')}</h3>
     <div className="series-checks">
+      {isInvoice && check(options.electronicInvoice !== false, (checked) => set({ electronicInvoice: checked }), c('Genera factura electrónica', 'Generate electronic invoice'), c('Se aplica si la empresa está activa. En producción no se puede omitir el registro fiscal.', 'Applies when enabled for the company. Production reporting cannot be skipped.'))}
       {check(options.countsForRisk, (checked) => set({ countsForRisk: checked }), c('Genera riesgo en el cliente', 'Counts towards customer risk'))}
       {check(options.internal, (checked) => set({ internal: checked }), c('Documento interno: no se envía al cliente', 'Internal document: never sent to the customer'))}
       {check(options.zeroAmounts, (checked) => set({ zeroAmounts: checked }), c('Reposición: todos los importes a cero', 'Replacement: every amount at zero'), undefined, isInvoice)}

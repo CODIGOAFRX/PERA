@@ -15,6 +15,8 @@ import com.peraerp.sales.masterdata.ResolvedDocumentLine;
 import com.peraerp.sales.masterdata.SalesMasterDataService;
 import com.peraerp.sales.verifactu.VerifactuIssuanceService;
 import com.peraerp.sales.verifactu.domain.InvoiceKind;
+import com.peraerp.sales.verifactu.domain.RectificationType;
+import com.peraerp.sales.verifactu.domain.TaxIdentificationType;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -55,10 +57,18 @@ public class DocumentService {
 
     /** {@code riskAcknowledged}: the user has seen and accepted the customer's credit risk warning. */
     @Transactional
-    public DocumentResponse create(CreateDocumentRequest request, boolean riskAcknowledged) {
+    public DocumentResponse create(CreateDocumentRequest request, boolean riskAcknowledged) { return create(request, riskAcknowledged, null); }
+
+    @Transactional
+    public DocumentResponse create(CreateDocumentRequest request, boolean riskAcknowledged, UUID bankId) {
         UUID companyId = companyProvider.requireCompanyId();
         CustomerSnapshot customer = masterDataService.requireActiveCustomer(request.customerId());
         String currency = request.currency() == null ? "EUR" : request.currency().trim().toUpperCase(Locale.ROOT);
+        for (var line : request.lines()) {
+            if (line.unitPrice().signum()<0 && (request.type()!=DocumentType.RECTIFYING_INVOICE
+                    || request.rectificationType()!=RectificationType.DIFFERENCES || line.productId()!=null))
+                throw new BusinessRuleException("Solo una línea libre de rectificación por diferencias admite un precio negativo.");
+        }
         List<ResolvedDocumentLine> resolvedLines = request.lines().stream()
                 .map(line -> masterDataService.resolveLine(customer.id(), line, request.issueDate(), currency))
                 .toList();
@@ -88,8 +98,9 @@ public class DocumentService {
             creditRisk.enforce(creditRisk.assess(companyId, customer, document.getBaseTotalAmount()), riskAcknowledged);
         }
         if (request.type().isInvoice()) {
-            applyFiscalClassification(document, request, companyId);
+            applyFiscalClassification(document, request.invoiceKind(), request.rectificationType(), request.rectifiedDocumentId());
         }
+        if (document.getType().isInvoice()) document.selectBank(bankId);
         if (request.confirm()) document.confirm();
         document = repository.save(document);
         if (document.isIssued()) {
@@ -129,7 +140,10 @@ public class DocumentService {
      * Veri*Factu record, exactly as when it is confirmed on creation. Quotes are sent from the quotes flow.
      */
     @Transactional
-    public DocumentResponse confirmDraft(UUID id, boolean riskAcknowledged) {
+    public DocumentResponse confirmDraft(UUID id, boolean riskAcknowledged) { return confirmDraft(id, riskAcknowledged, null); }
+
+    @Transactional
+    public DocumentResponse confirmDraft(UUID id, boolean riskAcknowledged, UUID bankId) {
         UUID companyId = companyProvider.requireCompanyId();
         CommercialDocument document = requireDocument(id);
         if (document.getStatus() != DocumentStatus.DRAFT) {
@@ -142,6 +156,7 @@ public class DocumentService {
             CustomerSnapshot customer = masterDataService.requireActiveCustomer(document.getCustomerId());
             creditRisk.enforce(creditRisk.assess(companyId, customer, document.getBaseTotalAmount()), riskAcknowledged);
         }
+        if (bankId != null && document.getType().isInvoice()) document.selectBank(bankId);
         refreshMissingCustomerTax(document);
         document.confirm();
         document = repository.save(document);
@@ -173,7 +188,10 @@ public class DocumentService {
     public DocumentResponse convert(UUID sourceId) { return convert(sourceId, false); }
 
     @Transactional
-    public DocumentResponse convert(UUID sourceId, boolean riskAcknowledged) {
+    public DocumentResponse convert(UUID sourceId, boolean riskAcknowledged) { return convert(sourceId, riskAcknowledged, null); }
+
+    @Transactional
+    public DocumentResponse convert(UUID sourceId, boolean riskAcknowledged, UUID bankId) {
         UUID companyId = companyProvider.requireCompanyId();
         CommercialDocument source = requireDocument(sourceId);
         if (source.getType() == DocumentType.QUOTE) {
@@ -187,7 +205,7 @@ public class DocumentService {
         }
         DocumentType targetType = switch (source.getType()) {
             case QUOTE -> DocumentType.DELIVERY_NOTE;
-            case DELIVERY_NOTE -> DocumentType.INVOICE;
+            case DELIVERY_NOTE, SALES_ORDER -> DocumentType.INVOICE;
             default -> throw new BusinessRuleException("El tipo de documento no admite conversión.");
         };
         SeriesOptions sourceSeries = seriesOf(source).options();
@@ -221,6 +239,7 @@ public class DocumentService {
             creditRisk.enforce(creditRisk.assess(companyId, customer, target.getBaseTotalAmount()), riskAcknowledged);
         }
         refreshMissingCustomerTax(target);
+        if (targetType.isInvoice()) target.selectBank(bankId);
         target.confirm();
         source.markConverted();
         target = repository.save(target);
@@ -248,36 +267,44 @@ public class DocumentService {
         return DocumentResponse.from(document);
     }
 
-    /**
-     * Traslada al documento el tipo fiscal solicitado y, si es una rectificativa, congela los datos
-     * de la factura rectificada.
-     *
-     * <p>El número y la fecha de la factura rectificada se copian aquí y no se vuelven a leer: el
-     * registro que se remita a la AEAT tiene que poder reconstruirse años después aunque la
-     * factura original haya cambiado de estado.</p>
-     */
-    private void applyFiscalClassification(CommercialDocument document, CreateDocumentRequest request, UUID companyId) {
-        InvoiceKind kind = request.invoiceKind() != null ? request.invoiceKind() : document.getInvoiceKind();
-        if (request.type() == DocumentType.RECTIFYING_INVOICE && kind == null) {
-            throw new BusinessRuleException(
-                    "Indica el motivo de la rectificación (R1 a R5) para emitir una factura rectificativa.");
+    @Transactional
+    public DocumentResponse updateFiscal(UUID id, InvoiceFiscalRequest request) {
+        var document = requireDocument(id);
+        if (!document.getType().isInvoice() || document.getStatus()!=DocumentStatus.DRAFT)
+            throw new BusinessRuleException("Solo puedes cambiar los datos fiscales de una factura en borrador.");
+        applyFiscalClassification(document, request.invoiceKind(), request.rectificationType(), request.rectifiedDocumentId());
+        var type = request.customerTaxIdentificationType()==null ? TaxIdentificationType.NIF : request.customerTaxIdentificationType();
+        String tax = request.customerTaxId()==null ? "" : request.customerTaxId().trim().toUpperCase(java.util.Locale.ROOT);
+        String country = type==TaxIdentificationType.NIF ? "ES" : request.customerTaxCountry();
+        if (!tax.isEmpty() && country==null)
+            throw new BusinessRuleException("Indica el país del identificador.");
+        document.applyCustomerTaxSnapshot(tax.isEmpty()?null:tax,type,country);
+        return DocumentResponse.from(repository.save(document));
+    }
+
+    private void applyFiscalClassification(CommercialDocument document, InvoiceKind requested,
+                                            RectificationType method, UUID originalId) {
+        var kind = requested==null ? document.getInvoiceKind() : requested;
+        if (document.getType()==DocumentType.INVOICE) {
+            if (kind==null || kind.isRectifying() || method!=null || originalId!=null)
+                throw new BusinessRuleException("Selecciona una clasificación de factura ordinaria sin rectificación.");
+            document.classify(kind,null,null,null,null);
+            return;
         }
-        CommercialDocument rectified = null;
-        if (request.rectifiedDocumentId() != null) {
-            rectified = repository.findByIdAndCompanyId(request.rectifiedDocumentId(), companyId)
-                    .orElseThrow(() -> new BusinessRuleException(
-                            "La factura que se pretende rectificar no existe en la empresa activa."));
-            if (!rectified.getType().isInvoice()) {
-                throw new BusinessRuleException("Solo se pueden rectificar facturas.");
-            }
-            if (!rectified.isIssued()) {
-                throw new BusinessRuleException("Solo se pueden rectificar facturas expedidas, no borradores.");
-            }
-        }
-        document.classify(kind, request.rectificationType(),
-                rectified == null ? null : rectified.getId(),
-                rectified == null ? null : rectified.getDocumentNumber(),
-                rectified == null ? null : rectified.getIssueDate());
+        if (kind==null || !kind.isRectifying() || method==null || originalId==null)
+            throw new BusinessRuleException("Indica el motivo R1 a R5, el método y la factura original.");
+        var original=repository.findByIdAndCompanyId(originalId,document.getCompanyId())
+                .orElseThrow(()->new BusinessRuleException("La factura original no existe en la empresa activa."));
+        if (!original.isIssued() || original.getType()!=DocumentType.INVOICE)
+            throw new BusinessRuleException("Selecciona una factura ordinaria expedida. No se admiten borradores.");
+        if (!document.getCustomerId().equals(original.getCustomerId()) || !document.getCurrency().equals(original.getCurrency())
+                || original.getIssueDate().isAfter(document.getIssueDate()))
+            throw new BusinessRuleException("Comprueba cliente, moneda y fecha de la factura original.");
+        if ((kind==InvoiceKind.R5)!=(original.getInvoiceKind()==InvoiceKind.F2))
+            throw new BusinessRuleException("Usa R5 solo para rectificar una simplificada y R1 a R4 para completas.");
+        if (method==RectificationType.SUBSTITUTION && document.getLines().stream().anyMatch(l->l.getUnitPrice().signum()<0))
+            throw new BusinessRuleException("Para una reducción con importe negativo utiliza diferencias.");
+        document.classify(kind,method,originalId,original.getDocumentNumber(),original.getIssueDate());
     }
 
     /**

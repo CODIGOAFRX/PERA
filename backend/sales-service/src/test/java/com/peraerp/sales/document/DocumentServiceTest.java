@@ -171,6 +171,28 @@ class DocumentServiceTest {
     }
 
     @Test
+    void canChangeFiscalKindOnlyBeforeIssuance() {
+        var id = UUID.randomUUID();
+        var draft = document(id,DocumentType.INVOICE);
+        when(documents.findByIdAndCompanyId(id,companyId)).thenReturn(Optional.of(draft));
+        when(documents.save(draft)).thenReturn(draft);
+        var request = new InvoiceFiscalRequest(com.peraerp.sales.verifactu.domain.InvoiceKind.F2,null,null,null,null,null);
+        assertThat(service.updateFiscal(id,request).invoiceKind()).isEqualTo(request.invoiceKind());
+        draft.confirm();
+        assertThatThrownBy(()->service.updateFiscal(id,request)).isInstanceOf(BusinessRuleException.class);
+    }
+
+    @Test
+    void cannotIssueOversizedSimplifiedInvoice() {
+        var draft = document(UUID.randomUUID(),DocumentType.INVOICE);
+        draft.addLine(new DocumentLine(null,null,"Servicio",BigDecimal.ONE,new BigDecimal("400"),BigDecimal.ZERO,new BigDecimal("21")));
+        draft.recalculate(new DocumentAmountsCalculator());
+        draft.classify(com.peraerp.sales.verifactu.domain.InvoiceKind.F2,null,null,null,null);
+        when(documents.findByIdAndCompanyId(draft.getId(),companyId)).thenReturn(Optional.of(draft));
+        assertThatThrownBy(()->service.confirmDraft(draft.getId(),false)).isInstanceOf(BusinessRuleException.class).hasMessageContaining("400");
+    }
+
+    @Test
     void draftInvoicesCannotBeRectified() {
         UUID originalId = UUID.randomUUID();
         CommercialDocument original = document(originalId, DocumentType.INVOICE);
@@ -264,7 +286,7 @@ class DocumentServiceTest {
         change.apply(m);
         return new com.peraerp.sales.numbering.SeriesOptions(0, null, null, (UUID) m.get("next"), (boolean) m.get("sameNumber"),
                 (boolean) m.get("sameDate"), (boolean) m.get("asks"), (boolean) m.get("notes"), null, 0, (boolean) m.get("priced"),
-                (boolean) m.get("internal"), (boolean) m.get("zero"), (boolean) m.get("risk"), 0);
+                (boolean) m.get("internal"), (boolean) m.get("zero"), (boolean) m.get("risk"), 0, true);
     }
 
     @Test

@@ -89,7 +89,7 @@ public class VerifactuRemissionService {
         return jdbc.query("""
                 SELECT c.company_id FROM fiscal_connections c
                 JOIN verifactu_settings s ON s.company_id = c.company_id
-                WHERE c.provider = 'AEAT' AND s.enabled AND c.enabled AND c.secret_cipher <> 'FILE'
+                WHERE c.provider = 'AEAT' AND s.fiscal_provider='AEAT' AND s.fiscal_auto AND s.enabled AND c.enabled AND c.secret_cipher <> 'FILE'
                   AND (c.next_send_at IS NULL OR c.next_send_at <= now())
                   AND EXISTS (SELECT 1 FROM verifactu_records r WHERE r.company_id = c.company_id
                       AND r.record_type = 'ALTA' AND (r.state = 'PENDING'
@@ -138,7 +138,9 @@ public class VerifactuRemissionService {
     private Claim claim(UUID companyId) {
         var connections = jdbc.query("""
                 SELECT secret_cipher, account, enabled, next_send_at IS NULL OR next_send_at <= now()
-                FROM fiscal_connections WHERE company_id = ? AND provider = 'AEAT' FOR UPDATE SKIP LOCKED
+                FROM fiscal_connections WHERE company_id = ? AND provider = 'AEAT'
+                AND EXISTS (SELECT FROM verifactu_settings s WHERE s.company_id=fiscal_connections.company_id AND s.fiscal_provider='AEAT' AND s.enabled)
+                FOR UPDATE SKIP LOCKED
                 """, (rs, n) -> new Object[]{rs.getString(1), rs.getString(2), rs.getBoolean(3), rs.getBoolean(4)},
                 companyId);
         if (connections.isEmpty()) {

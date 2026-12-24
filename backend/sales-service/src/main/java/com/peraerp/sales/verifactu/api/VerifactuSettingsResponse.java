@@ -24,7 +24,7 @@ public record VerifactuSettingsResponse(
         String softwareName,
         String softwareId,
         String softwareVersion,
-        String developerTaxId) {
+        String developerTaxId, boolean testIssuerAsProducer) {
 
     /**
      * La identidad del productor se toma del despliegue, no de la fila guardada: la configuración
@@ -37,6 +37,6 @@ public record VerifactuSettingsResponse(
                 settings.getEnvironment(), settings.getIssuerTaxId(), settings.getIssuerLegalName(),
                 settings.getDefaultRegimeKey(), settings.getDefaultOperationQualification(),
                 settings.getTimeZone(), settings.getEnvironment().qrValidationUrl(),
-                softwareName, softwareId, softwareVersion, developerTaxId);
+                softwareName, softwareId, softwareVersion, settings.producerTaxId(developerTaxId), settings.usesTestIssuer());
     }
 }
