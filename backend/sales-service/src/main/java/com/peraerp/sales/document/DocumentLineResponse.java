@@ -8,7 +8,7 @@ public record DocumentLineResponse(UUID id, int order, UUID productId, String pr
                                    BigDecimal totalAmount, BigDecimal requestedQuantity, UUID tariffId,
                                    String tariffCode, BigDecimal pricingResolvedAmount, String pricingTraceJson,
                                    UUID taxCodeId, String taxCode, String taxCountryCode, String taxName,
-                                   Boolean taxExempt) {
+                                   Boolean taxExempt, String sourceLabel) {
     static DocumentLineResponse from(DocumentLine line) {
         return new DocumentLineResponse(line.getId(), line.getLineOrder(), line.getProductId(),
                 line.getProductCodeSnapshot(), line.getDescription(), line.getQuantity(), line.getUnitPrice(),
@@ -16,6 +16,6 @@ public record DocumentLineResponse(UUID id, int order, UUID productId, String pr
                 line.getTotalAmount(), line.getRequestedQuantity(), line.getTariffId(),
                 line.getTariffCodeSnapshot(), line.getPricingResolvedAmount(), line.getPricingTraceJson(),
                 line.getTaxCodeId(), line.getTaxCodeSnapshot(), line.getTaxCountryCodeSnapshot(),
-                line.getTaxNameSnapshot(), line.getTaxExemptSnapshot());
+                line.getTaxNameSnapshot(), line.getTaxExemptSnapshot(), line.getSourceLabel());
     }
 }

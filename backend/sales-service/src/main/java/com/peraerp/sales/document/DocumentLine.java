@@ -61,6 +61,10 @@ public class DocumentLine extends AuditableEntity {
     @Column(name = "pricing_trace_json", columnDefinition = "TEXT")
     private String pricingTraceJson;
 
+    /** Albarán del que viene la línea, en las facturas que juntan varios. */
+    @Column(name = "source_label", length = 260)
+    private String sourceLabel;
+
     protected DocumentLine() {}
     public DocumentLine(UUID productId, String productCodeSnapshot, String description, BigDecimal quantity,
                         BigDecimal unitPrice, BigDecimal discountPercentage, BigDecimal taxPercentage) {
@@ -132,6 +136,12 @@ public class DocumentLine extends AuditableEntity {
         copy.applyFiscalQualification(taxQualificationSnapshot, taxExemptionCauseSnapshot, taxRegimeKeySnapshot);
         return copy;
     }
+    DocumentLine copyFrom(String label) {
+        DocumentLine copy = copySnapshot();
+        copy.sourceLabel = label;
+        return copy;
+    }
+    public String getSourceLabel() { return sourceLabel; }
     public int getLineOrder() { return lineOrder; }
     public UUID getProductId() { return productId; }
     public String getProductCodeSnapshot() { return productCodeSnapshot; }

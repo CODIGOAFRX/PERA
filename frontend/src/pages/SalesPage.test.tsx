@@ -96,6 +96,24 @@ it('lets the user choose another salesperson for the document', async () => {
   expect(JSON.parse(String(calls('POST', '/api/v1/documents')[0][1]?.body))).toMatchObject({ salespersonId: 's1' })
 })
 
+it('sends the billing reference of a delivery note and drops it on an invoice', async () => {
+  mockApi({})
+  view()
+  fireEvent.click(await screen.findByRole('button', { name: 'Nuevo documento' }))
+  fireEvent.change(await screen.findByLabelText(/^Cliente/), { target: { value: 'c1' } })
+  fireEvent.change(document.getElementById('document-type')!, { target: { value: 'DELIVERY_NOTE' } })
+  fireEvent.change(screen.getByLabelText('Referencia'), { target: { value: ' Obra Norte ' } })
+  fireEvent.change(screen.getByLabelText('Descripción'), { target: { value: 'Material' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Crear documento' }))
+  await waitFor(() => expect(calls('POST', '/api/v1/documents')).toHaveLength(1))
+  expect(JSON.parse(String(calls('POST', '/api/v1/documents')[0][1]?.body))).toMatchObject({ type: 'DELIVERY_NOTE', billingReference: 'Obra Norte' })
+
+  fireEvent.click(await screen.findByRole('button', { name: 'Nuevo documento' }))
+  await screen.findByLabelText('Referencia')
+  fireEvent.change(document.getElementById('document-type')!, { target: { value: 'INVOICE' } })
+  expect(screen.queryByLabelText('Referencia')).not.toBeInTheDocument()
+})
+
 it('shows a server validation error on the exact line field', async () => {
   mockApi({ '/api/v1/documents/credit-risk': () => ({ level: 'OK' }), '/api/v1/documents': (init) => {
     if (init?.method !== 'POST') return page([albaran])

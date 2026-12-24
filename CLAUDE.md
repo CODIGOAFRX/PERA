@@ -57,6 +57,7 @@ Para probar de verdad: `scripts/start-local.ps1` arranca todo (PostgreSQL en el 
 | 2026-10-08 | Veri*Factu se presenta de forma propia (registro, huella y cadena de PERA, remitidos con el certificado de la empresa), no a través de Verifacti o B2BRouter. Incluye envío automático, estado por factura y seguimiento. |
 | 0.6.0 | Certificado por empresa en Configuración › Veri*Factu o Conexiones. [Guía](docs/30-factura-e-ini-por-empresa.md). Revisar [seguridad](docs/36-seguridad-despliegue.md) antes de desplegar. |
 | 2026-12-08 | La interfaz sigue [DESIGN.md](DESIGN.md): escala neutra, índigo pizarra solo para la acción principal, logo en blanco y negro, tema claro por defecto con botón para el oscuro. Lo que se rediseña va primero al apartado general; el resto hereda el tema. |
+| 2026-12-24 | Una factura puede agrupar varios albaranes del mismo mes. PERA propone las facturas y las expide una persona ([docs/39](docs/39-facturacion-automatica.md)). |
 
 ## Pendiente de decidir
 
@@ -64,12 +65,17 @@ Para probar de verdad: `scripts/start-local.ps1` arranca todo (PostgreSQL en el 
 - **Factura electrónica por proveedor:** fases 2 a 4 de [docs/30](docs/30-factura-e-ini-por-empresa.md): modo Verifacti, B2BRouter en producción y comprobación del NIF del cliente con `url_nifs`/`url_vies`.
 - **Veri*Factu en producción:** antes de la primera empresa real, declaración responsable de PERA como sistema informático de facturación y revisión de un asesor fiscal. Siguiente fase técnica: subsanación y anulación, y validación del NIF del cliente en la AEAT.
 
-- **Facturación automática (bloque 3):** si una factura puede agrupar varios albaranes. Hoy la conversión es uno a uno y las facturas van encadenadas en Veri*Factu.
 - **Cierre de ejercicio (bloque 3):** si el cierre solo reinicia numeraciones o también genera asientos.
 - **Demo pública completa:** hoy es una instantánea de solo lectura en Cloudflare. Para que el visitante pueda crear y cambiar cosas, decidir dónde alojar el backend real (servidor propio o contenedores de Cloudflare, de pago) y cómo restaurar sus datos cada noche ([docs/29](docs/29-demo-publica-portfolio.md)).
 - **Secretos por defecto:** los servicios arrancan con claves públicas si falta la variable de entorno (JWT, clave interna, contraseña de los usuarios demo). Falta decidir si deben negarse a arrancar.
 
 ## Registro de entregas
+
+### v20261224.Raul.2 — facturación automática (0.8.0)
+
+- **Facturación automática** ([docs/39](docs/39-facturacion-automatica.md)): calendarios de facturación, agrupación por cliente, referencia o albarán, propuesta revisable y expedición de una en una. Migración `V21` de ventas.
+- Referencia libre en presupuestos, pedidos y albaranes, y «Pasado a» en el documento convertido.
+- **Arreglo:** convertir el mismo documento dos veces a la vez daba un error interno; ahora avisa del conflicto.
 
 ### v20261224.Raul — facturación electrónica por proveedor y correcciones
 

@@ -30,8 +30,19 @@ public record CreateDocumentRequest(
         @io.swagger.v3.oas.annotations.media.Schema(description = "Comercial del documento. Si se omite, el de la ficha del cliente.")
         UUID salespersonId,
         @io.swagger.v3.oas.annotations.media.Schema(description = "Número a mano, solo en series que lo piden. No cambia el contador.")
-        @Size(max = 60) String documentNumber
+        @Size(max = 60) String documentNumber,
+        @io.swagger.v3.oas.annotations.media.Schema(description = "Referencia para facturar por separado: obra, proyecto, tienda...")
+        @Size(max = 120) String billingReference
 ) {
+    public CreateDocumentRequest(DocumentType type, UUID customerId, String customerCode, String customerName,
+                                 LocalDate issueDate, LocalDate dueDate, String currency, UUID paymentMethodId,
+                                 String notes, boolean confirm, List<DocumentLineRequest> lines,
+                                 UUID numberingSchemeId, InvoiceKind invoiceKind, RectificationType rectificationType,
+                                 UUID rectifiedDocumentId, UUID salespersonId, String documentNumber) {
+        this(type, customerId, customerCode, customerName, issueDate, dueDate, currency, paymentMethodId,
+                notes, confirm, lines, numberingSchemeId, invoiceKind, rectificationType, rectifiedDocumentId,
+                salespersonId, documentNumber, null);
+    }
     public CreateDocumentRequest(DocumentType type, UUID customerId, String customerCode, String customerName,
                                  LocalDate issueDate, LocalDate dueDate, String currency, UUID paymentMethodId,
                                  String notes, boolean confirm, List<DocumentLineRequest> lines,

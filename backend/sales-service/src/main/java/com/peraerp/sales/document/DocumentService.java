@@ -87,6 +87,7 @@ public class DocumentService {
         document.recalculate(calculator);
         document.assignSeries(series.getId());
         if (series.options().zeroAmounts()) document.zeroAmounts(calculator);
+        document.assignBillingReference(request.billingReference());
         document.applyCustomerContactSnapshot(customer.email(), customer.details() == null ? null : customer.details().postalAddress());
         document.applyCustomerTaxSnapshot(customer.taxId(), customer.taxIdentificationType(),
                 customer.taxCountryCode());
@@ -223,6 +224,7 @@ public class DocumentService {
         target.assignSeries(targetSeries.getId());
         // La venta sigue siendo del mismo comercial al pasar de presupuesto a albarán y de albarán a factura.
         target.assignSalesperson(source.getSalespersonId(), source.getSalespersonName());
+        target.assignBillingReference(source.getBillingReference());
         for (DocumentLine line : source.getLines()) {
             target.addLine(line.copySnapshot());
         }
@@ -241,8 +243,8 @@ public class DocumentService {
         refreshMissingCustomerTax(target);
         if (targetType.isInvoice()) target.selectBank(bankId);
         target.confirm();
-        source.markConverted();
         target = repository.save(target);
+        source.markConvertedTo(target.getId());
         if (target.isIssued()) {
             verifactuIssuance.recordIssuance(target);
         }
@@ -250,6 +252,78 @@ public class DocumentService {
                 Map.of("sourceDocumentId", sourceId, "targetDocumentId", target.getId(), "targetType", targetType,
                         "companyId", companyId, "total", target.getTotalAmount()));
         return DocumentResponse.from(target);
+    }
+
+    /** Serie de la factura en la que acabaría un albarán. Crea la predeterminada si la empresa aún no tiene. */
+    @Transactional
+    public NumberingScheme invoiceSeriesOf(CommercialDocument note) {
+        return targetSeries(note.getCompanyId(), seriesOf(note).options(), DocumentType.INVOICE);
+    }
+
+    /**
+     * Expide una factura con varios albaranes, ordenados por fecha. Quien llama ya ha comprobado que pueden ir juntos;
+     * los datos del cliente son los del albarán más reciente. El riesgo ya se miró al hacer cada albarán.
+     */
+    @Transactional
+    public DocumentResponse invoiceDeliveryNotes(List<CommercialDocument> notes, NumberingScheme series,
+                                                 LocalDate requestedDate, UUID bankId) {
+        CommercialDocument first = notes.getFirst();
+        CommercialDocument last = notes.getLast();
+        UUID companyId = last.getCompanyId();
+        SeriesOptions options = series.options();
+        LocalDate issueDate = options.sameDateAsSource() ? last.getIssueDate() : requestedDate;
+        String number = options.sameNumberAsSource()
+                ? requireFreeNumber(companyId, DocumentType.INVOICE, last.getDocumentNumber())
+                : numberGenerator.next(companyId, series, issueDate);
+        // Vence con el último albarán, pero nunca antes de la propia factura.
+        LocalDate dueDate = notes.stream().map(CommercialDocument::getDueDate).filter(java.util.Objects::nonNull)
+                .max(LocalDate::compareTo).map(due -> due.isBefore(issueDate) ? issueDate : due).orElse(null);
+        String text = String.join("\n", notes.stream().filter(note -> seriesOf(note).options().carriesNotes())
+                .map(CommercialDocument::getNotes).filter(note -> note != null && !note.isBlank()).distinct().toList());
+        // El origen es un albarán, así que el almacén no vuelve a descontar la mercancía.
+        CommercialDocument invoice = new CommercialDocument(companyId, number, DocumentType.INVOICE, last.getCustomerId(),
+                last.getCustomerCodeSnapshot(), last.getCustomerNameSnapshot(), issueDate, dueDate, last.getCurrency(),
+                first.getId(), last.getPaymentMethodId(), text.isEmpty() ? null : text);
+        invoice.assignSeries(series.getId());
+        invoice.assignSalesperson(last.getSalespersonId(), last.getSalespersonName());
+        if (notes.stream().map(CommercialDocument::getBillingReference).distinct().count() == 1) {
+            invoice.assignBillingReference(last.getBillingReference());
+        }
+        for (CommercialDocument note : notes) {
+            String label = "Albarán " + note.getDocumentNumber() + " · "
+                    + java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy").format(note.getIssueDate())
+                    + (note.getBillingReference() == null ? "" : " · " + note.getBillingReference());
+            for (DocumentLine line : note.getLines()) invoice.addLine(line.copyFrom(label));
+        }
+        invoice.recalculate(calculator);
+        if (options.zeroAmounts()) invoice.zeroAmounts(calculator);
+        invoice.applyCustomerContactSnapshot(last.getCustomerEmailSnapshot(), last.getCustomerAddressSnapshot());
+        CommercialDocument identified = notes.reversed().stream()
+                .filter(note -> note.getCustomerTaxIdSnapshot() != null && !note.getCustomerTaxIdSnapshot().isBlank()).findFirst().orElse(last);
+        invoice.applyCustomerTaxSnapshot(identified.getCustomerTaxIdSnapshot(),
+                identified.getCustomerTaxIdentificationTypeSnapshot(), identified.getCustomerTaxCountrySnapshot());
+        invoice.applyCurrencySnapshot(last.getBaseCurrency(), last.getExchangeRate(), last.getExchangeRateDate(), last.getExchangeRateSource());
+        refreshMissingCustomerTax(invoice);
+        invoice.selectBank(bankId);
+        invoice.confirm();
+        CommercialDocument saved = repository.save(invoice);
+        notes.forEach(note -> note.markConvertedTo(saved.getId()));
+        verifactuIssuance.recordIssuance(saved);
+        events.record("CommercialDocument", saved.getId(), "DocumentConverted",
+                Map.of("sourceDocumentId", first.getId(), "sourceDocumentIds", notes.stream().map(CommercialDocument::getId).toList(),
+                        "targetDocumentId", saved.getId(), "targetType", DocumentType.INVOICE, "companyId", companyId,
+                        "total", saved.getTotalAmount()));
+        return DocumentResponse.from(saved);
+    }
+
+    @Transactional
+    public DocumentResponse changeBillingReference(UUID id, String reference) {
+        CommercialDocument document = requireDocument(id);
+        if (document.getStatus() != DocumentStatus.DRAFT && document.getStatus() != DocumentStatus.CONFIRMED) {
+            throw new BusinessRuleException("La referencia solo se puede cambiar antes de facturar el documento.");
+        }
+        document.assignBillingReference(reference);
+        return DocumentResponse.from(repository.save(document));
     }
 
     @Transactional

@@ -287,6 +287,10 @@ public class InvoicePdfRenderer {
     private void drawLine(PdfCanvas canvas, InvoicePdfContent content, InvoicePdfContent.Line row, float y) {
         float baseline = y + 4f;
         float x = LEFT;
+        if (row.isHeading()) {
+            canvas.textClipped(bold, 7.5f, x + COLUMNS[0] + 4f, baseline, COLUMNS[1] - 8f, row.description());
+            return;
+        }
         canvas.text(regular, 8f, x + 4f, baseline, String.valueOf(row.order()));
         x += COLUMNS[0];
 

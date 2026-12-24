@@ -54,7 +54,7 @@ class DocumentServiceTest {
         lenient().when(numberGenerator.next(any(), any(com.peraerp.sales.numbering.NumberingScheme.class), any())).thenAnswer(invocation ->
                 numberGenerator.next(companyId, ((com.peraerp.sales.numbering.NumberingScheme) invocation.getArgument(1)).getDocumentType(),
                         invocation.getArgument(2), null));
-        when(companyProvider.requireCompanyId()).thenReturn(companyId);
+        lenient().when(companyProvider.requireCompanyId()).thenReturn(companyId);
         lenient().when(masterDataService.requireActiveCustomer(any())).thenAnswer(invocation ->
                 new CustomerSnapshot(invocation.getArgument(0), "C001", "Cliente Demo", true));
         lenient().when(masterDataService.resolveLine(any(), any(), any(), any())).thenAnswer(invocation -> {
@@ -107,6 +107,35 @@ class DocumentServiceTest {
         assertThat(response.status()).isEqualTo(DocumentStatus.CONFIRMED);
         assertThat(source.getStatus()).isEqualTo(DocumentStatus.CONVERTED);
         verify(events).record(eq("CommercialDocument"), eq(response.id()), eq("DocumentConverted"), any());
+    }
+
+    @Test
+    void juntaVariosAlbaranesEnUnaFacturaYLosDaPorFacturados() {
+        CommercialDocument first = document(UUID.randomUUID(), DocumentType.DELIVERY_NOTE);
+        CommercialDocument second = document(UUID.randomUUID(), DocumentType.DELIVERY_NOTE);
+        for (CommercialDocument note : List.of(first, second)) {
+            // Tres líneas de 0,333 €: por albarán se redondea a 1,00 €, juntas son 2,00 € exactos.
+            for (int i = 0; i < 3; i++) note.addLine(new DocumentLine(null, null, "Pieza", BigDecimal.ONE,
+                    new BigDecimal("0.3333"), BigDecimal.ZERO, new BigDecimal("21")));
+            note.recalculate(new DocumentAmountsCalculator());
+            note.confirm();
+        }
+        first.applyCustomerTaxSnapshot("B12345674", com.peraerp.sales.verifactu.domain.TaxIdentificationType.NIF, "ES");
+        when(numberGenerator.next(eq(companyId), eq(DocumentType.INVOICE), any(LocalDate.class), eq(null))).thenReturn("FAC-1");
+        when(documents.save(any(CommercialDocument.class))).thenAnswer(invocation -> withId(invocation.getArgument(0)));
+
+        DocumentResponse invoice = service.invoiceDeliveryNotes(List.of(first, second),
+                service.invoiceSeriesOf(second), LocalDate.now(), null);
+
+        assertThat(invoice.lines()).hasSize(6);
+        assertThat(invoice.lines()).extracting(DocumentLineResponse::order).containsExactly(1, 2, 3, 4, 5, 6);
+        assertThat(invoice.lines().getFirst().sourceLabel()).startsWith("Albarán " + first.getDocumentNumber());
+        assertThat(invoice.netAmount()).isEqualByComparingTo("2.00");
+        assertThat(invoice.sourceDocumentId()).isEqualTo(first.getId());
+        assertThat(invoice.customerTaxId()).isEqualTo("B12345674");
+        assertThat(first.getStatus()).isEqualTo(DocumentStatus.CONVERTED);
+        assertThat(second.getConvertedToId()).isEqualTo(invoice.id());
+        verify(verifactuIssuance).recordIssuance(any());
     }
 
     @Test

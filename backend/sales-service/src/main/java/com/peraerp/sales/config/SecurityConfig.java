@@ -28,6 +28,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/v1/documents/*/fiscal-route", "/api/v1/documents/*/fiscal-route/resolution").hasAuthority("verifactu:write")
                         .requestMatchers(HttpMethod.GET, "/api/v1/documents/**").hasAuthority("documents:read")
                         .requestMatchers("/api/v1/documents/**").hasAuthority("documents:write")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/billing/**").hasAuthority("documents:read")
+                        .requestMatchers("/api/v1/billing/**").hasAuthority("documents:write")
                         .requestMatchers(HttpMethod.GET, "/api/v1/quotes/**").hasAuthority("quotes:read")
                         .requestMatchers("/api/v1/quotes/**").hasAuthority("quotes:write")
                         .requestMatchers(HttpMethod.GET, "/api/v1/sales-dashboard/**").hasAuthority("documents:read")

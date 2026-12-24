@@ -138,7 +138,7 @@ function CreateDocumentForm({ onCancel, onSaved }: { onCancel: () => void; onSav
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const formErrors = useFormErrors()
-  const [form, setForm] = useState({ type: 'QUOTE' as DocumentType, customerId: '', issueDate: localIsoDate(), dueDate: '', currency: 'EUR', paymentMethodId: '', salespersonId: '', notes: '', confirm: true, numberingSchemeId: '', documentNumber: '' })
+  const [form, setForm] = useState({ type: 'QUOTE' as DocumentType, customerId: '', issueDate: localIsoDate(), dueDate: '', currency: 'EUR', paymentMethodId: '', salespersonId: '', notes: '', confirm: true, numberingSchemeId: '', documentNumber: '', billingReference: '' })
   const [fiscal, setFiscal] = useState(fiscalDefaults('INVOICE'))
   const allSeries = useDocumentSeries()
   const typeSeries = allSeries.filter((item) => item.active && item.documentType === form.type)
@@ -210,6 +210,7 @@ function CreateDocumentForm({ onCancel, onSaved }: { onCancel: () => void; onSav
       salespersonId: form.salespersonId || null,
       numberingSchemeId: chosenSeries?.id ?? null,
       documentNumber: chosenSeries?.options?.asksNumber ? form.documentNumber.trim() || null : null,
+      billingReference: ['INVOICE', 'RECTIFYING_INVOICE'].includes(form.type) ? null : form.billingReference.trim() || null,
       notes: form.notes.trim() || null, confirm: form.confirm,
       lines: lines.map((line) => ({ productId: line.productId || null, productCode: line.productCode || null, description: line.description.trim(), quantity: Number(line.quantity), unitPrice: Number(line.unitPrice), discountPercentage: Number(line.discountPercentage), taxPercentage: Number(line.taxPercentage), unitPriceOverridden: line.unitPriceOverridden, taxPercentageOverridden: line.taxPercentageOverridden })),
     }
@@ -247,6 +248,7 @@ function CreateDocumentForm({ onCancel, onSaved }: { onCancel: () => void; onSav
       }}>{currencies.length ? currencies.map((currency) => <option key={currency.code} value={currency.code}>{currency.code} · {currency.name}</option>) : <option value="EUR">EUR</option>}</select></Field>
       <Field label={t('sales.paymentMethod')} htmlFor="document-payment" name="paymentMethodId"><select id="document-payment" value={form.paymentMethodId} onChange={(event) => setForm({ ...form, paymentMethodId: event.target.value })}><option value="">{t('sales.noPaymentMethod')}</option>{paymentMethods.map((method) => <option key={method.id} value={method.id}>{method.code} · {method.name}</option>)}</select></Field>
       {salespeople.length > 0 && <Field label={language === 'es' ? 'Comercial' : 'Salesperson'} htmlFor="document-salesperson" name="salespersonId"><select id="document-salesperson" value={form.salespersonId} onChange={(event) => setForm({ ...form, salespersonId: event.target.value })}><option value="">{language === 'es' ? 'El de la ficha del cliente' : "The customer's one"}</option>{salespeople.map((person) => <option key={person.id} value={person.id}>{person.code} · {person.name}</option>)}</select></Field>}
+      {form.type !== 'INVOICE' && form.type !== 'RECTIFYING_INVOICE' && <Field label={c('Referencia', 'Reference')} htmlFor="document-reference" name="billingReference" hint={c('Obra, proyecto, tienda… para facturar por separado.', 'Site, project, shop… to invoice separately.')}><input id="document-reference" value={form.billingReference} maxLength={120} onChange={(event) => setForm({ ...form, billingReference: event.target.value })} /></Field>}
       <Field label={t('sales.initialStatus')} htmlFor="document-confirm" name="confirm"><label className="switch-row" htmlFor="document-confirm"><input id="document-confirm" type="checkbox" checked={form.confirm} onChange={(event) => setForm({ ...form, confirm: event.target.checked })} /><span>{t('sales.confirmOnSave')}</span></label></Field>
     </div>
     <div className="document-lines-heading"><div><span className="eyebrow">{t('sales.detail')}</span><h3>{t('sales.documentLines')}</h3></div><button className="button button-secondary button-small" type="button" onClick={() => setLines((current) => [...current, { productId: '', productCode: '', description: '', quantity: '1', unitPrice: '0', discountPercentage: '0', taxPercentage: '21', unitPriceOverridden: false, taxPercentageOverridden: false }])}><Plus size={15} />{t('sales.addLine')}</button></div>
@@ -291,8 +293,10 @@ function DocumentDetail({ series, document, onAction, onDownload, onUpdated }: {
     printable || target?.options?.sameDateAsSource ? document.issueDate : localIsoDate(), document.collectionBankId)
   return <div className="document-detail">
     <div className="detail-summary"><div><small>{t('sales.customer')}</small><strong>{document.customerName}</strong><span>{document.customerCode}{document.salespersonName ? ` · ${language === 'es' ? 'Comercial' : 'Salesperson'}: ${document.salespersonName}` : ''}</span></div><div><small>{t('sales.issue')}</small><strong>{formatDate(document.issueDate, locale)}</strong><span>{t('sales.due', { date: formatDate(document.dueDate, locale) })}</span></div><div><small>{t('sales.status')}</small><StatusBadge tone={statusTone(document.status)}>{t(documentStatusKey[document.status])}</StatusBadge><span>{t(paymentStatusKey[document.paymentStatus])}</span></div><div><small>{t('sales.total')}</small><strong className="detail-total">{formatCurrency(document.totalAmount, document.currency, locale)}</strong><span>{document.currency}</span></div></div>
-    <div className="table-scroll detail-lines"><table><TableCaption es="Líneas del documento" en="Document lines" /><thead><tr><th>#</th><th>{t('sales.lineDescription')}</th><th className="align-right">{t('sales.quantity')}</th><th className="align-right">{t('sales.price')}</th><th className="align-right">{t('sales.discount')}</th><th className="align-right">{t('sales.total')}</th></tr></thead><tbody>{document.lines.map((line) => <tr key={line.id || line.order}><td>{line.order}</td><td><strong>{line.description}</strong>{line.productCode && <small>{line.productCode}</small>}</td><td className="align-right">{formatNumber(line.quantity, locale, 6)}</td><td className="align-right">{formatCurrency(line.unitPrice, document.currency, locale)}</td><td className="align-right">{formatNumber(line.discountPercentage, locale, 4)} %</td><td className="align-right"><strong>{formatCurrency(line.totalAmount, document.currency, locale)}</strong></td></tr>)}</tbody></table></div>
+    <div className="table-scroll detail-lines"><table><TableCaption es="Líneas del documento" en="Document lines" /><thead><tr><th>#</th><th>{t('sales.lineDescription')}</th><th className="align-right">{t('sales.quantity')}</th><th className="align-right">{t('sales.price')}</th><th className="align-right">{t('sales.discount')}</th><th className="align-right">{t('sales.total')}</th></tr></thead><tbody>{document.lines.map((line) => <tr key={line.id || line.order}><td>{line.order}</td><td><strong>{line.description}</strong>{line.productCode && <small>{line.productCode}</small>}{line.sourceLabel && <small>{line.sourceLabel}</small>}</td><td className="align-right">{formatNumber(line.quantity, locale, 6)}</td><td className="align-right">{formatCurrency(line.unitPrice, document.currency, locale)}</td><td className="align-right">{formatNumber(line.discountPercentage, locale, 4)} %</td><td className="align-right"><strong>{formatCurrency(line.totalAmount, document.currency, locale)}</strong></td></tr>)}</tbody></table></div>
     <div className="detail-totals"><span>{t('sales.net')} <strong>{formatCurrency(document.netAmount, document.currency, locale)}</strong></span><span>{t('catalog.tax')} <strong>{formatCurrency(document.taxAmount, document.currency, locale)}</strong></span><span>{t('sales.total')} <strong>{formatCurrency(document.totalAmount, document.currency, locale)}</strong></span></div>
+    {(document.type === 'DELIVERY_NOTE' || document.type === 'SALES_ORDER') && <BillingReference document={document} onUpdated={onUpdated} />}
+    {document.convertedToId && <ConvertedTo id={document.convertedToId} />}
     {printable && <DocumentEmail id={document.id} disabled={document.status === 'DRAFT'} />}
     {printable && <div className="fiscal-summary">
       <strong>{c('Tipo fiscal', 'Fiscal type')} · {document.invoiceKind ?? 'F1'} {document.rectifiedNumber && ' · Original ' + document.rectifiedNumber}</strong>
@@ -305,6 +309,41 @@ function DocumentDetail({ series, document, onAction, onDownload, onUpdated }: {
     </InvoiceStatus>}
     {!editingFiscal && (confirmable || convertible || payable || downloadable) && <div className="modal-action-strip">{confirmable && <button type="button" className="button button-primary" disabled={waiting} onClick={() => onAction('confirm', document, bankId)}><CheckCircle2 size={17} />{t(printable ? 'sales.issueInvoice' : 'sales.confirmDocument')}</button>}{convertible && <button type="button" className="button button-primary" disabled={waiting} onClick={() => onAction('convert', document, bankId)}>{t('sales.convertNext')} <ArrowRight size={17} /></button>}{payable && <button type="button" className="button button-secondary" onClick={() => onAction('paid', document)}><CheckCircle2 size={17} />{t('sales.markPaid')}</button>}{downloadable && <button type="button" className="button button-ghost" onClick={() => onDownload(document)}><Download size={17} />{printable ? c('Descargar la factura', 'Download the invoice') : c('Descargar el PDF', 'Download the PDF')}</button>}</div>}
   </div>
+}
+
+/** Referencia por la que se factura aparte. Se corrige hasta que el documento se factura. */
+function BillingReference({ document, onUpdated }: { document: CommercialDocument; onUpdated: (doc: CommercialDocument) => void }) {
+  const { language } = useTranslation()
+  const c = (es: string, en: string) => (language === 'es' ? es : en)
+  const { hasPermission } = useAuth()
+  const { notify } = useToast()
+  const [value, setValue] = useState(document.billingReference ?? '')
+  const [saving, setSaving] = useState(false)
+  const editable = hasPermission?.('documents:write') && (document.status === 'DRAFT' || document.status === 'CONFIRMED')
+  if (!editable) return document.billingReference ? <p className="billing-hint">{c('Referencia', 'Reference')}: {document.billingReference}</p> : null
+  const save = async () => {
+    setSaving(true)
+    try {
+      onUpdated(await apiFetch<CommercialDocument>(`/api/v1/documents/${document.id}/billing-reference`, { method: 'PUT', body: JSON.stringify({ reference: value.trim() || null }) }))
+      notify(c('Referencia guardada.', 'Reference saved.'))
+    } catch (cause) { notify(errorMessage(cause), 'error') } finally { setSaving(false) }
+  }
+  return <div className="billing-reference">
+    <Field label={c('Referencia (obra, proyecto, tienda…)', 'Reference (site, project, shop…)')} htmlFor="detail-reference" name="reference"><input id="detail-reference" value={value} maxLength={120} onChange={(event) => setValue(event.target.value)} /></Field>
+    <button type="button" className="button button-secondary" disabled={saving || value.trim() === (document.billingReference ?? '')} onClick={() => void save()}>{c('Guardar referencia', 'Save reference')}</button>
+  </div>
+}
+
+/** En qué documento acabó este. */
+function ConvertedTo({ id }: { id: string }) {
+  const { language } = useTranslation()
+  const [number, setNumber] = useState('')
+  useEffect(() => {
+    let active = true
+    apiFetch<CommercialDocument>(`/api/v1/documents/${id}`).then((target) => { if (active) setNumber(target.number) }).catch(() => undefined)
+    return () => { active = false }
+  }, [id])
+  return number ? <p className="billing-hint">{language === 'es' ? 'Pasado a' : 'Converted to'} <strong>{number}</strong></p> : null
 }
 
 /** Explains the customer's credit position before saving, so the decision is not a surprise. */

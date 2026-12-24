@@ -75,6 +75,9 @@ public record InvoicePdfContent(
     public record Line(int order, String code, String description, BigDecimal quantity,
                        BigDecimal unitPrice, BigDecimal discountPercentage, BigDecimal taxPercentage,
                        BigDecimal netAmount) {
+        /** Rótulo del albarán del que vienen las líneas siguientes. */
+        static Line heading(String text) { return new Line(0, null, text, null, null, null, null, null); }
+        boolean isHeading() { return quantity == null; }
     }
 
     /** Una fila del desglose por tipo de IVA. */

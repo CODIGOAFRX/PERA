@@ -49,5 +49,10 @@ public class DocumentController {
         commissions.requireNotSettled(id);
         return service.changeSalesperson(id, request.salespersonId());
     }
+    /** Obra, proyecto, tienda... por la que se factura aparte; vacía la quita. */
+    public record BillingReferenceRequest(@jakarta.validation.constraints.Size(max = 120) String reference) {}
+    @PutMapping("/{id}/billing-reference") DocumentResponse billingReference(@PathVariable UUID id, @Valid @RequestBody BillingReferenceRequest request) {
+        return service.changeBillingReference(id, request.reference());
+    }
     @PatchMapping("/{id}/payment-status") DocumentResponse paymentStatus(@PathVariable UUID id, @Valid @RequestBody UpdatePaymentStatusRequest request) { return service.updatePaymentStatus(id, request.status()); }
 }

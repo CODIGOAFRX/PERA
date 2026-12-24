@@ -104,6 +104,23 @@ public class InvoiceRouting {
                 r.getString(6),r.getString(7)),company,doc).stream().findFirst().orElse(null);
     }
 
+    /** Si una factura completa chocaría con las simplificadas que ya tiene la serie ese año. Sirve para avisar antes de expedir. */
+    public boolean rejectsFullInvoice(UUID company,UUID series,LocalDate date) {
+        var opt=options(company,false,false);
+        return opt.enabled() && (opt.start()==null || !date.isBefore(opt.start()))
+                && Boolean.TRUE.equals(db.queryForObject(
+                    "SELECT electronic_invoice FROM numbering_schemes WHERE company_id=? AND id=?",Boolean.class,company,series))
+                && mixesKinds(company,series,date,false);
+    }
+
+    private boolean mixesKinds(UUID company,UUID series,LocalDate date,boolean simplified) {
+        return Boolean.TRUE.equals(db.queryForObject("""
+                SELECT EXISTS(SELECT FROM commercial_documents WHERE company_id=? AND numbering_scheme_id=?
+                    AND status<>'DRAFT' AND document_type='INVOICE' AND issue_date BETWEEN ? AND ?
+                    AND (invoice_kind='F2')<>?)
+                """,Boolean.class,company,series,date.withDayOfYear(1),date.withMonth(12).withDayOfMonth(31),simplified));
+    }
+
     public boolean direct(CommercialDocument d,VerifactuSettings settings) {
         UUID company=d.getCompanyId();
         var opt=options(company,true,true);
@@ -116,12 +133,7 @@ public class InvoiceRouting {
             throw new BusinessRuleException("Revisa serie, fecha y proveedor. En producción no se puede omitir el registro ni usar un proveedor de pruebas.");
         if(!eligible) return false;
         if (d.getType()==com.peraerp.sales.document.DocumentType.INVOICE && d.getNumberingSchemeId()!=null
-                && Boolean.TRUE.equals(db.queryForObject("""
-                    SELECT EXISTS(SELECT FROM commercial_documents WHERE company_id=? AND numbering_scheme_id=?
-                        AND status<>'DRAFT' AND document_type='INVOICE' AND issue_date BETWEEN ? AND ?
-                        AND (invoice_kind='F2')<>?)
-                    """,Boolean.class,company,d.getNumberingSchemeId(),d.getIssueDate().withDayOfYear(1),
-                    d.getIssueDate().withMonth(12).withDayOfMonth(31),d.getInvoiceKind()==InvoiceKind.F2)))
+                && mixesKinds(company,d.getNumberingSchemeId(),d.getIssueDate(),d.getInvoiceKind()==InvoiceKind.F2))
             throw new BusinessRuleException("Esta serie ya tiene facturas de otro tipo este año. Separa las completas y las simplificadas.");
         if(!direct && !production && !ProviderTransport.spanishId(settings.getIssuerTaxId()))
             throw new BusinessRuleException("Revisa el NIF del emisor antes de usar el proveedor de pruebas.");

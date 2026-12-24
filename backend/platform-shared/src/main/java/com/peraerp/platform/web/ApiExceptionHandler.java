@@ -73,7 +73,9 @@ public class ApiExceptionHandler {
                 "No tienes permiso para realizar esta operación.", "forbidden");
     }
 
-    @ExceptionHandler({OptimisticLockingFailureException.class, PessimisticLockingFailureException.class})
+    // Un flush explícito dentro de un servicio lanza la excepción de JPA, sin traducir por Spring.
+    @ExceptionHandler({OptimisticLockingFailureException.class, PessimisticLockingFailureException.class,
+            jakarta.persistence.OptimisticLockException.class})
     ProblemDetail handleConcurrentModification(Exception exception) {
         LOGGER.info("Conflicto de concurrencia: {}", exception.getClass().getSimpleName());
         return problem(HttpStatus.CONFLICT, "Conflicto de edición",

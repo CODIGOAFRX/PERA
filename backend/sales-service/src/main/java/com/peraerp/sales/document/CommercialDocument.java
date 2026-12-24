@@ -95,6 +95,18 @@ public class CommercialDocument extends CompanyScopedEntity {
     private UUID numberingSchemeId;
     @Column(name="collection_bank_id")
     private UUID collectionBankId;
+    /** Obra, proyecto, tienda...: separa facturas dentro de un cliente. */
+    @Column(name = "billing_reference", length = 120)
+    private String billingReference;
+    /** Documento en el que se convirtió. Varios albaranes pueden acabar en la misma factura. */
+    @Column(name = "converted_to_id")
+    private UUID convertedToId;
+    public String getBillingReference() { return billingReference; }
+    public UUID getConvertedToId() { return convertedToId; }
+    public void assignBillingReference(String reference) {
+        requireModifiable();
+        billingReference = reference == null || reference.isBlank() ? null : reference.trim();
+    }
     public UUID getCollectionBankId() { return collectionBankId; }
     public void selectBank(UUID bank) { collectionBankId=bank; }
     @OneToMany(mappedBy = "document", cascade = CascadeType.ALL, orphanRemoval = true)
@@ -297,6 +309,10 @@ public class CommercialDocument extends CompanyScopedEntity {
             return true;
         }
         return false;
+    }
+    public void markConvertedTo(UUID targetId) {
+        markConverted();
+        convertedToId = targetId;
     }
     public void markConverted() {
         status = DocumentStatus.CONVERTED;

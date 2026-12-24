@@ -346,6 +346,8 @@ export interface DocumentLine {
   taxAmount: number
   totalAmount: number
   requestedQuantity: number
+  /** Albarán del que viene, en las facturas que juntan varios. */
+  sourceLabel?: string | null
   tariffId: string | null
   tariffCode: string | null
   pricingResolvedAmount: number | null
@@ -353,6 +355,9 @@ export interface DocumentLine {
 }
 
 export interface CommercialDocument {
+  /** Obra, proyecto, tienda... por la que se factura aparte. */
+  billingReference?: string | null
+  convertedToId?: string | null
   collectionBankId?: string | null
   id: string
   number: string
@@ -403,6 +408,7 @@ export interface CreateDocumentInput {
   numberingSchemeId?: string | null
   /** Solo en series que piden el número al crear. */
   documentNumber?: string | null
+  billingReference?: string | null
   type: DocumentType
   customerId: string
   customerCode: string

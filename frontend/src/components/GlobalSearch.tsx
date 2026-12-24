@@ -28,6 +28,7 @@ const options: { words: string; title: [string, string]; to: string; routeId: st
   { words: 'numeracion series contador numero de factura', title: ['Series de documentos (numeración, a qué pasan, impresión)', 'Document series'], to: '/configuracion', routeId: 'settings' },
   { words: 'formas de pago vencimientos plazos recibos dias', title: ['Formas de pago', 'Payment methods'], to: '/finanzas', routeId: 'finance' },
   { words: 'usuarios contraseña permisos roles acceso', title: ['Usuarios, contraseñas y permisos', 'Users, passwords and permissions'], to: '/usuarios', routeId: 'users' },
+  { words: 'facturar albaranes agrupar calendario de facturacion automatica fin de mes', title: ['Facturar albaranes pendientes y calendarios', 'Invoice pending delivery notes and calendars'], to: '/facturacion', routeId: 'billing' },
   { words: 'comerciales comision vendedor', title: ['Comerciales y comisiones', 'Salespeople and commissions'], to: '/comisiones', routeId: 'commissions' },
   { words: 'remesas recibos cobros caja arqueo', title: ['Cartera: recibos, remesas y caja', 'Collections: receipts, remittances and cash'], to: '/cartera', routeId: 'collections' },
   { words: 'tarifas precios iva impuestos grupos familias', title: ['Maestros: tarifas, impuestos y grupos', 'Master data: price lists, taxes and groups'], to: '/maestros', routeId: 'catalogConfiguration' },

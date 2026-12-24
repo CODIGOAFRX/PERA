@@ -1,4 +1,4 @@
-import { BadgePercent, Banknote, BookOpenCheck, Boxes, CalendarDays, ChartColumnBig, MonitorSmartphone, ScanBarcode, Tags, MessageSquareWarning, Building2, Cable, FileCheck2, FileText, History as HistoryIcon, LayoutDashboard, PackageSearch, Printer, ReceiptText, Settings, ShieldCheck, ShoppingCart, SlidersHorizontal, Truck, UserCog, Users, type LucideIcon } from 'lucide-react'
+import { BadgePercent, Banknote, BookOpenCheck, Boxes, CalendarDays, ChartColumnBig, MonitorSmartphone, ScanBarcode, Tags, MessageSquareWarning, Building2, Cable, FileCheck2, FileStack, FileText, History as HistoryIcon, LayoutDashboard, PackageSearch, Printer, ReceiptText, Settings, ShieldCheck, ShoppingCart, SlidersHorizontal, Truck, UserCog, Users, type LucideIcon } from 'lucide-react'
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react'
 import type { UserRoleCode } from '../auth/AuthContext'
 import type { TranslationKey } from '../i18n/catalogs'
@@ -9,6 +9,7 @@ const ConnectionsPage = lazy(() => import('../pages/ConnectionsPage').then((modu
 const AgendaPage = lazy(() => import('../pages/AgendaPage').then((module) => ({ default: module.AgendaPage })))
 const ClaimsPage = lazy(() => import('../pages/ClaimsPage').then((module) => ({ default: module.ClaimsPage })))
 const CommissionsPage = lazy(() => import('../pages/CommissionsPage').then((module) => ({ default: module.CommissionsPage })))
+const BillingPage = lazy(() => import('../pages/BillingPage').then((module) => ({ default: module.BillingPage })))
 const VerifactuPage = lazy(() => import('../pages/VerifactuPage').then((module) => ({ default: module.VerifactuPage })))
 const CollectionsPage = lazy(() => import('../pages/CollectionsPage').then((module) => ({ default: module.CollectionsPage })))
 const CatalogPage = lazy(() => import('../pages/CatalogPage').then((module) => ({ default: module.CatalogPage })))
@@ -58,6 +59,7 @@ export const appRoutes: AppRoute[] = [
   { id: 'catalogConfiguration', path: '/maestros', component: CatalogConfigurationPage, allowedRoles: ['OWNER', 'ADMIN', 'CATALOG'], navigation: { labelKey: 'nav.catalogConfiguration', group: 'masterData', groupLabelKey: 'nav.group.masterData', icon: SlidersHorizontal } },
   { id: 'quotes', path: '/presupuestos', component: QuotesPage, allowedRoles: ['OWNER', 'ADMIN', 'ECONOMY'], navigation: { labelKey: 'nav.quotes', group: 'operations', groupLabelKey: 'nav.group.operations', icon: FileCheck2 } },
   { id: 'sales', path: '/ventas', component: SalesPage, allowedRoles: ['OWNER', 'ADMIN', 'ECONOMY'], navigation: { labelKey: 'nav.sales', group: 'operations', groupLabelKey: 'nav.group.operations', icon: FileText } },
+  { id: 'billing', path: '/facturacion', component: BillingPage, allowedRoles: ['OWNER', 'ADMIN', 'ECONOMY'], navigation: { labelKey: 'nav.billing', group: 'operations', groupLabelKey: 'nav.group.operations', icon: FileStack } },
   { id: 'purchases', path: '/compras', component: PurchasesPage, allowedRoles: ['OWNER', 'ADMIN', 'LOGISTICS'], navigation: { labelKey: 'nav.purchases', group: 'operations', groupLabelKey: 'nav.group.operations', icon: ShoppingCart } },
   { id: 'pos', path: '/tpv', component: PosPage, standalone: true, allowedRoles: ['OWNER', 'ADMIN', 'CASHIER'], navigation: { labelKey: 'nav.pos', group: 'operations', groupLabelKey: 'nav.group.operations', icon: MonitorSmartphone } },
   { id: 'posControl', path: '/ventas-tpv', component: PosControlPage, allowedRoles: ['OWNER', 'ADMIN', 'ECONOMY'], navigation: { labelKey: 'nav.posControl', group: 'operations', groupLabelKey: 'nav.group.operations', icon: ChartColumnBig } },

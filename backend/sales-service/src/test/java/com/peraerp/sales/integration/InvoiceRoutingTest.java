@@ -42,6 +42,7 @@ class InvoiceRoutingTest {
     @Autowired JdbcTemplate db;
     @Autowired VerifactuSettingsRepository settings;
     @Autowired CommercialDocumentRepository documents;
+    @Autowired com.peraerp.sales.numbering.NumberingSchemeRepository schemes;
     @MockitoSpyBean ProviderTransport transport;
     private final UUID tenant=UUID.randomUUID();
     private final String nif="89890001K";
@@ -176,6 +177,21 @@ class InvoiceRoutingTest {
         queue.dispatch(tenant,d.getId(),true);
         assertThat(queue.info(tenant,d.getId())).containsEntry("state","ACCEPTED").containsKey("qr");
         assertThatThrownBy(()->queue.dispatch(tenant,d.getId(),true)).isInstanceOf(BusinessRuleException.class);
+    }
+
+    @Test void warnsBeforeIssuingFullInvoicesInASimplifiedSeries() throws Exception {
+        var series=schemes.saveAndFlush(new com.peraerp.sales.numbering.NumberingScheme(tenant,"TIQ","Tiques",DocumentType.INVOICE,
+                "T","{seq}",com.peraerp.sales.numbering.NumberingResetPeriod.YEARLY,1,true,true));
+        var d=invoice();
+        documents.flush();
+        String kind="UPDATE commercial_documents SET numbering_scheme_id=?,invoice_kind=? WHERE id=?";
+        db.update(kind,series.getId(),"F2",d.getId());
+        assertThat(routing.rejectsFullInvoice(tenant,series.getId(),d.getIssueDate())).isFalse();
+        configure("AEAT");
+        assertThat(routing.rejectsFullInvoice(tenant,series.getId(),d.getIssueDate())).isTrue();
+        assertThat(routing.rejectsFullInvoice(tenant,series.getId(),d.getIssueDate().plusYears(1))).isFalse();
+        db.update(kind,series.getId(),"F1",d.getId());
+        assertThat(routing.rejectsFullInvoice(tenant,series.getId(),d.getIssueDate())).isFalse();
     }
 
     @Test void simplifiedInvoiceCreatesPendingTestRecordWithoutRecipient() throws Exception {

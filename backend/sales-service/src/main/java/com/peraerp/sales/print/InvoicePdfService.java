@@ -162,7 +162,12 @@ public class InvoicePdfService {
 
     private List<InvoicePdfContent.Line> lines(CommercialDocument invoice) {
         List<InvoicePdfContent.Line> printable = new ArrayList<>();
+        String source = null;
         for (DocumentLine line : invoice.getLines()) {
+            if (line.getSourceLabel() != null && !line.getSourceLabel().equals(source)) {
+                source = line.getSourceLabel();
+                printable.add(InvoicePdfContent.Line.heading(source));
+            }
             printable.add(new InvoicePdfContent.Line(line.getLineOrder(), line.getProductCodeSnapshot(),
                     line.getDescription(), line.getQuantity(), line.getUnitPrice(),
                     line.getDiscountPercentage(), line.getTaxPercentage(), line.getNetAmount()));

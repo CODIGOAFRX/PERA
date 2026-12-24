@@ -33,6 +33,25 @@ public interface CommercialDocumentRepository extends JpaRepository<CommercialDo
     List<CommercialDocument> findAllByCompanyIdAndTypeInAndStatusInOrderByIssueDateDesc(
             UUID companyId, List<DocumentType> types, List<DocumentStatus> statuses);
 
+    /** Los bloquea: si dos usuarios facturan lo mismo a la vez, el segundo espera y ve que ya está facturado. */
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @Query("select d from CommercialDocument d where d.companyId = :companyId and d.id in :ids order by d.id")
+    List<CommercialDocument> lockAll(@Param("companyId") UUID companyId, @Param("ids") List<UUID> ids);
+
+    /** Albaranes confirmados sin facturar, con sus líneas, en el orden en que se proponen. */
+    @Query("select distinct d from CommercialDocument d left join fetch d.lines where d.companyId = :companyId " +
+            "and d.type = com.peraerp.sales.document.DocumentType.DELIVERY_NOTE " +
+            "and d.status = com.peraerp.sales.document.DocumentStatus.CONFIRMED and d.issueDate <= :through " +
+            "order by d.customerNameSnapshot, d.customerId, d.issueDate, d.documentNumber")
+    List<CommercialDocument> findBillable(@Param("companyId") UUID companyId, @Param("through") LocalDate through);
+
+    interface BillableDate { UUID getCustomerId(); LocalDate getIssueDate(); }
+
+    @Query("select d.customerId as customerId, d.issueDate as issueDate from CommercialDocument d where d.companyId = :companyId " +
+            "and d.type = com.peraerp.sales.document.DocumentType.DELIVERY_NOTE " +
+            "and d.status = com.peraerp.sales.document.DocumentStatus.CONFIRMED")
+    List<BillableDate> findBillableDates(@Param("companyId") UUID companyId);
+
     /** Albaranes y facturas sin albarán previo que entregan mercancía, del más antiguo al más reciente. */
     @Query("select d from CommercialDocument d where d.companyId = :companyId " +
             "and (d.type = com.peraerp.sales.document.DocumentType.DELIVERY_NOTE " +
